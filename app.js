@@ -362,7 +362,7 @@ if (typeof document !== 'undefined') (function () {
   function tampilBar(R) {
     const belum = R.ikut.length - R.ada.length;
     const ket = !R.ikut.length ? 'Belum ada matkul yang dihitung' : R.ips === null ? 'Isi satu nilai untuk mulai'
-      : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}` + (belum ? `, ${belum} matkul belum diisi` : '');
+      : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}` + (belum ? `<span class="sisa">, ${belum} matkul belum diisi</span>` : '');
     $('barIps').innerHTML = `<span class="bar-angka">${ip2(R.ips)}</span><span class="bar-ket"><b>IPS ${esc(R.sk.nama.toLowerCase())}</b><span>${ket}</span></span>` +
       `<dl class="bar-info"><div><dt>SKS dihitung</dt><dd>${angka(R.sks)} dari ${angka(R.sksTotal)}</dd></div><div><dt>Bobot mutu</dt><dd>${angka(R.mutu)}</dd></div></dl>`;
   }
