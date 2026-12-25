@@ -44,8 +44,8 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Teknik Elektro peminatan Telekomunikasi | Catatan | Rincian semester 6 dan 7 berjumlah 21 dan 19, halaman resmi menulis 20 dan 20 |
 | Nama matkul Teknik Lingkungan, sebagian Teknik Informatika | Terjemahan | Sumbernya berbahasa Inggris |
 | Inovasi Digital (FTEIC) | **Belum ada** | Halaman resmi tidak mencantumkan SKS |
-| DTMM: Fisika Mekanika, Kimia 1, Pemrograman Komputer | **Perlu cek** | Halaman Inggris 4, 4, 3 SKS. Halaman Indonesia 3, 3, 2 SKS. Dipakai versi Inggris (total 18). |
-| DTMM: Kewirausahaan Berbasis Teknologi | **Perlu cek** | 2 atau 3 SKS. Dipakai 3 karena total semester 7 jadi 20. |
+| SKS semua matkul DTMM | Terverifikasi | Mengikuti halaman berbahasa Inggris. Fisika Mekanika 4, Kimia 1 4, Pemrograman Komputer 3. |
+| DTMM: jumlah SKS semester 7 | Catatan | Rinciannya 19 SKS, halaman Inggris menulis total 20. Kewirausahaan dipakai 2 SKS sesuai barisnya. |
 | Agama, Pilihan 1, 2, 3 | **Perlu cek** | Kode atau nama tergantung yang diambil |
 | Pembulatan nilai seperti 85,5 | **Tidak diatur** | Peraturan tidak menjelaskan. Tanya dosennya. |
 | Nilai E di IPS | **Ambigu** | Pasal 68 ayat 5 menyebut "yang lulus". Bawaan aplikasi: E dihitung 0. |

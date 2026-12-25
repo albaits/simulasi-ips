@@ -383,6 +383,14 @@ if (typeof document !== 'undefined') (function () {
     }
     return { ubah, tambah };
   }
+  // Matkul tersimpan yang dulu perlu cek ikut dibetulkan setelah datanya pasti. Suntingan pengguna berstatus manual, jadi aman.
+  function perbaruiSks() {
+    const db = matkulProdi(prodiAsal());
+    for (const m of S.matkul) {
+      const d = m.status === 'cek' && m.kode && db.find(x => x.kode === m.kode && x.status === 'ok');
+      if (d) Object.assign(m, { sks: d.sks, status: 'ok', catatan: '' });
+    }
+  }
   // Data lama yang masih memakai contoh bobot dan belum berisi nilai ikut diperbarui.
   function perbaruiBobot() {
     const kena = S.matkul.filter(m => m.sumber === 'contoh' && bobotKelas(m) && !adaNilai(m));
@@ -972,6 +980,7 @@ if (typeof document !== 'undefined') (function () {
   window.addEventListener('hashchange', cekLink);
   function isiIpk() { $('ipkSks').value = S.ipk.sks === null ? '' : S.ipk.sks; $('ipkLama').value = S.ipk.ip === null ? '' : String(S.ipk.ip).replace('.', ','); }
 
+  perbaruiSks();
   const diperbarui = perbaruiBobot();
   isiIpk(); tampilCumlaude(); gambar(); cekLink();
   if (diperbarui) toast(`Bobot ${diperbarui} matkul diperbarui dari catatan kelas.`);
