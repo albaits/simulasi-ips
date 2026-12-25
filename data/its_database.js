@@ -29,7 +29,7 @@
   };
 
   // Peraturan Rektor ITS No. 33 Tahun 2025, Pasal 68 ayat (3).
-  // "min" adalah batas bawah nilai angka setelah pembulatan.
+  // "min" adalah batas bawah nilai angka. Bawaan aplikasi: tanpa pembulatan.
   const SKALA = [
     { huruf: 'A', indeks: 4, min: 86, sebutan: 'Istimewa' },
     { huruf: 'AB', indeks: 3.5, min: 76, sebutan: 'Sangat Baik' },
@@ -1903,7 +1903,7 @@
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-25c', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-25d', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
