@@ -11,7 +11,7 @@
     // Pasang tema sebelum halaman digambar supaya tidak berkedip.
     try { document.documentElement.dataset.tema = JSON.parse(localStorage.getItem('simulasi-ips-v1')).tema || 'gelap'; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <a class="lewati" href="#daftar">Langsung ke daftar matkul</a>
@@ -75,7 +75,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">Aplikasi ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
 
-  <script src="data/its_database.js"></script>
-  <script src="app.js"></script>
+  <script src="data/its_database.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

@@ -18,7 +18,9 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 
 ## Cara menghitung
 
-- Nilai akhir = jumlah (bobot x nilai). Komponen dengan beberapa nilai, misalnya Kuis 1 dan Kuis 2, dibagi rata.
+- Nilai akhir = jumlah (bobot x nilai). Kuis 1, Kuis 2, dan seterusnya bisa jadi komponen sendiri dengan bobot masing-masing.
+- Satu komponen bisa berisi beberapa nilai. Lewat tombol **Opsi**, pilih dirata-rata atau diambil yang terbesar.
+- Komponen bisa punya batas lulus. Di bawah batas itu matkulnya jadi E, dan "Butuh berapa?" ikut menyesuaikan.
 - Nilai yang masih kosong ditebak dari rata-rata nilai yang sudah ada di matkul itu, lalu digeser sesuai skenario (Pesimis -10, Optimis +10, bisa diubah).
 - Pembulatan bawaan: ke bilangan bulat terdekat. 85,50 jadi 86, 85,49 jadi 85. Jadi batas A adalah nilai mentah 85,5. Bisa diganti secara umum atau per matkul.
 - IPS = jumlah (SKS x indeks) / jumlah SKS. Matkul yang belum punya nilai tidak ikut dihitung di angka utama, tetapi ikut di rentang terendah sampai tertinggi.
@@ -38,7 +40,10 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Pembulatan nilai seperti 85,5 | **Tidak diatur** | Peraturan tidak menjelaskan. Tanya dosennya. |
 | Nilai E di IPS | **Ambigu** | Pasal 68 ayat 5 menyebut "yang lulus". Bawaan aplikasi: E dihitung 0. |
 | Ambang predikat cum laude | **Verifikasi naskah asli** | Angka IPK dan IPKP sama di tiga salinan. Kolom nilai terendah tidak konsisten. |
-| Semua contoh bobot komponen | **Bukan bobot resmi** | Ganti sesuai RPS |
+| Bobot Kalkulus 1, Fisika Mekanika, Gambar Teknik dan Mesin | **Dari catatan satu kelas** | Kelas atau dosen lain bisa beda. Cek RPS. |
+| Kuis 1 dan 2 Fisika (12,5% + 12,5%), Tugas besar 1 dan 2 Gambar Teknik (15% + 15%) | **Perkiraan** | Catatan hanya menulis totalnya, jadi dibagi rata |
+| Batas lulus praktikum Fisika 56 | **Perkiraan** | Catatan hanya menulis "harus lulus" |
+| Contoh bobot matkul lain | **Bukan bobot resmi** | Ganti sesuai RPS |
 
 Nama matkul semester 4 sampai 8 sebagian diterjemahkan dari halaman berbahasa Inggris, jadi ejaan bahasa Indonesianya bisa sedikit berbeda dari transkrip.
 
@@ -54,13 +59,15 @@ Buka `data/its_database.js`, lalu tambahkan departemen ke daftar `FAKULTAS`:
   sumber: 'https://alamat-halaman-kurikulum-resmi',
   semester: {
     1: { total: 18, matkul: [
-      // mk(kode, nama, sks, contoh bobot, status, catatan)
+      // mk(kode, nama, sks, contoh bobot, status, catatan, bobot kelas)
       mk('KODE001', 'Nama Matkul', 3),
       mk('KODE002', 'Matkul Praktikum', 4, 'praktikum', 'cek', 'Alasan perlu dicek')
     ] }
   }
 }
 ```
+
+Bobot dari catatan kelas ditulis di `KELAS`, misalnya `['Kuis 1', 15, 2, 'besar']` artinya nama, bobot, banyak nilai, dan cara mengambilnya. Tambahkan angka kelima untuk batas lulus.
 
 Pilihan contoh bobot: `teori`, `praktikum`, `tugasbesar`, `proyek`. Pakai status `'ok'` hanya kalau kode, nama, dan SKS-nya sudah dicocokkan dengan sumber resmi.
 

@@ -158,8 +158,17 @@ label.kecil { font-size: .9375rem; font-weight: 450; }
 .k { display: grid; grid-template-columns: 1fr 76px; gap: 6px 8px; padding: 10px; background: var(--panel); border-radius: 4px; }
 .k-nilai { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; align-content: start; }
 .k-aksi { display: flex; justify-content: flex-end; }
-.k { grid-template-areas: "nama bobot" "nilai aksi"; grid-template-columns: 1fr 120px; }
+.k { grid-template-areas: "nama bobot" "nilai aksi"; grid-template-columns: minmax(0, 1fr) 84px; }
 .k-nama { grid-area: nama; } .k-bobot { grid-area: bobot; } .k-nilai { grid-area: nilai; } .k-aksi { grid-area: aksi; }
+.k-aksi .tb { width: 100%; border-color: var(--garis); font-weight: 450; }
+.k-aksi .tb[aria-expanded="true"] { background: var(--naik); }
+.k-tanda { grid-column: 1 / -1; font-size: .875rem; color: var(--emas); }
+.k-opsi { grid-column: 1 / -1; display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--garis); }
+.langkah { display: flex; align-items: center; gap: 12px; font-size: .9375rem; }
+.langkah .tb { width: 44px; padding: 0; } .langkah span { flex: 1; } .langkah b { min-width: 1.5em; text-align: center; }
+.cepat { display: grid; gap: 6px; font-size: .9375rem; }
+.cepat > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.cepat .tb { border-color: var(--garis); font-weight: 450; }
 input.nilai { font-weight: 650; text-align: center; }
 input.nilai::placeholder { font-weight: 400; }
 .k input:not(.nilai) { border-color: var(--garis); }
@@ -253,8 +262,9 @@ dialog .dlg-kepala + * { margin-top: 0; }
 
 /* ---------- layar lebar ---------- */
 @media (min-width: 640px) {
-  .komp-judul { display: grid; grid-template-columns: minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 124px; gap: 10px; font-size: .875rem; color: var(--redup); padding: 0 10px; }
-  .k { grid-template-areas: "nama bobot nilai aksi"; grid-template-columns: minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 124px; gap: 10px; }
+  .komp-judul { display: grid; grid-template-columns: minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 76px; gap: 10px; font-size: .875rem; color: var(--redup); padding: 0 10px; }
+  .k { grid-template-areas: "nama bobot nilai aksi"; grid-template-columns: minmax(120px, 1.1fr) 84px minmax(150px, 1.6fr) 76px; gap: 10px; }
+  .k-opsi { grid-template-columns: 1fr 1fr; align-items: end; }
   .bar-isi { grid-template-columns: 1fr auto auto; }
   .skenario { grid-column: auto; order: 2; margin: 0; padding: 3px; }
   .bar-tombol { order: 3; }
