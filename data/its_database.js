@@ -11,6 +11,13 @@
  *
  * jenis = contoh bobot yang dipasang pertama kali. Lihat CONTOH_BOBOT di bawah.
  *         Itu BUKAN bobot resmi. Bobot asli ada di RPS masing-masing dosen.
+ *
+ * kelas = bobot dari catatan kuliah satu kelas. Dipakai lebih dulu daripada "jenis".
+ *         Kelas lain bisa berbeda, jadi aplikasi menampilkan label untuk cek RPS.
+ *
+ * Bentuk komponen: [nama, bobot %, banyak nilai, cara, batas lulus]
+ *   cara        = 'rata' (dirata-rata) atau 'besar' (diambil yang terbesar)
+ *   batas lulus = angka 0-100, atau null. Di bawah batas ini matkulnya jadi E.
  */
 (function (global) {
   'use strict';
@@ -53,7 +60,6 @@
     { nama: 'Cum Laude', ipk: '> 3,50', ipkp: '≤ 3,75', studi: '≤ 4 tahun', terendah: 'BC (hanya dari slide sosialisasi)' }
   ];
 
-  // [nama, bobot %, jumlah nilai]
   const CONTOH_BOBOT = {
     teori: { nama: 'Teori standar', komponen: [['Kuis', 20, 2], ['Tugas', 20, 1], ['ETS', 30, 1], ['EAS', 30, 1]] },
     praktikum: { nama: 'Kelas + praktikum', komponen: [['Praktikum', 20, 1], ['Kuis', 15, 2], ['Tugas', 10, 1], ['ETS', 25, 1], ['EAS', 30, 1]] },
@@ -61,9 +67,27 @@
     proyek: { nama: 'Project-based', komponen: [['Tugas', 30, 1], ['Proyek', 40, 1], ['Presentasi', 20, 1], ['Keaktifan', 10, 1]] }
   };
 
-  const mk = (kode, nama, sks, jenis, status, catatan) =>
-    ({ kode, nama, sks, jenis: jenis || 'teori', status: status || 'ok', catatan: catatan || '' });
+  const mk = (kode, nama, sks, jenis, status, catatan, kelas) =>
+    ({ kode, nama, sks, jenis: jenis || 'teori', status: status || 'ok', catatan: catatan || '', kelas: kelas || null });
   const beda = (a, b) => `Halaman DTMM berbahasa Inggris menulis ${a} SKS, halaman Indonesia ${b} SKS. Cocokkan dengan FRS di myITS Academic.`;
+
+  // Dari catatan kuliah satu kelas DTMM, semester gasal 2026/2027.
+  const KELAS = {
+    kalkulus1: {
+      komponen: [['Kuis 1', 15, 2, 'besar'], ['Kuis 2', 15], ['Tugas', 20], ['ETS', 25], ['EAS', 25]],
+      aturan: 'Kuis 1 diadakan dua kali dan diambil nilai terbesar. Tugas 20% sudah termasuk nilai lain-lain. Tidak ada remidi untuk kuis dan ETS.'
+    },
+    fisikaMekanika: {
+      // Di catatan tertulis "Kuis I/II 25%" untuk keduanya, jadi dibagi rata.
+      // Batas lulus praktikum tidak tertulis. 56 (batas C) adalah perkiraan.
+      komponen: [['Praktikum', 25, 1, 'rata', 56], ['Tugas', 10], ['Kuis 1', 12.5], ['Kuis 2', 12.5], ['ETS', 20], ['EAS', 20]],
+      aturan: 'Praktikum harus lulus, kalau tidak langsung E. Batas 56 masih perkiraan, ubah lewat Opsi kalau dosenmu menyebut angka lain. Tugas harus lengkap. Tidak hadir lebih dari 20% juga langsung E.'
+    },
+    gambarTeknik: {
+      komponen: [['Tugas kecil', 20], ['Tugas besar 1', 15], ['Tugas besar 2', 15], ['ETS', 25], ['EAS', 25]],
+      aturan: 'Tugas besar 1 dan 2 totalnya 30%, di sini dibagi rata. Bobot terbesar tugas besar ada di tanya jawab.'
+    }
+  };
 
   const DTMM = {
     id: 'dtmm',
@@ -72,11 +96,11 @@
     sumber: SUMBER.dtmm,
     semester: {
       1: { total: 18, matkul: [
-        mk('SM234101', 'Kalkulus 1', 3),
-        mk('SF234102', 'Fisika Mekanika', 4, 'praktikum', 'cek', beda(4, 3)),
+        mk('SM234101', 'Kalkulus 1', 3, 'teori', 'ok', '', KELAS.kalkulus1),
+        mk('SF234102', 'Fisika Mekanika', 4, 'praktikum', 'cek', beda(4, 3), KELAS.fisikaMekanika),
         mk('SK234101', 'Kimia 1', 4, 'praktikum', 'cek', beda(4, 3)),
         mk('TL234101', 'Pengantar Teknik Material dan Metalurgi', 2),
-        mk('TL234102', 'Gambar Teknik dan Mesin', 2, 'tugasbesar'),
+        mk('TL234102', 'Gambar Teknik dan Mesin', 2, 'tugasbesar', 'ok', '', KELAS.gambarTeknik),
         mk('TL234103', 'Pemrograman Komputer', 3, 'teori', 'cek', beda(3, 2))
       ] },
       2: { total: 18, matkul: [
