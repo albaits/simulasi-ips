@@ -1,6 +1,6 @@
 # Simulasi IPS
 
-Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Dibuat untuk mahasiswa DTMM ITS, jurusan lain bisa pakai preset sendiri.
+Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 23 prodi S1 di FT-IRS, FTSPK, dan FTEIC ITS (Kurikulum 2023-2028). Prodi lain bisa disusun sendiri.
 
 **Bukan aplikasi resmi ITS.** Hasilnya perkiraan. Nilai yang berlaku tetap yang ada di myITS Academic.
 
@@ -19,7 +19,7 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 ## Cara menghitung
 
 - Nilai akhir = jumlah (bobot x nilai). Kuis 1, Kuis 2, dan seterusnya bisa jadi komponen sendiri dengan bobot masing-masing.
-- Satu komponen bisa berisi beberapa nilai. Lewat tombol **Opsi**, pilih dirata-rata atau diambil yang terbesar.
+- Satu komponen bisa berisi beberapa nilai. Lewat **Ubah bobot > Opsi**, pilih dirata-rata atau diambil yang terbesar.
 - Komponen bisa punya batas lulus. Di bawah batas itu matkulnya jadi E, dan "Butuh berapa?" ikut menyesuaikan.
 - Nilai yang masih kosong ditebak dari rata-rata nilai yang sudah ada di matkul itu, lalu digeser sesuai skenario (Pesimis -10, Optimis +10, bisa diubah).
 - Pembulatan bawaan: ke bilangan bulat terdekat. 85,50 jadi 86, 85,49 jadi 85. Jadi batas A adalah nilai mentah 85,5. Bisa diganti secara umum atau per matkul.
@@ -33,14 +33,23 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Batas huruf 86/76/66/61/56/41 | Terverifikasi | Peraturan Rektor 33/2025 Pasal 68 ayat 3 |
 | Batas SKS 18/20/22/24, semester 1 dan 2 maksimal 20 | Terverifikasi | Pasal 51 |
 | Matkul mengulang memakai nilai terakhir | Terverifikasi | Pasal 64 ayat 14 |
-| DTMM semester 2, 3, 4, 6 | Terverifikasi | Halaman resmi DTMM, Kurikulum 2023-2028 |
-| Fisika Mekanika, Kimia 1, Pemrograman Komputer | **Perlu cek** | Halaman Inggris 4, 4, 3 SKS. Halaman Indonesia 3, 3, 2 SKS. Dipakai versi Inggris (total 18). |
-| Kewirausahaan Berbasis Teknologi | **Perlu cek** | 2 atau 3 SKS. Dipakai 3 karena total semester 7 jadi 20. |
+| Matkul tanpa tanda "perlu cek" | Terverifikasi | Kode, nama, dan SKS dari dokumen resmi prodinya. Link ada di aplikasi. |
+| Teknik Pangan | **Belum lengkap** | Hanya ada silabus matkul prodi semester 1-5 |
+| Teknologi Informasi semester 6-8 | **Belum lengkap** | Hanya matkul yang tampaknya wajib. Pilihannya ditambah sendiri. |
+| Teknik Geofisika | **Perlu cek** | Jumlah semua semester 146 SKS, syarat lulus 144 |
+| Sistem Informasi semester 1 dan 3 | **Perlu cek** | SKS Matematika tidak tertulis, total semester 3 beda dengan rinciannya |
+| Teknik Sistem dan Industri semester 7 | **Perlu cek** | Halaman resminya punya baris dobel dan kosong |
+| Teknik Komputer | Catatan | Jumlah semua semester di halaman resmi 142 SKS |
+| Teknik Elektro peminatan Telekomunikasi | Catatan | Rincian semester 6 dan 7 berjumlah 21 dan 19, halaman resmi menulis 20 dan 20 |
+| Nama matkul Teknik Lingkungan, sebagian Teknik Informatika | Terjemahan | Sumbernya berbahasa Inggris |
+| Inovasi Digital (FTEIC) | **Belum ada** | Halaman resmi tidak mencantumkan SKS |
+| DTMM: Fisika Mekanika, Kimia 1, Pemrograman Komputer | **Perlu cek** | Halaman Inggris 4, 4, 3 SKS. Halaman Indonesia 3, 3, 2 SKS. Dipakai versi Inggris (total 18). |
+| DTMM: Kewirausahaan Berbasis Teknologi | **Perlu cek** | 2 atau 3 SKS. Dipakai 3 karena total semester 7 jadi 20. |
 | Agama, Pilihan 1, 2, 3 | **Perlu cek** | Kode atau nama tergantung yang diambil |
 | Pembulatan nilai seperti 85,5 | **Tidak diatur** | Peraturan tidak menjelaskan. Tanya dosennya. |
 | Nilai E di IPS | **Ambigu** | Pasal 68 ayat 5 menyebut "yang lulus". Bawaan aplikasi: E dihitung 0. |
 | Ambang predikat cum laude | **Verifikasi naskah asli** | Angka IPK dan IPKP sama di tiga salinan. Kolom nilai terendah tidak konsisten. |
-| Bobot Kalkulus 1, Fisika Mekanika, Gambar Teknik dan Mesin | **Dari catatan satu kelas** | Kelas atau dosen lain bisa beda. Cek RPS. |
+| Bobot Kalkulus 1, Fisika Mekanika, Gambar Teknik dan Mesin | **Dari catatan satu kelas DTMM** | Hanya muncul di DTMM. Kelas atau dosen lain bisa beda. |
 | Kuis 1 dan 2 Fisika (12,5% + 12,5%), Tugas besar 1 dan 2 Gambar Teknik (15% + 15%) | **Perkiraan** | Catatan hanya menulis totalnya, jadi dibagi rata |
 | Batas lulus praktikum Fisika 56 | **Perkiraan** | Catatan hanya menulis "harus lulus" |
 | Contoh bobot matkul lain | **Bukan bobot resmi** | Ganti sesuai RPS |
@@ -49,23 +58,23 @@ Nama matkul semester 4 sampai 8 sebagian diterjemahkan dari halaman berbahasa In
 
 ## Menambah semester atau jurusan
 
-Buka `data/its_database.js`, lalu tambahkan departemen ke daftar `FAKULTAS`:
+Buka `data/its_database.js`, tulis prodinya, lalu masukkan ke daftar `FAKULTAS`:
 
 ```js
-{
-  id: 'mesin',
-  nama: 'Teknik Mesin',
-  kurikulum: 'Kurikulum 2023–2028',
-  sumber: 'https://alamat-halaman-kurikulum-resmi',
-  semester: {
-    1: { total: 18, matkul: [
-      // mk(kode, nama, sks, contoh bobot, status, catatan, bobot kelas)
-      mk('KODE001', 'Nama Matkul', 3),
-      mk('KODE002', 'Matkul Praktikum', 4, 'praktikum', 'cek', 'Alasan perlu dicek')
-    ] }
-  }
-}
+const KELAUTAN = prodi('kelautan', 'Teknik Kelautan', 'https://alamat-kurikulum-resmi', '', `
+  #1 18
+  SM234101|Kalkulus 1|3
+  KODE002|Nama Matkul|4|Alasan perlu dicek
+  #!1 Catatan untuk semester 1
+  #5 20
+  KODE003|Matkul bersama|10
+  #@ Nama Peminatan
+  KODE004|Matkul peminatan|10
+  #P
+  KODE005|Matkul pilihan|2`);
 ```
+
+`#1 18` artinya semester 1 berjumlah 18 SKS. Kolom keempat membuat matkul itu bertanda perlu cek.
 
 Bobot dari catatan kelas ditulis di `KELAS`, misalnya `['Kuis 1', 15, 2, 'besar']` artinya nama, bobot, banyak nilai, dan cara mengambilnya. Tambahkan angka kelima untuk batas lulus.
 
@@ -73,7 +82,7 @@ Pilihan contoh bobot: `teori`, `praktikum`, `tugasbesar`, `proyek`. Pakai status
 
 Kalau SKS semester 1 sudah dicocokkan dengan FRS, ubah angkanya di berkas yang sama, ganti `'cek'` jadi `'ok'`, dan sesuaikan `total`.
 
-Tanpa mengubah kode: susun matkul di aplikasi, lalu simpan lewat **Ganti semester atau jurusan > Simpan daftar sekarang jadi preset jurusan**.
+Tanpa mengubah kode: susun matkul di aplikasi, lalu simpan lewat **Menu > Ambil matkul dari semester lain > Simpan daftar sekarang jadi preset**.
 
 ## Privasi
 

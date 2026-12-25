@@ -11,7 +11,7 @@
     // Pasang tema sebelum halaman digambar supaya tidak berkedip.
     try { document.documentElement.dataset.tema = JSON.parse(localStorage.getItem('simulasi-ips-v1')).tema || 'gelap'; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <a class="lewati" href="#daftar">Langsung ke daftar matkul</a>
@@ -19,46 +19,46 @@
   <header class="bar" id="bar">
     <div class="bar-isi">
       <div class="bar-ips" id="barIps" aria-live="polite"></div>
-      <div class="bar-tombol">
-        <button class="tb hanya-lebar" data-act="kosongkan-nilai">Kosongkan nilai</button>
-        <button class="tb" data-act="buka" data-dialog="dlgMenu">Menu</button>
-      </div>
-      <div class="skenario" id="skenario" role="group" aria-label="Skenario"></div>
+      <button class="tb" data-act="buka" data-dialog="dlgMenu">Menu</button>
     </div>
   </header>
 
   <main class="tata" id="utama">
-    <section class="kiri" aria-label="Mata kuliah">
-      <div id="sambutan"></div>
-      <div class="kepala" id="kepala"></div>
-      <div class="daftar" id="daftar" tabindex="-1"></div>
-      <div class="tambah">
-        <button class="tb utama" data-act="tambah-matkul">Tambah matkul</button>
-        <button class="tb" data-act="buka" data-dialog="dlgMuat">Ganti semester atau jurusan</button>
-      </div>
-    </section>
-
-    <aside class="kanan" aria-label="Ringkasan">
-      <section class="panel" id="panelMistar"></section>
-      <section class="panel" id="panelBanding"></section>
-      <section class="panel" id="panelRingkas"></section>
-      <section class="panel" id="panelIpk">
-        <details id="detIpk">
-          <summary><h2>Dampak ke IPK</h2><span id="ipkSingkat"></span></summary>
-          <p class="ket">Isi data sampai semester lalu. Di semester 1 biarkan kosong.</p>
-          <div class="dua">
-            <label>SKS yang sudah dihitung<input id="ipkSks" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-            <label>IPK terakhir<input id="ipkLama" inputmode="decimal" autocomplete="off" placeholder="mis. 3,42"></label>
-          </div>
-          <div id="ipkHasil"></div>
-        </details>
+    <h1 class="samar">Simulasi IPS</h1>
+    <div class="kiri">
+      <section aria-labelledby="l1">
+        <h2 id="l1">1. Pilih jurusan dan semester</h2>
+        <div id="kepala"></div>
       </section>
-    </aside>
+      <section aria-labelledby="l2">
+        <h2 id="l2">2. Isi nilai yang sudah keluar</h2>
+        <p class="ket">Ketuk matkulnya. Yang belum keluar, biarkan kosong.</p>
+        <div class="daftar" id="daftar" tabindex="-1"></div>
+        <button class="tb" data-act="tambah-matkul">Tambah matkul</button>
+      </section>
+    </div>
+
+    <section class="kanan" aria-labelledby="l3">
+      <h2 id="l3">3. Lihat hasilnya</h2>
+      <div class="panel" id="panelRingkas"></div>
+      <div class="panel" id="panelBanding"></div>
+      <details class="panel lipat">
+        <summary>Hitung IPK<b id="ipkSingkat"></b></summary>
+        <div class="dua">
+          <label>SKS semester lalu<input id="ipkSks" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label>IPK terakhir<input id="ipkLama" inputmode="decimal" autocomplete="off" placeholder="mis. 3,42"></label>
+        </div>
+        <div id="ipkHasil"></div>
+      </details>
+      <details class="panel lipat">
+        <summary>Syarat cum laude</summary>
+        <div id="cumlaude"></div>
+      </details>
+    </section>
   </main>
 
   <footer class="kaki">
-    <p><strong>Bukan aplikasi resmi ITS.</strong> Hasilnya perkiraan. Nilai yang berlaku tetap yang keluar di myITS Academic.</p>
-    <p>Semua data tersimpan di browser ini saja dan tidak dikirim ke mana pun.</p>
+    <p><strong>Bukan aplikasi resmi ITS.</strong> Hasilnya perkiraan. Datamu hanya tersimpan di browser ini.</p>
   </footer>
 
   <section id="cetak" aria-hidden="true"></section>
@@ -75,7 +75,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">Aplikasi ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
 
-  <script src="data/its_database.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data/its_database.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

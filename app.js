@@ -167,7 +167,7 @@ if (typeof document !== 'undefined') (function () {
     dua: 'Dua desimal (85,995 jadi 86)',
     mentah: 'Tanpa pembulatan (85,99 tetap AB)'
   };
-  const SUMBER_BOBOT = { contoh: 'Bukan bobot resmi', kelas: 'Dari catatan kelas, cek RPS dosenmu', manual: 'Bobot kamu isi sendiri', teman: 'Bobot dari teman' };
+  const SUMBER_BOBOT = { contoh: 'Bukan bobot resmi', kelas: 'Dari catatan kelas, cek RPS dosenmu', manual: 'Bobot isianmu', teman: 'Bobot dari teman' };
 
   // Baca angka gaya Indonesia. Kembalikan null bila kosong, NaN bila bukan angka.
   function baca(s) {
@@ -180,8 +180,11 @@ if (typeof document !== 'undefined') (function () {
   const teks = (s, n) => String(s === undefined || s === null ? '' : s).slice(0, n || 80).trim();
 
   const komponenBaru = (nama, bobot, n, ambil, lulus) => ({ id: idBaru(), nama, bobot, n: n || 1, ambil: ambil === 'besar' ? 'besar' : 'rata', lulus: typeof lulus === 'number' ? lulus : null });
-  const semuaMatkulDb = DB.FAKULTAS.flatMap(f => f.departemen).flatMap(d => [...Object.values(d.semester).flatMap(s => s.matkul), ...(d.pilihan || [])]);
-  const bobotKelas = m => { const d = m.kode && semuaMatkulDb.find(x => x.kode === m.kode); return d ? d.kelas : null; };
+  const semuaMatkulDb = DB.FAKULTAS.flatMap(f => f.departemen).flatMap(d => [...Object.values(d.semester).flatMap(s => [...s.matkul, ...Object.values(s.peminatan || {}).flat()]), ...(d.pilihan || [])]);
+  const prodiAsal = () => { const f = DB.FAKULTAS.find(x => x.id === S.asal.fakultas); return f && f.departemen.find(x => x.id === S.asal.departemen); };
+  const matkulProdi = d => d ? [...Object.values(d.semester).flatMap(s => [...s.matkul, ...Object.values(s.peminatan || {}).flat()]), ...(d.pilihan || [])] : [];
+  // Bobot kelas hanya berlaku di prodinya, karena kode seperti SM234101 dipakai banyak prodi.
+  const bobotKelas = m => { const d = m.kode && matkulProdi(prodiAsal()).find(x => x.kode === m.kode); return d ? d.kelas : null; };
   const dariContoh = j => (DB.CONTOH_BOBOT[j] || DB.CONTOH_BOBOT.teori).komponen.map(k => komponenBaru(...k));
 
   function matkulBaru(o) {
@@ -195,12 +198,12 @@ if (typeof document !== 'undefined') (function () {
   }
 
   function keadaanAwal() {
-    const dep = DB.FAKULTAS[0].departemen[0];
+    const w = DB.AWAL, dep = DB.FAKULTAS.find(f => f.id === w.fakultas).departemen.find(d => d.id === w.departemen);
     return {
-      v: 1, tema: 'gelap', sambutan: true, bulat: 'bulat', hitungE: true,
+      v: 1, tema: 'gelap', bulat: 'bulat', hitungE: true,
       ambang: Object.fromEntries(DB.SKALA.map(s => [s.huruf, s.min])),
-      asal: { fakultas: DB.FAKULTAS[0].id, departemen: dep.id, semester: 1 },
-      matkul: dep.semester[1].matkul.map(matkulBaru),
+      asal: { ...w, peminatan: '' },
+      matkul: dep.semester[w.semester].matkul.map(matkulBaru),
       skenario: [
         { id: 'realistis', nama: 'Realistis', geser: 0, nilai: {} },
         { id: 'pesimis', nama: 'Pesimis', geser: -10, nilai: {} },
@@ -242,11 +245,10 @@ if (typeof document !== 'undefined') (function () {
     const d = keadaanAwal();
     if (!o || o.v !== 1 || !Array.isArray(o.matkul) || !Array.isArray(o.skenario)) throw new Error('bentuk');
     d.tema = o.tema === 'terang' ? 'terang' : 'gelap';
-    d.sambutan = o.sambutan !== false;
     d.bulat = o.bulat in MODE ? o.bulat : 'bulat';
     d.hitungE = o.hitungE !== false;
     d.ambang = rapikanAmbang(o.ambang, d.ambang);
-    if (o.asal && typeof o.asal === 'object') d.asal = { fakultas: teks(o.asal.fakultas, 30), departemen: teks(o.asal.departemen, 60), semester: Math.round(batasi(o.asal.semester, 1, 14, 1)) };
+    if (o.asal && typeof o.asal === 'object') d.asal = { fakultas: teks(o.asal.fakultas, 30), departemen: teks(o.asal.departemen, 60), semester: Math.round(batasi(o.asal.semester, 1, 14, 1)), peminatan: teks(o.asal.peminatan, 60) };
     d.matkul = o.matkul.slice(0, 40).map(rapikanMatkul);
     const sk = o.skenario.slice(0, 6).map(s => {
       const h = { id: idSah(s.id) ? s.id : idBaru(), nama: teks(s.nama, 24) || 'Skenario', geser: Math.round(batasi(s.geser, -50, 50, 0)), nilai: {} };
@@ -387,7 +389,7 @@ if (typeof document !== 'undefined') (function () {
 
   /* ========================= 3. TAMPILAN ========================= */
   const kelasGrade = h => 'g-' + h;
-  const lencana = (g, extra) => g ? `<span class="lencana ${kelasGrade(g.huruf)} ${extra || ''}">${g.huruf}</span>` : `<span class="lencana g-kosong ${extra || ''}">?</span>`;
+  const lencana = (g, extra) => g ? `<span class="lencana ${kelasGrade(g.huruf)} ${extra || ''}">${g.huruf}</span>` : `<span class="lencana g-kosong ${extra || ''}">Isi</span>`;
 
   // Mistar nilai: 0 sampai 100, diwarnai per batas huruf.
   function mistar(m, h) {
@@ -401,35 +403,44 @@ if (typeof document !== 'undefined') (function () {
   }
 
   function tampilBar(R) {
-    const belum = R.ikut.length - R.ada.length;
-    const ket = !R.ikut.length ? 'Belum ada matkul yang dihitung' : R.ips === null ? 'Isi satu nilai untuk mulai'
-      : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}` + (belum ? `<span class="sisa">, ${belum} matkul belum diisi</span>` : '');
-    $('barIps').innerHTML = `<span class="bar-angka">${ip2(R.ips)}</span><span class="bar-ket"><b>IPS ${esc(R.sk.nama.toLowerCase())}</b><span>${ket}</span></span>` +
-      `<dl class="bar-info"><div><dt>SKS dihitung</dt><dd>${angka(R.sks)} dari ${angka(R.sksTotal)}</dd></div><div><dt>Bobot mutu</dt><dd>${angka(R.mutu)}</dd></div></dl>`;
-  }
-  function tampilSkenario() {
-    $('skenario').innerHTML = S.skenario.map(s => `<button class="sk" data-act="pilih-skenario" data-sk="${s.id}" aria-pressed="${s.id === S.aktif}">${esc(s.nama)}</button>`).join('') +
-      '<button class="sk atur" data-act="buka" data-dialog="dlgSkenario">Atur</button>';
-  }
-  function tampilSambutan() {
-    $('sambutan').innerHTML = !S.sambutan ? '' : `<div class="sambutan"><h2>Cara pakai</h2><ol>
-      <li>Buka satu matkul, lalu samakan bobotnya dengan RPS dosenmu.</li>
-      <li>Isi nilai yang sudah keluar. Yang belum, biarkan kosong.</li>
-      <li>Lihat bagian “Butuh berapa?” untuk tahu nilai EAS yang harus dikejar.</li></ol>
-      <button class="tb" data-act="tutup-sambutan">Mengerti</button></div>`;
-  }
-  function tampilKepala() {
-    const f = DB.FAKULTAS.find(x => x.id === S.asal.fakultas), d = f && f.departemen.find(x => x.id === S.asal.departemen);
-    const cek = S.matkul.filter(m => m.status === 'cek').length;
-    let status = '';
-    if (d) status = cek ? `<span class="tanda cek">Perlu cek kurikulum: ${cek} matkul</span>` : S.matkul.some(m => m.status === 'ok') ? '<span class="tanda ok">Terverifikasi</span>' : '';
-    $('kepala').innerHTML = `<h1>${d ? `Semester ${S.asal.semester}` : esc(S.asal.departemen || 'Daftar matkulmu')}</h1>
-      <p>${d ? `${esc(d.nama)}, ${esc(d.kurikulum)}` : 'Susunan sendiri'} ${status}</p>`;
+    const ket = !R.ikut.length ? 'Belum ada matkul' : R.ips === null ? 'Isi satu nilai untuk mulai' : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}`;
+    $('barIps').innerHTML = `<span class="bar-angka">${ip2(R.ips)}</span><span class="bar-ket"><b>${R.sk === dasar() ? 'Perkiraan IPS' : `IPS ${esc(R.sk.nama.toLowerCase())}`}</b><span>${ket}</span></span>`;
   }
 
+  /* ---------- langkah 1: jurusan dan semester ---------- */
+  const cariProdi = v => { const [f, d] = String(v).split('/'), fak = DB.FAKULTAS.find(x => x.id === f); return fak && fak.departemen.find(x => x.id === d); };
+  const jumlahSks = a => angka(a.reduce((s, m) => s + m.sks, 0));
+  // Matkul satu semester. Peminatan hanya ada di sebagian prodi.
+  function matkulSemester(d, n, pem) {
+    const s = d.semester[n]; if (!s.peminatan) return s.matkul;
+    return [...s.matkul, ...(s.peminatan[pem] || Object.values(s.peminatan)[0])];
+  }
+  const pilihanProdi = (v, tambahan) => (tambahan || '') + DB.FAKULTAS.map(f => `<optgroup label="${esc(f.nama)}">${f.departemen.map(d => `<option value="${f.id}/${d.id}"${v === `${f.id}/${d.id}` ? ' selected' : ''}>${esc(d.nama)}</option>`).join('')}</optgroup>`).join('');
+  const pilihanSemester = (d, n) => Object.keys(d.semester).map(x => `<option value="${x}"${+x === n ? ' selected' : ''}>Semester ${x}</option>`).join('');
+  const pilihanPeminatan = (s, p) => Object.keys(s.peminatan).map(x => `<option${x === p ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  function tampilKepala() {
+    const d = prodiAsal(), s = d && d.semester[S.asal.semester];
+    const cek = S.matkul.filter(m => m.status === 'cek').length;
+    const catatan = d ? [d.catatan, s && s.catatan].filter(Boolean) : [];
+    $('kepala').innerHTML = `<div class="pilih">
+        <label>Jurusan<select data-act="pilih-prodi" data-kunci="prodi">${pilihanProdi(`${S.asal.fakultas}/${S.asal.departemen}`, d ? '' : `<option value="" selected>${esc(S.asal.departemen || 'Susunan sendiri')}</option>`)}</select></label>
+        ${d ? `<label>Semester<select data-act="pilih-semester" data-kunci="semester">${pilihanSemester(d, S.asal.semester)}</select></label>` : ''}
+        ${s && s.peminatan ? `<label class="penuh">Peminatan<select data-act="pilih-peminatan" data-kunci="peminatan">${pilihanPeminatan(s, S.asal.peminatan)}</select></label>` : ''}</div>
+      ${d ? `<p class="status">${cek ? `<span class="tanda cek">${cek} matkul perlu cek</span>` : catatan.length ? '<span class="tanda cek">Perlu cek</span>' : '<span class="tanda ok">Terverifikasi</span>'} <a href="${d.sumber}" target="_blank" rel="noopener">Sumber kurikulum</a></p>` : ''}
+      ${catatan.map(c => `<p class="ket">${esc(c)}</p>`).join('')}`;
+  }
+  function muatSemester(fak, dep, sem, pem) {
+    const d = cariProdi(`${fak}/${dep}`), n = d.semester[sem] ? sem : 1, dulu = salinan();
+    S.matkul = matkulSemester(d, n, pem).map(matkulBaru);
+    S.asal = { fakultas: fak, departemen: dep, semester: n, peminatan: pem || '' };
+    S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; S.buka = null; mengatur = null;
+    gambar(); toast(`${d.nama} semester ${n} dimuat.`, dulu);
+  }
+
+  /* ---------- langkah 2: isi nilai ---------- */
+  let mengatur = null, opsiBuka = null; // matkul yang bobotnya sedang diatur, komponen yang opsinya terbuka
   function tampilDaftar() {
-    $('daftar').innerHTML = S.matkul.length ? S.matkul.map(kartu).join('') :
-      '<p class="kosong-daftar">Belum ada matkul. Muat dari daftar semester atau tambah sendiri lewat tombol di bawah.</p>';
+    $('daftar').innerHTML = S.matkul.length ? S.matkul.map(kartu).join('') : '<p class="kosong-daftar">Belum ada matkul. Pilih jurusan di atas atau tambah sendiri.</p>';
   }
   function kartu(m) {
     const buka = S.buka === m.id;
@@ -439,32 +450,40 @@ if (typeof document !== 'undefined') (function () {
         <span class="mk-nilai" data-bag="nilai"></span>
         <span class="mk-mistar" data-bag="mistar"></span>
       </button>
-      <div class="mk-isi" id="isi-${m.id}" ${buka ? '' : 'hidden'}>${buka ? isiMatkul(m) : ''}</div></article>`;
+      <div class="mk-isi" id="isi-${m.id}" ${buka ? '' : 'hidden'}>${!buka ? '' : mengatur === m.id ? aturBobot(m) : isiMatkul(m)}</div></article>`;
   }
   function isiMatkul(m) {
     const sk = skAktif(), ikut = sk !== dasar(), g = (sk.nilai[m.id] && sk.nilai[m.id].g) || '';
     const gDasar = ikut && dasar().nilai[m.id] && dasar().nilai[m.id].g;
     const opsi = (v, t) => `<option value="${v}"${v === g ? ' selected' : ''}>${t}</option>`;
-    const kosongTeks = gDasar && gDasar !== '-' ? `Ikut ${esc(dasar().nama)} (${gDasar})` : 'Hitung dari komponen';
-    return `${m.status === 'cek' ? `<p class="catatan"><span class="tanda cek">Perlu cek kurikulum</span> ${esc(m.catatan)}</p>` : ''}
-      <div class="baris-atas">
-        <span class="tanda ${['contoh', 'kelas'].includes(m.sumber) ? 'cek' : 'ok'}">${SUMBER_BOBOT[m.sumber]}</span>
-        <label class="kecil">Ganti bobot <select data-act="contoh-bobot"><option value="">Pilih…</option>${bobotKelas(m) ? '<option value="kelas">Dari catatan kelas</option>' : ''}${Object.entries(DB.CONTOH_BOBOT).map(([k, v]) => `<option value="${k}">Contoh: ${v.nama.toLowerCase()}</option>`).join('')}</select></label>
-      </div>
-      ${m.sumber === 'kelas' && bobotKelas(m) ? `<p class="catatan">${esc(bobotKelas(m).aturan)}</p>` : ''}
-      <div class="komp">
-        <div class="komp-judul" aria-hidden="true"><span>Komponen</span><span>Bobot %</span><span>Nilai 0–100</span></div>
-        ${m.komponen.map(k => barisKomponen(m, k, sk)).join('')}
-      </div>
+    const kosongTeks = gDasar && gDasar !== '-' ? `Ikut ${esc(dasar().nama)} (${gDasar})` : 'Belum tahu';
+    return `${m.status === 'cek' ? `<p class="ket"><span class="tanda cek">Perlu cek</span> ${esc(m.catatan)}</p>` : ''}
+      ${ikut ? `<p class="ket">Nilai di sini hanya untuk skenario ${esc(sk.nama)}.</p>` : ''}
+      <div class="komp">${m.komponen.map(k => barisNilai(m, k, sk)).join('')}</div>
+      <div class="sumber"><span class="tanda ${['contoh', 'kelas'].includes(m.sumber) ? 'cek' : 'ok'}">${SUMBER_BOBOT[m.sumber]}</span><button class="tb kecil" data-act="atur-bobot">Ubah bobot</button></div>
+      <div data-bag="bobot"></div>
+      <section class="butuh"><h3 data-bag="judul"></h3><div data-bag="cari"></div><div data-bag="target"></div></section>
+      <details class="lain"><summary>Lainnya</summary><div class="lain-isi">
+        <div data-bag="rinci"></div>
+        <label class="kecil">Grade sudah keluar?<select data-act="grade-langsung">${opsi('', kosongTeks)}${gDasar && gDasar !== '-' ? opsi('-', 'Hitung dari nilai') : ''}${HURUF.map(h => opsi(h, h)).join('')}</select></label>
+        <div class="aksi"><button class="tb kecil" data-act="ubah-matkul">Ubah matkul</button><button class="tb kecil bahaya" data-act="hapus-matkul">Hapus matkul</button></div></div></details>`;
+  }
+  function barisNilai(m, k, sk) {
+    const inp = Array.from({ length: k.n }, (_, i) => {
+      const v = nilaiSendiri(sk, m, k, i), d = sk === dasar() ? null : nilaiSendiri(dasar(), m, k, i);
+      return `<input class="nilai" enterkeyhint="next" data-isi="nilai" data-i="${i}" data-kunci="n-${k.id}-${i}" inputmode="decimal" autocomplete="off" value="${v === null ? '' : String(v).replace('.', ',')}" placeholder="${d === null ? (k.n > 1 ? `ke-${i + 1}` : '0–100') : String(d).replace('.', ',')}" aria-label="Nilai ${esc(k.nama)}${k.n > 1 ? ' ' + (i + 1) : ''}">`;
+    }).join('');
+    const tanda = [k.n > 1 && k.ambil === 'besar' ? 'diambil yang terbesar' : '', k.lulus !== null ? `di bawah ${angka(k.lulus)} jadi E` : ''].filter(Boolean).join(', ');
+    return `<div class="k" data-k="${k.id}"><span class="k-label">${esc(k.nama)} <b>${angka(k.bobot)}%</b>${tanda ? `<small>${tanda}</small>` : ''}</span><div class="k-nilai${k.n > 1 ? ' banyak' : ''}">${inp}</div></div>`;
+  }
+  // Mode ubah bobot: nama, persen, dan opsi tiap komponen. Kotak nilainya disembunyikan dulu.
+  function aturBobot(m) {
+    return `<h3>Samakan dengan RPS dosenmu</h3>
+      <div class="komp atur">${m.komponen.map(barisBobot).join('')}</div>
       <div class="bobot-total" data-bag="bobot"></div>
       <div class="cepat"><span id="cp-${m.id}">Tambah komponen</span><div role="group" aria-labelledby="cp-${m.id}">${pilihanKomponen(m).map(n => `<button class="tb kecil" data-act="tambah-komponen" data-nama="${esc(n)}">${esc(n)}</button>`).join('')}<button class="tb kecil" data-act="tambah-komponen" data-nama="">Lainnya</button></div></div>
-      ${ikut ? `<p class="ket">Angka abu-abu ikut ${esc(dasar().nama)}. Ketik untuk menggantinya di ${esc(sk.nama)} saja.</p>` : ''}
-      <div class="rinci" data-bag="rinci"></div>
-      <section class="butuh"><h3>Butuh berapa?</h3><div data-bag="cari"></div><div data-bag="target"></div></section>
-      <div class="baris-bawah">
-        <label class="kecil">Grade akhir <select data-act="grade-langsung">${opsi('', kosongTeks)}${gDasar && gDasar !== '-' ? opsi('-', 'Hitung dari komponen') : ''}${HURUF.map(h => opsi(h, `Langsung ${h}`)).join('')}</select></label>
-        <span class="aksi"><button class="tb kecil" data-act="ubah-matkul">Ubah matkul</button><button class="tb kecil bahaya" data-act="hapus-matkul">Hapus matkul</button></span>
-      </div>`;
+      <label class="kecil">Atau pakai susunan jadi<select data-act="contoh-bobot"><option value="">Pilih…</option>${bobotKelas(m) ? '<option value="kelas">Dari catatan kelas</option>' : ''}${Object.entries(DB.CONTOH_BOBOT).map(([k, v]) => `<option value="${k}">Contoh: ${v.nama.toLowerCase()}</option>`).join('')}</select></label>
+      <button class="tb utama" data-act="selesai-bobot">Selesai</button>`;
   }
   // Kuis dan tugas besar otomatis diberi nomor berikutnya: Kuis 1, Kuis 2, Kuis 3.
   function pilihanKomponen(m) {
@@ -472,27 +491,17 @@ if (typeof document !== 'undefined') (function () {
     const lanjut = n => { const j = ada.filter(x => x === n.toLowerCase() || x.startsWith(n.toLowerCase() + ' ')); if (!j.length) return n + ' 1'; let i = 2; while (ada.includes(`${n} ${i}`.toLowerCase())) i++; return `${n} ${i}`; };
     return [lanjut('Kuis'), lanjut('Tugas besar'), ...['Tugas', 'Praktikum', 'Proyek', 'Presentasi', 'Keaktifan', 'ETS', 'EAS'].filter(n => !ada.includes(n.toLowerCase()))];
   }
-  let opsiBuka = null;
-  function barisKomponen(m, k, sk) {
-    const inp = Array.from({ length: k.n }, (_, i) => {
-      const v = nilaiSendiri(sk, m, k, i), d = sk === dasar() ? null : nilaiSendiri(dasar(), m, k, i);
-      return `<input class="nilai" enterkeyhint="next" data-isi="nilai" data-i="${i}" data-kunci="n-${k.id}-${i}" inputmode="decimal" autocomplete="off" value="${v === null ? '' : String(v).replace('.', ',')}" placeholder="${d === null ? (k.n > 1 ? i + 1 : '') : String(d).replace('.', ',')}" aria-label="Nilai ${esc(k.nama)}${k.n > 1 ? ' ' + (i + 1) : ''}">`;
-    }).join('');
+  function barisBobot(k) {
     return `<div class="k" data-k="${k.id}">
       <input class="k-nama" data-isi="nama" data-kunci="m-${k.id}" maxlength="40" value="${esc(k.nama)}" aria-label="Nama komponen">
-      <input class="k-bobot" data-isi="bobot" data-kunci="b-${k.id}" inputmode="decimal" autocomplete="off" value="${String(k.bobot).replace('.', ',')}" aria-label="Bobot ${esc(k.nama)} dalam persen">
-      <div class="k-nilai">${inp}</div>
-      <div class="k-aksi"><button class="tb kecil" data-act="opsi" aria-expanded="${opsiBuka === k.id}" aria-label="Opsi ${esc(k.nama)}">Opsi</button></div>
-      ${tandaKomponen(k)}${opsiBuka === k.id ? opsiKomponen(k) : ''}</div>`;
-  }
-  function tandaKomponen(k) {
-    const t = [k.n > 1 && k.ambil === 'besar' ? 'Diambil nilai terbesar' : '', k.lulus !== null ? `Di bawah ${angka(k.lulus)} matkulnya jadi E` : ''].filter(Boolean);
-    return t.length ? `<p class="k-tanda">${t.join('. ')}</p>` : '';
+      <span class="k-persen"><input class="k-bobot" data-isi="bobot" data-kunci="b-${k.id}" inputmode="decimal" autocomplete="off" value="${String(k.bobot).replace('.', ',')}" aria-label="Bobot ${esc(k.nama)} dalam persen">%</span>
+      <button class="tb kecil" data-act="opsi" aria-expanded="${opsiBuka === k.id}" aria-label="Opsi ${esc(k.nama)}">Opsi</button>
+      ${opsiBuka === k.id ? opsiKomponen(k) : ''}</div>`;
   }
   function opsiKomponen(k) {
     return `<div class="k-opsi">
       <div class="langkah"><span>Banyak nilai</span><button class="tb kecil" data-act="nilai-kurang" aria-label="Kurangi kolom nilai"${k.n < 2 ? ' disabled' : ''}>−</button><b>${k.n}</b><button class="tb kecil" data-act="nilai-tambah" aria-label="Tambah kolom nilai"${k.n >= 20 ? ' disabled' : ''}>+</button></div>
-      <label class="kecil">Kalau lebih dari satu nilai<select data-act="cara-ambil"><option value="rata">Dirata-rata</option><option value="besar"${k.ambil === 'besar' ? ' selected' : ''}>Ambil yang terbesar</option></select></label>
+      ${k.n > 1 ? `<label class="kecil">Cara menghitungnya<select data-act="cara-ambil"><option value="rata">Dirata-rata</option><option value="besar"${k.ambil === 'besar' ? ' selected' : ''}>Ambil yang terbesar</option></select></label>` : ''}
       <label class="kecil">Batas lulus, di bawahnya jadi E<input data-isi="lulus" data-kunci="l-${k.id}" inputmode="decimal" autocomplete="off" placeholder="tidak ada" value="${k.lulus === null ? '' : String(k.lulus).replace('.', ',')}"></label>
       <div class="aksi">${k.n > 1 && k.ambil === 'rata' ? `<button class="tb kecil" data-act="pisah">Pisah jadi ${k.n} komponen</button>` : ''}<button class="tb kecil bahaya" data-act="hapus-komponen">Hapus ${esc(k.nama)}</button></div></div>`;
   }
@@ -500,76 +509,67 @@ if (typeof document !== 'undefined') (function () {
   const taruh = (el, bag, html) => { const e = el.querySelector(`[data-bag="${bag}"]`); if (e && e.innerHTML !== html) e.innerHTML = html; };
   function segarkanMatkul(m, h) {
     const el = document.querySelector(`[data-mk="${m.id}"]`); if (!el) return;
-    const ket = m.hitung === 'tunda' ? 'nilai belum keluar, tidak dihitung' : m.hitung === 'tidak' ? 'tidak dihitung'
-      : h.langsung ? 'grade diisi langsung' : h.total <= 0 ? 'bobot belum diisi' : `${angka(h.terisi, 0)}% nilai terisi`;
-    taruh(el, 'sub', `${m.kode ? esc(m.kode) + ', ' : ''}${angka(m.sks)} SKS, ${ket}${m.ulang ? ', mengulang' : ''}${!h.pas && !h.langsung ? ' <em class="awas">bobot ' + angka(h.total) + '%</em>' : ''}`);
+    const ket = [`${angka(m.sks)} SKS`, m.hitung === 'tunda' ? 'nilai belum keluar' : m.hitung === 'tidak' ? 'tidak dihitung' : '', m.ulang ? 'mengulang' : '', m.status === 'cek' && S.buka !== m.id ? '<em>perlu cek</em>' : ''].filter(Boolean).join(', ');
+    taruh(el, 'sub', ket + (!h.pas && !h.langsung ? ` <em class="awas">bobot ${angka(h.total)}%</em>` : ''));
     taruh(el, 'nilai', `${h.langsung || h.akhir === null ? '' : `<span class="angka">${angka(h.akhir)}</span>`}${lencana(h.grade)}`);
-    taruh(el, 'mistar', mistar(m, h));
+    taruh(el, 'mistar', h.langsung || h.mentah === null ? '' : mistar(m, h));
     if (S.buka !== m.id) return;
-    taruh(el, 'bobot', h.pas ? '<span class="pas">Total bobot 100%</span>' :
-      `<span class="salah">Total bobot ${angka(h.total)}%, harus 100%. ${h.total > 0 ? 'Sementara dihitung secara proporsional.' : 'Isi bobotnya dulu.'}</span> <button class="tb kecil" data-act="normalkan">Normalkan ke 100%</button>`);
+    taruh(el, 'bobot', h.pas ? (mengatur === m.id ? '<span class="pas">Total 100%, sudah pas</span>' : '') :
+      `<p class="salah">Total bobot ${angka(h.total)}%, harus 100%.</p> <button class="tb kecil" data-act="normalkan">Jadikan 100%</button>`);
+    if (mengatur === m.id) return;
     taruh(el, 'rinci', rincian(m, h));
     tampilCari(el, m, h);
     tampilTarget(el, m, h);
   }
   function rincian(m, h) {
     const b = (t, v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`;
-    if (h.langsung) return `<dl>${b('Grade', h.langsung)}${b('Indeks', angka(h.grade.indeks, 2))}${b('Kontribusi mutu', `${angka(m.sks)} × ${angka(h.grade.indeks, 2)} = ${angka(m.sks * h.grade.indeks)}`)}</dl>`;
-    const awal = b('Nilai terkumpul', `${angka(h.terkumpul)} dari ${angka(h.terisi)} poin`);
-    const gugur = h.gagal ? `<p class="salah">${esc(h.gagal.nama)} ${h.gagal.pasti ? 'di bawah' : 'diperkirakan di bawah'} batas lulus ${angka(h.gagal.lulus)}, jadi matkul ini E berapa pun nilai akhirnya.</p>` : '';
-    if (!h.grade) return `<dl>${awal}</dl><p class="ket">Isi minimal satu nilai supaya grade-nya bisa diperkirakan.</p>`;
-    return `${gugur}<dl>${awal}${b(h.kosong > 0.005 ? 'Perkiraan akhir' : 'Nilai akhir', `${angka(h.akhir)} <small>mentah ${angka(h.mentah)}</small>`)}
-      ${b('Indeks', `${angka(h.grade.indeks, 2)} (${h.grade.huruf})`)}${b('Kontribusi mutu', `${angka(m.sks)} × ${angka(h.grade.indeks, 2)} = ${angka(m.sks * h.grade.indeks)}`)}
-      ${h.kosong > 0.005 ? b('Kemungkinan', `${h.gradeMin.huruf} (${angka(h.min)}) sampai ${h.gradeMax.huruf} (${angka(h.max)})`) : ''}</dl>`;
+    const kode = m.kode ? b('Kode', esc(m.kode)) : '';
+    if (!h.grade) return kode ? `<dl class="fakta">${kode}</dl>` : '';
+    const mutu = b('Mutu', `${angka(m.sks)} × ${angka(h.grade.indeks, 2)} = ${angka(m.sks * h.grade.indeks)}`);
+    if (h.langsung) return `<dl class="fakta">${kode}${mutu}</dl>`;
+    return `<dl class="fakta">${kode}${b('Sebelum dibulatkan', angka(h.mentah))}${b('Poin terkumpul', `${angka(h.terkumpul)} dari ${angka(h.terisi)}`)}
+      ${h.kosong > 0.005 ? b('Kemungkinan', `${h.gradeMin.huruf} sampai ${h.gradeMax.huruf}`) : ''}${mutu}</dl>`;
   }
   const kompKosong = (m, sk) => isian(sk, m).filter(k => k.bobot > 0 && k.nilai.includes(null));
   function tampilCari(el, m, h) {
     const kosong = kompKosong(m, skAktif()), c = S.cari[m.id] || { t: 'semua', kira: {} };
-    const t = kosong.some(k => k.id === c.t) ? c.t : 'semua';
+    const t = kosong.some(k => k.id === c.t) ? c.t : 'semua', satu = kosong.length === 1 ? kosong[0] : kosong.find(k => k.id === t);
+    taruh(el, 'judul', h.langsung ? 'Grade sudah diisi' : !kosong.length ? 'Hasilnya' : satu ? `Butuh berapa di ${esc(satu.nama)}?` : 'Butuh rata-rata berapa di sisanya?');
     const tanda = h.langsung ? 'langsung' : kosong.map(k => k.id + k.nama).join() + '|' + t;
     const kotak = el.querySelector('[data-bag="cari"]');
     if (kotak.dataset.tanda === tanda) return;
     kotak.dataset.tanda = tanda;
-    if (h.langsung || kosong.length < 2) { kotak.innerHTML = kosong.length === 1 && !h.langsung ? `<p class="ket">Nilai ${esc(kosong[0].nama)} yang kamu butuhkan:</p>` : ''; return; }
-    kotak.innerHTML = `<label class="kecil">Cari nilai untuk <select data-act="cari-target"><option value="semua">semua yang kosong, dipukul rata</option>${kosong.map(k => `<option value="${k.id}"${k.id === t ? ' selected' : ''}>${esc(k.nama)} saja</option>`).join('')}</select></label>` +
-      (t === 'semua' ? '' : `<div class="kira">${kosong.filter(k => k.id !== t).map(k => `<label class="kecil">Anggap ${esc(k.nama)} dapat <input data-isi="kira" data-k="${k.id}" data-kunci="k-${k.id}" inputmode="decimal" autocomplete="off" value="${c.kira[k.id] == null ? '' : String(c.kira[k.id]).replace('.', ',')}" placeholder="${h.rata === null ? '' : angka(h.rata, 0)}"></label>`).join('')}</div>`);
+    if (h.langsung || kosong.length < 2) { kotak.innerHTML = ''; return; }
+    kotak.innerHTML = `<select data-act="cari-target" aria-label="Cari nilai untuk"><option value="semua">Semua yang masih kosong</option>${kosong.map(k => `<option value="${k.id}"${k.id === t ? ' selected' : ''}>${esc(k.nama)} saja</option>`).join('')}</select>` +
+      (t === 'semua' ? '' : `<div class="kira">${kosong.filter(k => k.id !== t).map(k => `<label class="kecil">Kalau ${esc(k.nama)} dapat <input data-isi="kira" data-k="${k.id}" data-kunci="k-${k.id}" inputmode="decimal" autocomplete="off" value="${c.kira[k.id] == null ? '' : String(c.kira[k.id]).replace('.', ',')}" placeholder="${h.rata === null ? '' : angka(h.rata, 0)}"></label>`).join('')}</div>`);
   }
   function tampilTarget(el, m, h) {
-    if (h.langsung) return taruh(el, 'target', `<p class="ket">Grade ${h.langsung} diisi langsung, jadi tidak ada yang perlu dicari.</p>`);
-    if (h.total <= 0) return taruh(el, 'target', '<p class="ket">Isi bobot komponennya dulu.</p>');
+    if (h.langsung) return taruh(el, 'target', `<p class="ket">Kamu mengisi grade ${h.langsung}. Ubah lewat “Lainnya”.</p>`);
+    if (h.total <= 0) return taruh(el, 'target', '<p class="ket">Isi bobotnya dulu.</p>');
     const isi = isian(skAktif(), m), c = S.cari[m.id] || { t: 'semua', kira: {} };
     const kosong = isi.filter(k => k.bobot > 0 && k.nilai.includes(null)), t = kosong.some(k => k.id === c.t) ? c.t : 'semua';
     const kira = {}; for (const k of kosong) { const v = c.kira[k.id]; kira[k.id] = v != null ? v : h.rata; }
+    const gugur = h.gagal ? `<p class="salah">${esc(h.gagal.nama)} ${h.gagal.pasti ? 'di bawah' : 'diperkirakan di bawah'} ${angka(h.gagal.lulus)}, jadi matkul ini E.</p>` : '';
     const r = Hitung.butuhBerapa(isi, skala(m), mode(m), t, kira);
-    if (!r.siap) return taruh(el, 'target', `<p class="ket">Isi dulu perkiraan untuk ${esc(r.kurang.join(', '))}.</p>`);
-    if (r.gagal) return taruh(el, 'target', `<p class="salah">${esc(r.gagal)} tidak mencapai batas lulus, jadi grade di atas E tidak tercapai.</p>`);
-    const selesai = !kosong.length;
-    taruh(el, 'target', `<ul class="target">${r.baris.filter(b => !['D', 'E'].includes(b.huruf)).map(b => `<li class="t-${b.status}">${lencana({ huruf: b.huruf })}<span>${
-      b.status === 'butuh' ? `<b>${angka(b.nilai)}</b>` : b.status === 'aman' ? (selesai ? 'Tercapai' : 'Sudah aman') : 'Tidak tercapai'}</span></li>`).join('')}</ul>
-      <p class="ket">Batas A di matkul ini: nilai mentah ${angka(Hitung.mentahMinimal(skala(m)[0].min, mode(m)), 1)} ke atas.${kosong.some(k => k.lulus != null) ? ' Batas lulus komponen sudah ikut dihitung.' : ''}</p>`);
+    if (!r.siap) return taruh(el, 'target', `<p class="ket">Isi dulu perkiraan ${esc(r.kurang.join(', '))}.</p>`);
+    if (r.gagal) return taruh(el, 'target', gugur || `<p class="salah">${esc(r.gagal)} di bawah batas lulus, jadi matkul ini E.</p>`);
+    taruh(el, 'target', `${gugur}<ul class="target">${r.baris.filter(b => !['D', 'E'].includes(b.huruf)).map(b => `<li class="t-${b.status}">${lencana({ huruf: b.huruf })}<span>${
+      b.status === 'butuh' ? `<b>${angka(b.nilai)}</b>` : b.status === 'aman' ? (kosong.length ? 'Aman' : 'Dapat') : 'Tidak bisa'}</span></li>`).join('')}</ul>`);
   }
 
+  /* ---------- langkah 3: hasil ---------- */
   function tampilRingkasan(R) {
-    // Semua matkul di satu mistar
-    const sk = skala(null); let atas = 100, huruf = '';
-    for (const s of sk) { huruf = `<span style="left:${(s.min + atas) / 2}%">${s.huruf}</span>` + huruf; atas = s.min; }
-    $('panelMistar').innerHTML = `<h2>Semua matkul di satu mistar</h2>${S.matkul.length ? `<div class="mb"><div class="mb-skala" aria-hidden="true">${huruf}</div>${R.baris.map(({ m, h }) =>
-      `<div class="mb-baris"><span class="mb-nama">${esc(m.nama)}</span><span class="mb-nilai">${h.langsung || (h.akhir === null ? '–' : angka(h.akhir))}</span>${mistar(m, h)}</div>`).join('')}</div>
-      <p class="ket">Garis tegak adalah perkiraan nilaimu. Palang terang menunjukkan nilai yang masih mungkin.</p>` : '<p class="ket">Belum ada matkul.</p>'}`;
-    // Banding skenario
-    const semua = S.skenario.map(s => s === R.sk ? R : hitungSkenario(s)), acuan = semua[0].ips;
-    $('panelBanding').innerHTML = `<h2>Banding skenario</h2><ul class="banding">${semua.map(r => {
-      const beda = r.ips === null || acuan === null ? null : Hitung.bersih(r.ips - acuan);
-      const s = r === semua[0] ? 'jadi patokan' : beda === null ? '' : Math.abs(beda) < 0.005 ? 'sama' : `${beda > 0 ? '+' : '−'}${ip2(Math.abs(beda))}`;
-      return `<li${r.sk.id === S.aktif ? ' class="aktif"' : ''}><span>${esc(r.sk.nama)}</span><span class="batang"><i style="width:${(r.ips || 0) / 4 * 100}%"></i></span><b>${ip2(r.ips)}</b><small>${s}</small></li>`;
-    }).join('')}</ul><p class="ket">Nilai kosong ditebak dari rata-ratamu di matkul itu${skAktif().geser ? `, ${skAktif().geser > 0 ? 'ditambah' : 'dikurangi'} ${Math.abs(skAktif().geser)} poin di ${esc(skAktif().nama)}` : ''}.</p>`;
-    // Distribusi, SKS depan
     const jumlah = Object.fromEntries(HURUF.map(h => [h, 0])); R.ada.forEach(b => { jumlah[b.h.grade.huruf] += b.m.sks; });
-    const n = R.ada.reduce((s, b) => s + b.m.sks, 0), sem = S.asal.semester + 1, bs = Hitung.batasSks(sem, R.ips, DB.BATAS_SKS);
-    $('panelRingkas').innerHTML = `<h2>Sebaran grade</h2>${n ? `<div class="sebar" role="img" aria-label="${HURUF.filter(h => jumlah[h]).map(h => `${h} ${jumlah[h]} SKS`).join(', ')}">${HURUF.filter(h => jumlah[h]).map(h => `<span class="${kelasGrade(h)}" style="flex:${jumlah[h]}"><b>${h}</b><small>${angka(jumlah[h])} SKS</small></span>`).join('')}</div>` : '<p class="ket">Muncul setelah ada nilai yang diisi.</p>'}
-      <dl class="fakta"><div><dt>SKS dihitung</dt><dd>${angka(R.sks)} dari ${angka(R.sksTotal)}</dd></div><div><dt>Total bobot mutu</dt><dd>${angka(R.mutu)}</dd></div>
-      <div><dt>Batas SKS semester ${sem}</dt><dd>${bs.sks === null ? '–' : `${bs.sks} SKS`}</dd></div></dl>
-      <p class="ket">${bs.tetap ? 'Semester 1 dan 2 paling banyak 20 SKS, berapa pun IPS-nya.' : 'Mengikuti IPS semester ini, dan tetap perlu persetujuan dosen wali.'} Dasar: Peraturan Rektor 33/2025 Pasal 51.</p>`;
+    const n = R.ada.reduce((s, b) => s + b.m.sks, 0), sem = S.asal.semester + 1, bs = Hitung.batasSks(sem, R.ips, DB.BATAS_SKS), ada = HURUF.filter(h => jumlah[h]);
+    $('panelRingkas').innerHTML = `${n ? `<div class="sebar" role="img" aria-label="${ada.map(h => `${h} ${jumlah[h]} SKS`).join(', ')}">${ada.map(h => `<span class="${kelasGrade(h)}" style="flex:${jumlah[h]}"><b>${h}</b><small>${angka(jumlah[h])} SKS</small></span>`).join('')}</div>` : ''}
+      <dl class="fakta"><div><dt>Perkiraan IPS</dt><dd class="besar">${ip2(R.ips)}</dd></div>
+      <div><dt>SKS yang sudah ada nilainya</dt><dd>${angka(R.sks)} dari ${angka(R.sksTotal)}</dd></div>
+      <div><dt>Batas SKS semester ${sem}</dt><dd>${bs.sks === null ? '–' : `${bs.sks} SKS`}</dd></div></dl>`;
+    // Skenario: ketuk untuk melihatnya di seluruh halaman.
+    $('panelBanding').innerHTML = R.ips === null ? '' : `<h3>Kalau nilai sisanya berubah</h3><div class="banding" role="group" aria-label="Skenario">${S.skenario.map(s => {
+      const r = s === R.sk ? R : hitungSkenario(s), aktif = s.id === S.aktif;
+      return `<button data-act="pilih-skenario" data-sk="${s.id}" aria-pressed="${aktif}"><span>${esc(s.nama)}${s.geser ? `<small>${s.geser > 0 ? '+' : '−'}${Math.abs(s.geser)} poin</small>` : ''}</span><b>${ip2(r.ips)}</b></button>`;
+    }).join('')}</div>`;
     tampilIpk(R);
   }
   function tampilIpk(R) {
@@ -579,18 +579,15 @@ if (typeof document !== 'undefined') (function () {
     const v = R.ips === null ? null : p.ip;
     $('ipkSingkat').textContent = v === null ? '' : ip2(v);
     let h = '';
-    if (sks > 0 !== (ip !== null) && (sks > 0 || ip !== null)) h += '<p class="salah">Isi SKS dan IPK dua-duanya supaya bisa digabung.</p>';
-    if (ada && !p.valid) h += '<p class="salah">SKS matkul mengulang lebih besar dari SKS yang sudah dihitung. Cek lagi angkanya.</p>';
-    if (v !== null) {
-      h += `<p class="ipk-besar"><b>${ip2(v)}</b> perkiraan IPK${ada ? `, ${v - ip >= 0.005 ? 'naik' : ip - v >= 0.005 ? 'turun' : 'tetap'}${Math.abs(v - ip) >= 0.005 ? ' ' + ip2(Math.abs(v - ip)) : ''}` : ' (sama dengan IPS karena belum ada data lama)'}</p>`;
-      if (ada && ulang.length) h += '<p class="ket">Nilai lama matkul mengulang sudah diganti dengan nilai terbaru, sesuai Pasal 64 ayat 14.</p>';
-    } else h += '<p class="ket">Muncul setelah ada nilai yang diisi.</p>';
-    const bulatV = v === null ? null : Math.floor(Hitung.bersih(v * 100) + 0.5) / 100;
-    h += `<h3>Ambang cum laude <span class="tanda cek">Verifikasi naskah asli</span></h3>
-      <p>${bulatV === null ? 'Ketiga predikat butuh IPK di atas 3,50.' : bulatV > 3.5 ? `IPK ${ip2(v)} sudah di atas syarat umum 3,50.` : `IPK ${ip2(v)} belum melewati syarat umum, yaitu di atas 3,50.`} Predikatnya lalu ditentukan oleh IPKP:</p>
-      <div class="gulir"><table><thead><tr><th>Predikat</th><th>IPKP</th><th>Nilai terendah</th></tr></thead><tbody>${DB.PREDIKAT.map(x => `<tr><td>${x.nama}</td><td>${x.ipkp}</td><td>${x.terendah}</td></tr>`).join('')}</tbody></table></div>
-      <p class="ket">IPKP menghitung semua matkul yang pernah diambil, termasuk yang tidak lulus dan yang diulang, tanpa Tugas Akhir. Jadi IPKP bisa lebih rendah dari IPK. Masa studi paling lama 4 tahun. Naskah pindaiannya kurang jelas, terutama kolom nilai terendah, jadi <a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">cek Pasal 77 di naskah asli</a>.</p>`;
+    if (sks > 0 !== (ip !== null) && (sks > 0 || ip !== null)) h += '<p class="salah">Isi SKS dan IPK dua-duanya.</p>';
+    if (ada && !p.valid) h += '<p class="salah">SKS matkul mengulang lebih besar dari SKS lama. Cek lagi angkanya.</p>';
+    if (v !== null) h += `<p class="ipk-besar"><b>${ip2(v)}</b> perkiraan IPK${ada ? `, ${v - ip >= 0.005 ? 'naik' : ip - v >= 0.005 ? 'turun' : 'tetap'}${Math.abs(v - ip) >= 0.005 ? ' ' + ip2(Math.abs(v - ip)) : ''}` : ''}</p>`;
     $('ipkHasil').innerHTML = h;
+  }
+  function tampilCumlaude() {
+    $('cumlaude').innerHTML = `<p><span class="tanda cek">Verifikasi naskah asli</span></p><p>IPK di atas 3,50 dan lulus paling lama 4 tahun. Predikatnya ikut IPKP, yaitu IP dari semua matkul yang pernah diambil, termasuk yang diulang.</p>
+      <div class="gulir"><table><thead><tr><th>Predikat</th><th>IPKP</th><th>Nilai terendah</th></tr></thead><tbody>${DB.PREDIKAT.map(x => `<tr><td>${x.nama}</td><td>${x.ipkp}</td><td>${x.terendah}</td></tr>`).join('')}</tbody></table></div>
+      <p class="ket"><a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">Pasal 77 Peraturan Rektor 33/2025</a>. Kolom nilai terendah kurang jelas di pindaiannya.</p>`;
   }
 
   function segarkan() {
@@ -603,8 +600,8 @@ if (typeof document !== 'undefined') (function () {
     const f = document.activeElement, kunci = f && f.dataset ? f.dataset.kunci : null;
     document.documentElement.dataset.tema = S.tema;
     document.querySelector('meta[name="theme-color"]').content = S.tema === 'gelap' ? '#1b2127' : '#ffffff';
-    tampilSkenario(); tampilSambutan(); tampilKepala(); tampilDaftar(); segarkan();
-    if (kunci) { const e = document.querySelector(`#daftar [data-kunci="${kunci}"]`); if (e) { e.focus({ preventScroll: true }); if (e.select) e.select(); } }
+    tampilKepala(); tampilDaftar(); segarkan();
+    if (kunci) { const e = document.querySelector(`main [data-kunci="${kunci}"]`); if (e) { e.focus({ preventScroll: true }); if (e.select && e.tagName === 'INPUT') e.select(); } }
   }
 
   /* ---------- toast ---------- */
@@ -635,20 +632,27 @@ if (typeof document !== 'undefined') (function () {
   }
   const pilihanMode = (v, kosong) => (kosong ? `<option value="">${kosong}</option>` : '') + Object.entries(MODE).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
 
+  // Saran nama matkul: prodi sendiri dulu, lalu prodi lain untuk lintas jurusan.
+  function saranMatkul() {
+    const lihat = new Set();
+    return [...matkulProdi(prodiAsal()), ...semuaMatkulDb].filter(x => x.kode && !/X/.test(x.kode) && !lihat.has(x.nama) && lihat.add(x.nama));
+  }
   let sunting = null, terima = null;
   const DIALOG = {
     dlgMenu() {
-      const b = (act, j, k, d) => `<button class="menu" data-act="${act}"${d ? ` data-dialog="${d}"` : ''}><b>${j}</b><span>${k}</span></button>`;
+      const b = (act, j, d) => `<button class="menu" data-act="${act}"${d ? ` data-dialog="${d}"` : ''}>${j}</button>`;
       $('dlgMenu').innerHTML = kepalaDlg('jMenu', 'Menu') +
-        b('buka', 'Bagikan bobot ke teman', 'Lewat link atau berkas. Nilaimu tidak ikut.', 'dlgBagi') +
-        b('salin-ringkasan', 'Salin ringkasan', 'Teks siap tempel ke chat.') +
-        b('cetak', 'Cetak atau simpan PDF', 'Satu halaman berisi semua matkul.') +
-        b('unduh-cadangan', 'Unduh cadangan', 'Semua data termasuk nilai, untuk dirimu sendiri.') +
-        b('pilih-berkas', 'Buka berkas', 'Cadangan milikmu atau bobot dari teman.') +
-        b('buka', 'Aturan nilai', 'Batas huruf, pembulatan, dan nilai E.', 'dlgAtur') +
-        b('tema', S.tema === 'gelap' ? 'Pakai tema terang' : 'Pakai tema gelap', 'Tersimpan di browser ini.') +
-        b('kosongkan-nilai', 'Kosongkan nilai', 'Matkul dan bobotnya tetap ada.') +
-        b('reset', 'Mulai dari awal', 'Kembali ke daftar semester 1.');
+        b('buka', 'Bagikan bobot ke teman', 'dlgBagi') +
+        b('buka', 'Ambil matkul dari semester lain', 'dlgMuat') +
+        b('buka', 'Atur skenario', 'dlgSkenario') +
+        b('buka', 'Atur batas nilai dan pembulatan', 'dlgAtur') +
+        b('salin-ringkasan', 'Salin ringkasan') +
+        b('cetak', 'Cetak atau simpan PDF') +
+        b('unduh-cadangan', 'Unduh cadangan') +
+        b('pilih-berkas', 'Buka cadangan atau berkas bobot') +
+        b('tema', S.tema === 'gelap' ? 'Pakai tema terang' : 'Pakai tema gelap') +
+        b('kosongkan-nilai', 'Kosongkan semua nilai') +
+        b('reset', 'Mulai dari awal');
     },
     dlgAtur() {
       $('dlgAtur').innerHTML = kepalaDlg('jAtur', 'Aturan nilai') + `<form data-form="atur">
@@ -663,11 +667,10 @@ if (typeof document !== 'undefined') (function () {
     },
     dlgMatkul() {
       const m = sunting ? cariMatkul(sunting) : null;
-      const saran = semuaMatkulDb;
       const op = (v, t, c) => `<option value="${v}"${v === c ? ' selected' : ''}>${t}</option>`;
       $('dlgMatkul').innerHTML = kepalaDlg('jMatkul', m ? 'Ubah matkul' : 'Tambah matkul') + `<form data-form="matkul">
         <label>Nama matkul<input name="nama" required maxlength="80" list="saran" autocomplete="off" value="${m ? esc(m.nama) : ''}"></label>
-        <datalist id="saran">${saran.map(s => `<option value="${esc(s.nama)}">${s.kode}, ${s.sks} SKS</option>`).join('')}</datalist>
+        <datalist id="saran">${saranMatkul().map(s => `<option value="${esc(s.nama)}">${s.kode}, ${s.sks} SKS</option>`).join('')}</datalist>
         <div class="dua"><label>Kode<input name="kode" maxlength="16" autocomplete="off" value="${m ? esc(m.kode) : ''}" placeholder="boleh kosong"></label>
         <label>SKS<input name="sks" required inputmode="numeric" autocomplete="off" value="${m ? String(m.sks).replace('.', ',') : ''}"></label></div>
         ${m ? '' : `<label>Contoh bobot awal<select name="jenis">${Object.entries(DB.CONTOH_BOBOT).map(([k, v]) => `<option value="${k}">${v.nama}</option>`).join('')}</select></label>`}
@@ -680,12 +683,11 @@ if (typeof document !== 'undefined') (function () {
         <div class="dlg-aksi"><button type="button" class="tb" data-act="tutup">Batal</button><button class="tb utama">${m ? 'Simpan perubahan' : 'Tambah matkul'}</button></div></form>`;
     },
     dlgMuat() {
-      const f = DB.FAKULTAS.find(x => x.id === S.asal.fakultas) ? S.asal.fakultas : DB.FAKULTAS[0].id;
-      $('dlgMuat').innerHTML = kepalaDlg('jMuat', 'Ganti semester atau jurusan') + `<form data-form="muat">
-        <label>Fakultas<select name="fakultas" data-act="muat-ubah">${DB.FAKULTAS.map(x => `<option value="${x.id}"${x.id === f ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}<option value="custom">Jurusan lain (preset buatan sendiri)</option></select></label>
+      $('dlgMuat').innerHTML = kepalaDlg('jMuat', 'Ambil matkul dari semester lain') + `<form data-form="muat">
+        <label>Jurusan<select name="prodi" data-act="muat-ubah">${pilihanProdi(`${S.asal.fakultas}/${S.asal.departemen}`)}<option value="custom"${prodiAsal() ? '' : ' selected'}>Preset buatanku</option></select></label>
         <div data-bag="muat"></div>
         <div class="dlg-aksi" data-bag="muat-aksi"></div></form>
-        <details><summary>Simpan daftar sekarang jadi preset jurusan</summary><form data-form="simpan-preset"><label>Nama preset<input name="nama" required maxlength="60" placeholder="mis. Teknik Mesin semester 1"></label><p class="ket">Yang disimpan matkul, SKS, dan bobotnya. Nilai tidak ikut.</p><button class="tb">Simpan preset</button></form></details>`;
+        <details><summary>Simpan daftar sekarang jadi preset</summary><form data-form="simpan-preset"><label>Nama preset<input name="nama" required maxlength="60" placeholder="mis. Teknik Kelautan semester 1"></label><button class="tb">Simpan preset</button></form></details>`;
       isiMuat();
     },
     dlgSkenario() {
@@ -713,25 +715,21 @@ if (typeof document !== 'undefined') (function () {
     }
   };
   function isiMuat() {
-    const d = $('dlgMuat'), f = d.querySelector('[name=fakultas]').value, fak = DB.FAKULTAS.find(x => x.id === f);
-    const lama = { dep: d.querySelector('[name=departemen]'), sem: d.querySelector('[name=semester]') };
-    const depId = lama.dep ? lama.dep.value : S.asal.departemen, sem = +(lama.sem ? lama.sem.value : S.asal.semester);
-    const aksi = '<button class="tb" name="cara" value="tambah">Tambahkan ke daftar</button><button class="tb utama" name="cara" value="ganti">Ganti daftar</button>';
+    const d = $('dlgMuat'), dep = cariProdi(d.querySelector('[name=prodi]').value);
+    const lama = { sem: d.querySelector('[name=semester]'), pem: d.querySelector('[name=peminatan]') };
     let isi, bisa = true;
-    if (!fak) {
+    if (!dep) {
       bisa = S.preset.length > 0;
       isi = bisa ? `<label>Preset<select name="preset">${S.preset.map(p => `<option value="${p.id}">${esc(p.nama)} (${p.isi.length} matkul)</option>`).join('')}</select></label><button type="button" class="tb kecil bahaya" data-act="hapus-preset">Hapus preset ini</button>`
-        : '<p class="ket">Belum ada preset. Tambah matkul jurusanmu satu per satu, lalu simpan jadi preset lewat bagian di bawah. Kamu juga bisa membuka berkas bobot dari teman.</p><button type="button" class="tb" data-act="mulai-kosong">Mulai dengan daftar kosong</button>';
+        : '<p class="ket">Belum ada preset. Susun matkulmu, lalu simpan di bawah.</p><button type="button" class="tb" data-act="mulai-kosong">Mulai dengan daftar kosong</button>';
     } else {
-      const dep = fak.departemen.find(x => x.id === depId) || fak.departemen[0], pakai = dep.semester[sem] ? sem : 1, s = dep.semester[pakai];
-      const cek = s.matkul.filter(m => m.status === 'cek').length;
-      isi = `<label>Departemen<select name="departemen" data-act="muat-ubah">${fak.departemen.map(x => `<option value="${x.id}"${x === dep ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></label>
-        <label>Semester<select name="semester" data-act="muat-ubah">${Object.keys(dep.semester).map(n => `<option value="${n}"${+n === pakai ? ' selected' : ''}>Semester ${n}, ${dep.semester[n].total} SKS</option>`).join('')}</select></label>
-        <p>${cek ? `<span class="tanda cek">Perlu cek kurikulum: ${cek} matkul</span>` : '<span class="tanda ok">Terverifikasi</span>'} ${esc(dep.kurikulum)}, <a href="${dep.sumber}" target="_blank" rel="noopener">halaman resmi</a></p>
-        <ul class="daftar-muat">${s.matkul.map(m => `<li>${esc(m.nama)} <span>${m.sks} SKS${m.status === 'cek' ? ', perlu cek' : ''}</span></li>`).join('')}</ul>`;
+      const mau = +(lama.sem ? lama.sem.value : S.asal.semester), n = dep.semester[mau] ? mau : 1, s = dep.semester[n], pem = lama.pem ? lama.pem.value : S.asal.peminatan, daftar = matkulSemester(dep, n, pem);
+      isi = `<label>Semester<select name="semester" data-act="muat-ubah">${pilihanSemester(dep, n)}</select></label>
+        ${s.peminatan ? `<label>Peminatan<select name="peminatan" data-act="muat-ubah">${pilihanPeminatan(s, pem)}</select></label>` : ''}
+        <ul class="daftar-muat">${daftar.map(m => `<li>${esc(m.nama)} <span>${m.sks} SKS</span></li>`).join('')}</ul>`;
     }
     d.querySelector('[data-bag="muat"]').innerHTML = isi;
-    d.querySelector('[data-bag="muat-aksi"]').innerHTML = bisa ? aksi : '';
+    d.querySelector('[data-bag="muat-aksi"]').innerHTML = bisa ? '<button class="tb" name="cara" value="ganti">Ganti daftar</button><button class="tb utama" name="cara" value="tambah">Tambahkan ke daftar</button>' : '';
   }
   const terpilihBagi = () => { const id = [...$('dlgBagi').querySelectorAll('[data-act="bagi-ubah"]:checked')].map(x => x.value); return S.matkul.filter(m => id.includes(m.id)); };
   function segarkanLink() {
@@ -778,18 +776,19 @@ if (typeof document !== 'undefined') (function () {
 
   const AKSI = {
     'buka-matkul'(e) {
-      const m = mkDari(e); S.buka = S.buka === m.id ? null : m.id; gambar();
+      const m = mkDari(e); S.buka = S.buka === m.id ? null : m.id; mengatur = null; opsiBuka = null; gambar();
       const el = document.querySelector(`[data-mk="${m.id}"]`); el.querySelector('.mk-kepala').focus({ preventScroll: true });
       const y = el.getBoundingClientRect().top - $('bar').offsetHeight - 8;
       if (S.buka && y < 0) window.scrollBy({ top: y });
     },
-    'tutup-sambutan'() { S.sambutan = false; gambar(); },
-    'pilih-skenario'(e) { S.aktif = e.dataset.sk; gambar(); const b = document.querySelector(`.sk[data-sk="${S.aktif}"]`); if (b) b.focus(); },
+    'atur-bobot'(e) { mengatur = mkDari(e).id; opsiBuka = null; gambar(); const x = document.querySelector('.atur .k-bobot'); if (x) x.focus(); },
+    'selesai-bobot'(e) { const id = mkDari(e).id; mengatur = null; opsiBuka = null; gambar(); document.querySelector(`[data-mk="${id}"] [data-act="atur-bobot"]`).focus(); },
+    'pilih-skenario'(e) { S.aktif = e.dataset.sk; gambar(); const b = document.querySelector(`.banding [data-sk="${S.aktif}"]`); if (b) b.focus(); },
     'tambah-komponen'(e) {
       const m = mkDari(e); if (m.komponen.length >= 15) return toast('Paling banyak 15 komponen per matkul.');
       const nama = e.dataset.nama, k = komponenBaru(nama || 'Komponen baru', 0, 1); m.komponen.push(k); tandaiManual(m); gambar();
       const x = document.querySelector(`[data-kunci="${nama ? 'b' : 'm'}-${k.id}"]`); x.focus(); x.select();
-      if (nama) toast(`${nama} ditambahkan. Isi bobotnya, lalu sesuaikan yang lain supaya totalnya 100%.`);
+      
     },
     opsi(e) { const m = mkDari(e), k = kDari(e, m); opsiBuka = opsiBuka === k.id ? null : k.id; gambar(); document.querySelector(`.k[data-k="${k.id}"] [data-act=opsi]`).focus(); },
     pisah(e) {
@@ -804,7 +803,7 @@ if (typeof document !== 'undefined') (function () {
       const m = mkDari(e), k = kDari(e, m), dulu = salinan(), ada = S.skenario.some(s => nilaiSendiri(s, m, k, k.n - 1) !== null);
       k.n--; S.skenario.forEach(s => { const a = s.nilai[m.id] && s.nilai[m.id].k[k.id]; if (a) a.length = Math.min(a.length, k.n); }); tandaiManual(m); gambar(); document.querySelector(`.k[data-k="${k.id}"] [data-act=nilai-${k.n > 1 ? 'kurang' : 'tambah'}]`).focus(); if (ada) toast(`Nilai ${k.nama} terakhir dihapus.`, dulu);
     },
-    normalkan(e) { const m = mkDari(e), b = Hitung.normalkan(m.komponen.map(k => k.bobot)); if (!b.length) return toast('Tambah komponen dulu.'); const dulu = salinan(); m.komponen.forEach((k, i) => { k.bobot = b[i]; }); tandaiManual(m); gambar(); toast('Bobot dinormalkan ke 100%.', dulu); },
+    normalkan(e) { const m = mkDari(e), b = Hitung.normalkan(m.komponen.map(k => k.bobot)); if (!b.length) return toast('Tambah komponen dulu.'); const dulu = salinan(); m.komponen.forEach((k, i) => { k.bobot = b[i]; }); tandaiManual(m); gambar(); toast('Total bobot sekarang 100%.', dulu); },
     'ubah-matkul'(e) { sunting = mkDari(e).id; bukaDialog('dlgMatkul'); },
     'tambah-matkul'() { if (S.matkul.length >= 40) return toast('Paling banyak 40 matkul.'); sunting = null; bukaDialog('dlgMatkul'); },
     'hapus-matkul'(e) { const m = mkDari(e), dulu = salinan(); S.matkul = S.matkul.filter(x => x !== m); S.skenario.forEach(s => delete s.nilai[m.id]); delete S.cari[m.id]; gambar(); toast(`${m.nama} dihapus.`, dulu); },
@@ -812,7 +811,7 @@ if (typeof document !== 'undefined') (function () {
     tutup(e) { e.closest('dialog').close(); },
     tema() { S.tema = S.tema === 'gelap' ? 'terang' : 'gelap'; $('dlgMenu').close(); gambar(); },
     'kosongkan-nilai'() { const dulu = salinan(); S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; $('dlgMenu').close(); gambar(); toast('Semua nilai dikosongkan.', dulu); },
-    reset() { const dulu = salinan(), p = S.preset, t = S.tema; S = keadaanAwal(); S.preset = p; S.tema = t; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
+    reset() { const dulu = salinan(), p = S.preset, t = S.tema; S = keadaanAwal(); mengatur = null; S.preset = p; S.tema = t; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
     'salin-ringkasan'() { $('dlgMenu').close(); salin(ringkasanTeks(), 'Ringkasan disalin.'); },
     cetak() { $('dlgMenu').close(); siapkanCetak(); window.print(); },
     'unduh-cadangan'() { unduh('simulasi-ips-cadangan.json', { jenis: 'cadangan', data: S }); toast('Cadangan diunduh. Isinya termasuk nilaimu, jadi simpan sendiri.'); },
@@ -859,7 +858,7 @@ if (typeof document !== 'undefined') (function () {
     if (jenis === 'kira') { const c = S.cari[m.id]; c.kira[e.dataset.k] = ok ? Hitung.jepit(v) : null; return segarkan(); }
     const k = kDari(e, m);
     if (jenis === 'lulus') { k.lulus = ok ? Hitung.jepit(v) : null; tandaiManual(m); }
-    if (jenis === 'bobot') { k.bobot = ok ? Hitung.jepit(v) : 0; tandaiManual(m); const t = e.closest('.mk-isi').querySelector('.baris-atas .tanda'); t.textContent = SUMBER_BOBOT.manual; t.className = 'tanda ok'; }
+    if (jenis === 'bobot') { k.bobot = ok ? Hitung.jepit(v) : 0; tandaiManual(m); }
     if (jenis === 'nilai') {
       const w = wadah(skAktif(), m), a = w.k[k.id] || (w.k[k.id] = []);
       for (let i = 0; i < k.n; i++) if (a[i] === undefined) a[i] = null;
@@ -887,11 +886,14 @@ if (typeof document !== 'undefined') (function () {
     if (act === 'cara-ambil') { const k = kDari(e, m); k.ambil = e.value; tandaiManual(m); gambar(); const x = document.querySelector(`.k[data-k="${k.id}"] [data-act="cara-ambil"]`); if (x) x.focus(); }
     if (act === 'grade-langsung') { const w = wadah(skAktif(), m); if (e.value) w.g = e.value; else delete w.g; segarkan(); }
     if (act === 'cari-target') { const c = S.cari[m.id] || (S.cari[m.id] = { t: 'semua', kira: {} }); c.t = e.value; segarkan(); const s = document.querySelector(`[data-mk="${m.id}"] [data-act="cari-target"]`); if (s) s.focus(); }
+    if (act === 'pilih-prodi' && e.value) { const [f, d] = e.value.split('/'); return muatSemester(f, d, S.asal.semester, ''); }
+    if (act === 'pilih-semester') return muatSemester(S.asal.fakultas, S.asal.departemen, +e.value, S.asal.peminatan);
+    if (act === 'pilih-peminatan') return muatSemester(S.asal.fakultas, S.asal.departemen, S.asal.semester, e.value);
     if (act === 'muat-ubah') { const n = e.name; isiMuat(); const s = $('dlgMuat').querySelector(`[name=${n}]`); if (s) s.focus(); }
     if (act === 'bagi-ubah') segarkanLink();
     // Pilih nama dari saran: isi kode dan SKS otomatis.
     if (e.name === 'nama' && e.form && e.form.dataset.form === 'matkul' && !sunting) {
-      const s = semuaMatkulDb.find(x => x.nama === e.value);
+      const s = saranMatkul().find(x => x.nama === e.value);
       if (s) { e.form.elements.kode.value = s.kode; e.form.elements.sks.value = s.sks; e.form.elements.jenis.value = s.jenis; }
     }
   });
@@ -914,12 +916,12 @@ if (typeof document !== 'undefined') (function () {
     },
     muat(f, tombol) {
       const x = f.elements, dulu = salinan(); let baru, asal;
-      if (x.fakultas.value === 'custom') {
+      if (x.prodi.value === 'custom') {
         const p = S.preset.find(q => q.id === x.preset.value); baru = p.isi.map(([kode, nama, sks, komponen]) => matkulBaru({ kode, nama, sks, komponen, sumber: 'manual' }));
         asal = { fakultas: 'custom', departemen: p.nama, semester: S.asal.semester };
       } else {
-        const d = DB.FAKULTAS.find(q => q.id === x.fakultas.value).departemen.find(q => q.id === x.departemen.value);
-        baru = d.semester[x.semester.value].matkul.map(matkulBaru); asal = { fakultas: x.fakultas.value, departemen: d.id, semester: +x.semester.value };
+        const d = cariProdi(x.prodi.value), pem = x.peminatan ? x.peminatan.value : '';
+        baru = matkulSemester(d, +x.semester.value, pem).map(matkulBaru); asal = { fakultas: x.prodi.value.split('/')[0], departemen: d.id, semester: +x.semester.value, peminatan: pem };
       }
       if (tombol && tombol.value === 'tambah') {
         const ada = new Set(S.matkul.map(m => m.kode || m.nama)); baru = baru.filter(m => !ada.has(m.kode || m.nama)).slice(0, 40 - S.matkul.length); S.matkul.push(...baru);
@@ -929,7 +931,7 @@ if (typeof document !== 'undefined') (function () {
     'simpan-preset'(f) {
       if (!S.matkul.length) return toast('Daftar matkulnya masih kosong.');
       if (S.preset.length >= 20) return toast('Paling banyak 20 preset. Hapus salah satu dulu.');
-      S.preset.push({ id: idBaru(), nama: teks(f.elements.nama.value, 60), isi: buatPaket(S.matkul) }); toast('Preset disimpan. Ada di pilihan “Jurusan lain”.');
+      S.preset.push({ id: idBaru(), nama: teks(f.elements.nama.value, 60), isi: buatPaket(S.matkul) }); toast('Preset disimpan. Ada di pilihan “Preset buatanku”.');
     },
     skenario() { simpanFormSkenario(); toast('Skenario disimpan.'); }
   };
@@ -962,6 +964,6 @@ if (typeof document !== 'undefined') (function () {
   function isiIpk() { $('ipkSks').value = S.ipk.sks === null ? '' : S.ipk.sks; $('ipkLama').value = S.ipk.ip === null ? '' : String(S.ipk.ip).replace('.', ','); }
 
   const diperbarui = perbaruiBobot();
-  isiIpk(); gambar(); cekLink();
+  isiIpk(); tampilCumlaude(); gambar(); cekLink();
   if (diperbarui) toast(`Bobot ${diperbarui} matkul diperbarui dari catatan kelas.`);
 })();
