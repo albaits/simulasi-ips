@@ -147,9 +147,13 @@ label.kecil { font-size: .9375rem; font-weight: 450; }
 .mk-isi { padding: 4px 0 24px; display: grid; gap: 16px; }
 .aksi { display: flex; gap: 8px; flex-wrap: wrap; }
 .komp { display: grid; gap: 8px; }
-.k { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 40%); gap: 8px 12px; align-items: center; }
+.k { display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(84px, 28%); gap: 8px 10px; align-items: center; }
+.k.lebar .k-nilai { grid-column: 1 / -1; }
+.judul-kolom { font-size: .875rem; color: var(--redup); text-align: center; }
+.judul-kolom span:nth-child(2) { padding-right: 18px; }
+.nilai-semua .k-bobot { border-color: var(--garis); background: transparent; padding: 8px 6px; text-align: center; }
+.coba { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .k-label { line-height: 1.25; overflow-wrap: anywhere; }
-.k-label b { color: var(--redup); font-weight: 450; }
 .k-label small { display: block; }
 .k-nilai.banyak { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 input.nilai { font-weight: 650; text-align: center; font-size: 1.125rem; }
@@ -249,7 +253,8 @@ dialog .dlg-kepala + * { margin-top: 0; }
 
 /* ---------- layar lebar ---------- */
 @media (min-width: 640px) {
-  .k { grid-template-columns: minmax(0, 1fr) 220px; }
+  .k { grid-template-columns: minmax(0, 1fr) 96px 200px; }
+  .k.lebar .k-nilai { grid-column: auto; }
   .pilih { grid-template-columns: minmax(0, 1fr) 160px; }
   .target b { font-size: 1.5rem; }
 }
@@ -260,7 +265,7 @@ dialog .dlg-kepala + * { margin-top: 0; }
 @media (max-width: 639px) { .bar-isi { padding: 6px 16px; } .bar-angka { font-size: 2.25rem; } }
 @media (max-width: 359px) {
   .bar-isi { padding: 6px 12px; gap: 8px; } .bar-ips { gap: 8px; } .bar-ket { font-size: .8125rem; }
-  .tata { padding-left: 12px; padding-right: 12px; }
+  .coba { grid-template-columns: 1fr; } .tata { padding-left: 12px; padding-right: 12px; }
   .butuh { padding: 12px 10px; } .target { gap: 4px; } .target b { font-size: 1rem; } .target .lencana { min-width: 36px; }
 }
 

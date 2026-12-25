@@ -19,10 +19,11 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 ## Cara menghitung
 
 - Nilai akhir = jumlah (bobot x nilai). Kuis 1, Kuis 2, dan seterusnya bisa jadi komponen sendiri dengan bobot masing-masing.
-- Satu komponen bisa berisi beberapa nilai. Lewat **Ubah bobot > Opsi**, pilih dirata-rata atau diambil yang terbesar.
+- Satu komponen bisa berisi beberapa nilai. Lewat **Ubah komponen > Opsi**, pilih dirata-rata atau diambil yang terbesar.
 - Komponen bisa punya batas lulus. Di bawah batas itu matkulnya jadi E, dan "Butuh berapa?" ikut menyesuaikan.
 - Nilai yang masih kosong ditebak dari rata-rata nilai yang sudah ada di matkul itu, lalu digeser sesuai skenario (Pesimis -10, Optimis +10, bisa diubah).
-- Pembulatan bawaan: ke bilangan bulat terdekat. 85,50 jadi 86, 85,49 jadi 85. Jadi batas A adalah nilai mentah 85,5. Bisa diganti secara umum atau per matkul.
+- Batas huruf dipakai apa adanya: 86 ke atas A, 85,99 masih AB. Kalau dosenmu membulatkan, ganti lewat **Menu > Atur batas nilai dan pembulatan** atau per matkul.
+- Persen bobot bisa diubah langsung di sebelah kotak nilai. Kalau totalnya belum 100%, aplikasi menghitung secara proporsional dan memberi peringatan.
 - IPS = jumlah (SKS x indeks) / jumlah SKS. Matkul yang belum punya nilai tidak ikut dihitung di angka utama, tetapi ikut di rentang terendah sampai tertinggi.
 - "Butuh berapa?" membulatkan ke atas dua desimal, supaya angka yang tampil pasti cukup.
 

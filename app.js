@@ -159,13 +159,15 @@ if (typeof document !== 'undefined') (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const idBaru = () => Math.random().toString(36).slice(2, 9);
   const angka = (x, d) => x === null || x === undefined ? '–' : x.toLocaleString('id-ID', { minimumFractionDigits: d === undefined ? 0 : d, maximumFractionDigits: d === undefined ? 2 : d });
+  // Nilai akhir dipotong dua desimal, supaya 85,999 tidak tampil sebagai 86 padahal belum A.
+  const nilaiAkhir = x => x === null ? '–' : angka(Math.floor(Hitung.bersih(x * 100)) / 100);
   const ip2 = x => x === null ? '–' : angka(Math.floor(Hitung.bersih(x * 100) + 0.5) / 100, 2);
   const HURUF = DB.SKALA.map(s => s.huruf);
   const indeksDari = h => DB.SKALA.find(s => s.huruf === h).indeks;
   const MODE = {
-    bulat: 'Bulat terdekat (85,5 jadi 86)',
-    dua: 'Dua desimal (85,995 jadi 86)',
-    mentah: 'Tanpa pembulatan (85,99 tetap AB)'
+    mentah: 'Tidak dibulatkan (86 baru A)',
+    bulat: 'Dibulatkan (85,5 jadi 86)',
+    dua: 'Dua desimal (85,995 jadi 86)'
   };
   const SUMBER_BOBOT = { contoh: 'Bukan bobot resmi', kelas: 'Dari catatan kelas, cek RPS dosenmu', manual: 'Bobot isianmu', teman: 'Bobot dari teman' };
 
@@ -200,7 +202,7 @@ if (typeof document !== 'undefined') (function () {
   function keadaanAwal() {
     const w = DB.AWAL, dep = DB.FAKULTAS.find(f => f.id === w.fakultas).departemen.find(d => d.id === w.departemen);
     return {
-      v: 1, tema: 'gelap', bulat: 'bulat', hitungE: true,
+      v: 1, aturan: 2, tema: 'gelap', bulat: 'mentah', hitungE: true,
       ambang: Object.fromEntries(DB.SKALA.map(s => [s.huruf, s.min])),
       asal: { ...w, peminatan: '' },
       matkul: dep.semester[w.semester].matkul.map(matkulBaru),
@@ -245,7 +247,8 @@ if (typeof document !== 'undefined') (function () {
     const d = keadaanAwal();
     if (!o || o.v !== 1 || !Array.isArray(o.matkul) || !Array.isArray(o.skenario)) throw new Error('bentuk');
     d.tema = o.tema === 'terang' ? 'terang' : 'gelap';
-    d.bulat = o.bulat in MODE ? o.bulat : 'bulat';
+    // Sebelum aturan 2, bawaannya dibulatkan. Sekarang batas huruf dipakai apa adanya.
+    d.bulat = !(o.bulat in MODE) || (o.aturan !== 2 && o.bulat === 'bulat') ? 'mentah' : o.bulat;
     d.hitungE = o.hitungE !== false;
     d.ambang = rapikanAmbang(o.ambang, d.ambang);
     if (o.asal && typeof o.asal === 'object') d.asal = { fakultas: teks(o.asal.fakultas, 30), departemen: teks(o.asal.departemen, 60), semester: Math.round(batasi(o.asal.semester, 1, 14, 1)), peminatan: teks(o.asal.peminatan, 60) };
@@ -459,14 +462,20 @@ if (typeof document !== 'undefined') (function () {
     const kosongTeks = gDasar && gDasar !== '-' ? `Ikut ${esc(dasar().nama)} (${gDasar})` : 'Belum tahu';
     return `${m.status === 'cek' ? `<p class="ket"><span class="tanda cek">Perlu cek</span> ${esc(m.catatan)}</p>` : ''}
       ${ikut ? `<p class="ket">Nilai di sini hanya untuk skenario ${esc(sk.nama)}.</p>` : ''}
-      <div class="komp">${m.komponen.map(k => barisNilai(m, k, sk)).join('')}</div>
-      <div class="sumber"><span class="tanda ${['contoh', 'kelas'].includes(m.sumber) ? 'cek' : 'ok'}">${SUMBER_BOBOT[m.sumber]}</span><button class="tb kecil" data-act="atur-bobot">Ubah bobot</button></div>
-      <div data-bag="bobot"></div>
+      <div class="komp nilai-semua"><div class="k judul-kolom" aria-hidden="true"><span></span><span>Bobot</span><span>Nilai</span></div>${m.komponen.map(k => barisNilai(m, k, sk)).join('')}</div>
+      <div class="sumber"><div data-bag="bobot"></div><span data-bag="sumber"></span></div>
+      <div class="coba">${pilihSusunan(m, 'Coba bobot lain')}<button class="tb" data-act="atur-bobot">Ubah komponen</button></div>
       <section class="butuh"><h3 data-bag="judul"></h3><div data-bag="cari"></div><div data-bag="target"></div></section>
       <details class="lain"><summary>Lainnya</summary><div class="lain-isi">
         <div data-bag="rinci"></div>
         <label class="kecil">Grade sudah keluar?<select data-act="grade-langsung">${opsi('', kosongTeks)}${gDasar && gDasar !== '-' ? opsi('-', 'Hitung dari nilai') : ''}${HURUF.map(h => opsi(h, h)).join('')}</select></label>
         <div class="aksi"><button class="tb kecil" data-act="ubah-matkul">Ubah matkul</button><button class="tb kecil bahaya" data-act="hapus-matkul">Hapus matkul</button></div></div></details>`;
+  }
+  const kotakBobot = k => `<span class="k-persen"><input class="k-bobot" data-isi="bobot" data-kunci="b-${k.id}" inputmode="decimal" autocomplete="off" value="${String(k.bobot).replace('.', ',')}" aria-label="Bobot ${esc(k.nama)} dalam persen">%</span>`;
+  // Susunan jadi, persennya ikut ditulis supaya gampang dibandingkan.
+  function pilihSusunan(m, judul) {
+    const isi = d => d.map(k => `${k[0]} ${angka(k[1])}`).join(', '), kls = bobotKelas(m);
+    return `<select data-act="contoh-bobot" aria-label="${judul}"><option value="">${judul}</option>${kls ? `<option value="kelas">Catatan kelas: ${esc(isi(kls.komponen))}</option>` : ''}${Object.entries(DB.CONTOH_BOBOT).map(([k, v]) => `<option value="${k}">${esc(v.nama)}: ${esc(isi(v.komponen))}</option>`).join('')}</select>`;
   }
   function barisNilai(m, k, sk) {
     const inp = Array.from({ length: k.n }, (_, i) => {
@@ -474,7 +483,7 @@ if (typeof document !== 'undefined') (function () {
       return `<input class="nilai" enterkeyhint="next" data-isi="nilai" data-i="${i}" data-kunci="n-${k.id}-${i}" inputmode="decimal" autocomplete="off" value="${v === null ? '' : String(v).replace('.', ',')}" placeholder="${d === null ? (k.n > 1 ? `ke-${i + 1}` : '0–100') : String(d).replace('.', ',')}" aria-label="Nilai ${esc(k.nama)}${k.n > 1 ? ' ' + (i + 1) : ''}">`;
     }).join('');
     const tanda = [k.n > 1 && k.ambil === 'besar' ? 'diambil yang terbesar' : '', k.lulus !== null ? `di bawah ${angka(k.lulus)} jadi E` : ''].filter(Boolean).join(', ');
-    return `<div class="k" data-k="${k.id}"><span class="k-label">${esc(k.nama)} <b>${angka(k.bobot)}%</b>${tanda ? `<small>${tanda}</small>` : ''}</span><div class="k-nilai${k.n > 1 ? ' banyak' : ''}">${inp}</div></div>`;
+    return `<div class="k${k.n > 1 ? ' lebar' : ''}" data-k="${k.id}"><span class="k-label">${esc(k.nama)}${tanda ? `<small>${tanda}</small>` : ''}</span>${kotakBobot(k)}<div class="k-nilai${k.n > 1 ? ' banyak' : ''}">${inp}</div></div>`;
   }
   // Mode ubah bobot: nama, persen, dan opsi tiap komponen. Kotak nilainya disembunyikan dulu.
   function aturBobot(m) {
@@ -482,7 +491,6 @@ if (typeof document !== 'undefined') (function () {
       <div class="komp atur">${m.komponen.map(barisBobot).join('')}</div>
       <div class="bobot-total" data-bag="bobot"></div>
       <div class="cepat"><span id="cp-${m.id}">Tambah komponen</span><div role="group" aria-labelledby="cp-${m.id}">${pilihanKomponen(m).map(n => `<button class="tb kecil" data-act="tambah-komponen" data-nama="${esc(n)}">${esc(n)}</button>`).join('')}<button class="tb kecil" data-act="tambah-komponen" data-nama="">Lainnya</button></div></div>
-      <label class="kecil">Atau pakai susunan jadi<select data-act="contoh-bobot"><option value="">Pilih…</option>${bobotKelas(m) ? '<option value="kelas">Dari catatan kelas</option>' : ''}${Object.entries(DB.CONTOH_BOBOT).map(([k, v]) => `<option value="${k}">Contoh: ${v.nama.toLowerCase()}</option>`).join('')}</select></label>
       <button class="tb utama" data-act="selesai-bobot">Selesai</button>`;
   }
   // Kuis dan tugas besar otomatis diberi nomor berikutnya: Kuis 1, Kuis 2, Kuis 3.
@@ -494,7 +502,7 @@ if (typeof document !== 'undefined') (function () {
   function barisBobot(k) {
     return `<div class="k" data-k="${k.id}">
       <input class="k-nama" data-isi="nama" data-kunci="m-${k.id}" maxlength="40" value="${esc(k.nama)}" aria-label="Nama komponen">
-      <span class="k-persen"><input class="k-bobot" data-isi="bobot" data-kunci="b-${k.id}" inputmode="decimal" autocomplete="off" value="${String(k.bobot).replace('.', ',')}" aria-label="Bobot ${esc(k.nama)} dalam persen">%</span>
+      ${kotakBobot(k)}
       <button class="tb kecil" data-act="opsi" aria-expanded="${opsiBuka === k.id}" aria-label="Opsi ${esc(k.nama)}">Opsi</button>
       ${opsiBuka === k.id ? opsiKomponen(k) : ''}</div>`;
   }
@@ -511,12 +519,13 @@ if (typeof document !== 'undefined') (function () {
     const el = document.querySelector(`[data-mk="${m.id}"]`); if (!el) return;
     const ket = [`${angka(m.sks)} SKS`, m.hitung === 'tunda' ? 'nilai belum keluar' : m.hitung === 'tidak' ? 'tidak dihitung' : '', m.ulang ? 'mengulang' : '', m.status === 'cek' && S.buka !== m.id ? '<em>perlu cek</em>' : ''].filter(Boolean).join(', ');
     taruh(el, 'sub', ket + (!h.pas && !h.langsung ? ` <em class="awas">bobot ${angka(h.total)}%</em>` : ''));
-    taruh(el, 'nilai', `${h.langsung || h.akhir === null ? '' : `<span class="angka">${angka(h.akhir)}</span>`}${lencana(h.grade)}`);
+    taruh(el, 'nilai', `${h.langsung || h.akhir === null ? '' : `<span class="angka">${nilaiAkhir(h.akhir)}</span>`}${lencana(h.grade)}`);
     taruh(el, 'mistar', h.langsung || h.mentah === null ? '' : mistar(m, h));
     if (S.buka !== m.id) return;
-    taruh(el, 'bobot', h.pas ? (mengatur === m.id ? '<span class="pas">Total 100%, sudah pas</span>' : '') :
+    taruh(el, 'bobot', h.pas ? '<span class="pas">Total 100%</span>' :
       `<p class="salah">Total bobot ${angka(h.total)}%, harus 100%.</p> <button class="tb kecil" data-act="normalkan">Jadikan 100%</button>`);
     if (mengatur === m.id) return;
+    taruh(el, 'sumber', `<span class="tanda ${['contoh', 'kelas'].includes(m.sumber) ? 'cek' : 'ok'}">${SUMBER_BOBOT[m.sumber]}</span>`);
     taruh(el, 'rinci', rincian(m, h));
     tampilCari(el, m, h);
     tampilTarget(el, m, h);
@@ -527,7 +536,7 @@ if (typeof document !== 'undefined') (function () {
     if (!h.grade) return kode ? `<dl class="fakta">${kode}</dl>` : '';
     const mutu = b('Mutu', `${angka(m.sks)} × ${angka(h.grade.indeks, 2)} = ${angka(m.sks * h.grade.indeks)}`);
     if (h.langsung) return `<dl class="fakta">${kode}${mutu}</dl>`;
-    return `<dl class="fakta">${kode}${b('Sebelum dibulatkan', angka(h.mentah))}${b('Poin terkumpul', `${angka(h.terkumpul)} dari ${angka(h.terisi)}`)}
+    return `<dl class="fakta">${kode}${h.akhir === h.mentah ? '' : b('Sebelum dibulatkan', nilaiAkhir(h.mentah))}${b('Poin terkumpul', `${angka(h.terkumpul)} dari ${angka(h.terisi)}`)}
       ${h.kosong > 0.005 ? b('Kemungkinan', `${h.gradeMin.huruf} sampai ${h.gradeMax.huruf}`) : ''}${mutu}</dl>`;
   }
   const kompKosong = (m, sk) => isian(sk, m).filter(k => k.bobot > 0 && k.nilai.includes(null));
@@ -659,7 +668,7 @@ if (typeof document !== 'undefined') (function () {
         <fieldset><legend>Batas bawah tiap huruf</legend>${isianAmbang(S.ambang, true)}
         <p class="ket">Bawaan dari Peraturan Rektor 33/2025 Pasal 68: 86, 76, 66, 61, 56, 41. Dosen tertentu bisa beda, atur lewat “Ubah matkul”.</p></fieldset>
         <label>Pembulatan nilai akhir<select name="bulat">${pilihanMode(S.bulat)}</select></label>
-        <p class="ket">Peraturan tidak menjelaskan nasib nilai seperti 85,5, jadi tiap dosen bisa berbeda.</p>
+        <p class="ket">Ada dosen yang membulatkan, ada yang tidak.</p>
         <label class="centang"><input type="checkbox" name="hitungE"${S.hitungE ? ' checked' : ''}> Hitung nilai E sebagai 0 di IPS</label>
         <p class="ket">Pasal 68 ayat 5 menyebut IPS dihitung dari matkul yang lulus. Matikan kalau mau ikut bunyi itu. Rentang terendah selalu menghitung E sebagai 0.</p>
         <p class="salah" data-galat hidden></p>
@@ -743,7 +752,7 @@ if (typeof document !== 'undefined') (function () {
   function ringkasanTeks() {
     const R = hitungSkenario(skAktif());
     return [`Simulasi IPS (${R.sk.nama}): ${ip2(R.ips)}`, `Rentang ${ip2(R.min)} sampai ${ip2(R.max)}, ${angka(R.sks)} dari ${angka(R.sksTotal)} SKS dihitung`, '',
-      ...R.baris.map(({ m, h }) => `${m.nama} (${angka(m.sks)} SKS): ${m.hitung !== 'ya' ? 'tidak dihitung' : !h.grade ? 'belum ada nilai' : h.langsung ? h.langsung : `${h.grade.huruf}, ${angka(h.akhir)}${h.kosong > 0.005 ? ' (perkiraan)' : ''}`}`),
+      ...R.baris.map(({ m, h }) => `${m.nama} (${angka(m.sks)} SKS): ${m.hitung !== 'ya' ? 'tidak dihitung' : !h.grade ? 'belum ada nilai' : h.langsung ? h.langsung : `${h.grade.huruf}, ${nilaiAkhir(h.akhir)}${h.kosong > 0.005 ? ' (perkiraan)' : ''}`}`),
       '', 'Perkiraan, bukan nilai resmi ITS.'].join('\n');
   }
   async function salin(t, pesan) {
@@ -764,7 +773,7 @@ if (typeof document !== 'undefined') (function () {
     $('cetak').innerHTML = `<h1>Simulasi IPS: ${ip2(R.ips)}</h1><p>Skenario ${esc(R.sk.nama)}. Rentang ${ip2(R.min)} sampai ${ip2(R.max)}. SKS dihitung ${angka(R.sks)} dari ${angka(R.sksTotal)}, total mutu ${angka(R.mutu)}.</p>
       <table><thead><tr><th>Kode</th><th>Mata kuliah</th><th>SKS</th><th>Komponen</th><th>Nilai</th><th>Grade</th><th>Mutu</th></tr></thead><tbody>${R.baris.map(({ m, h }) => `<tr><td>${esc(m.kode)}</td><td>${esc(m.nama)}</td><td>${angka(m.sks)}</td>
       <td>${isian(R.sk, m).map(k => `${esc(k.nama)} ${angka(k.bobot)}%: ${k.nilai.map(v => v === null ? '–' : angka(v)).join(' / ')}`).join('<br>')}</td>
-      <td>${h.langsung ? '' : h.akhir === null ? '–' : `${angka(h.akhir)}<br><small>mentah ${angka(h.mentah)}</small>`}</td><td>${m.hitung !== 'ya' ? 'tidak dihitung' : h.grade ? h.grade.huruf : '–'}</td><td>${m.hitung === 'ya' && h.grade ? angka(m.sks * h.grade.indeks) : '–'}</td></tr>`).join('')}</tbody></table>
+      <td>${h.langsung ? '' : h.akhir === null ? '–' : `${nilaiAkhir(h.akhir)}${h.akhir === h.mentah ? '' : `<br><small>mentah ${nilaiAkhir(h.mentah)}</small>`}`}</td><td>${m.hitung !== 'ya' ? 'tidak dihitung' : h.grade ? h.grade.huruf : '–'}</td><td>${m.hitung === 'ya' && h.grade ? angka(m.sks * h.grade.indeks) : '–'}</td></tr>`).join('')}</tbody></table>
       <p>${new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}. Perkiraan, bukan dokumen atau nilai resmi ITS. Bobot yang masih contoh: ${S.matkul.filter(m => m.sumber === 'contoh').map(m => esc(m.nama)).join(', ') || 'tidak ada'}.</p>`;
   }
   window.addEventListener('beforeprint', siapkanCetak);
