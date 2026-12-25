@@ -5,7 +5,7 @@
  * untuk menambah jurusan, semester, atau contoh bobot.
  *
  * status tiap matkul:
- *   'ok'  = kode, nama, dan SKS tercantum di halaman resmi DTMM, tanpa ada sumber
+ *   'ok'  = kode, nama, dan SKS tercantum di sumber resmi prodinya, tanpa ada sumber
  *           resmi lain yang bertentangan, dan jumlah SKS semesternya cocok.
  *   'cek' = sumber resmi berbeda atau datanya belum lengkap. Lihat "catatan".
  *
@@ -178,12 +178,1732 @@
     ].map(([kode, nama]) => mk(kode, nama, 3))
   };
 
+  /* ---------- PRODI LAIN ----------
+   * Format teks supaya mudah ditambah:
+   *   #1 18            = semester 1, jumlah resminya 18 SKS
+   *   KODE|Nama|SKS    = satu matkul (status "ok")
+   *   KODE|Nama|SKS|alasan  = satu matkul yang perlu dicek
+   *   #P               = daftar matkul pilihan (jadi saran saat menambah matkul)
+   *   #!1 catatan      = catatan untuk semester 1
+   *   #@ Nama          = matkul di bawahnya khusus peminatan itu
+   * Matkul pilihan, pengayaan, dan agama otomatis ditandai perlu dicek.
+   */
+  function susun(teks) {
+    const hasil = { semester: {}, pilihan: [] }; let tujuan = null, sem = null;
+    for (const baris of teks.split('\n').map(b => b.trim()).filter(Boolean)) {
+      let m;
+      if ((m = baris.match(/^#!(\d) (.+)$/))) { hasil.semester[m[1]].catatan = m[2]; continue; }
+      if (baris === '#P') { tujuan = hasil.pilihan; continue; }
+      if ((m = baris.match(/^#(\d) (\d+)$/))) { sem = hasil.semester[m[1]] = { total: +m[2], matkul: [] }; tujuan = sem.matkul; continue; }
+      if ((m = baris.match(/^#@ (.+?)(?: (\d+))?$/))) { sem.peminatan = sem.peminatan || {}; tujuan = sem.peminatan[m[1]] = []; if (m[2]) tujuan.total = +m[2]; continue; }
+      const [kode, nama, sks, alasan] = baris.split('|');
+      const slot = /pilihan|pengayaan/i.test(nama) && tujuan !== hasil.pilihan;
+      const catatan = alasan || (nama === 'Agama' ? 'Kode menyesuaikan agama yang diambil.' : slot ? 'Matkul pilihan. Ganti dengan yang kamu ambil.' : '');
+      const jenis = /tugas akhir|kerja prakt|capstone|perancangan arsitektur \d|praktek p|kemah kerja|kuliah lapangan|tugas desain|internship|magang/i.test(nama) ? 'proyek'
+        : /^(SF|SK)/.test(kode) && +sks >= 4 ? 'praktikum' : 'teori';
+      tujuan.push(mk(kode === '-' ? '' : kode, nama, +sks, jenis, catatan ? 'cek' : 'ok', catatan));
+    }
+    return hasil;
+  }
+  const prodi = (id, nama, sumber, catatan, teks) => Object.assign({ id, nama, kurikulum: 'Kurikulum 2023–2028', sumber, catatan }, susun(teks));
+
+  const SIPIL = prodi('sipil', 'Teknik Sipil', 'https://www.its.ac.id/tsipil/wp-content/uploads/sites/30/2024/02/Dokumen-Kurikulum-S1.pdf', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    CS234101|Statistika|3
+    CS234102|Pengantar Geologi|2
+    CS234103|Pemrograman Komputer|3
+    CS234104|Mekanika Teknik|3
+    #2 18
+    SM234202|Kalkulus 2|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234102|Kimia|3
+    CS234201|Hidrologi|2
+    CS234202|Rekayasa Lalu Lintas dan Pengenalan Transportasi|2
+    CS234203|Menggambar Bangunan Sipil|2
+    CS234204|Mekanika Bahan|3
+    #3 21
+    CS234301|Kalkulus 3|3
+    CS234302|Metode Numerik|3|Dokumen kurikulum menulis 3 SKS, silabus 2 SKS.
+    CS234303|Manajemen Konstruksi|2|Dokumen kurikulum menulis 2 SKS, silabus 3 SKS.
+    CS234304|Mekanika Fluida dan Hidrolika|3|Dokumen kurikulum menulis 3 SKS, silabus 2 SKS.
+    CS234305|Konstruksi Jalan Rel|2
+    CS234306|Geometrik Jalan Raya|2
+    CS234307|Teknologi Beton dan Material Maju|3
+    CS234308|Pemodelan dan Analisa Struktur|3
+    #4 21
+    CS234401|Mekanika Tanah dan Teknik Pondasi|4
+    CS234402|Teknik Pengambilan Keputusan|2
+    CS234403|Operasi Konstruksi|2
+    CS234404|Perencanaan dan Perancangan Drainase|3
+    CS234405|Perencanaan Bandara|2
+    CS234406|Perkerasan Jalan Raya|2
+    CS234407|Elemen Struktur Baja|3
+    CS234408|Elemen Struktur Beton Bertulang|3
+    #5 21
+    CS234501|Timbunan dan Konstruksi Penahan Tanah|5
+    CS234502|Perencanaan dan Pengendalian Proyek Konstruksi|2
+    CS234503|Perencanaan dan Perancangan Irigasi|3
+    CS234504|Perencanaan dan Perancangan Bangunan Pantai|2|Kode di silabus CS234504, di dokumen kurikulum CS234509.
+    CS234505|Perencanaan Pelabuhan|2|Nama diambil dari silabus. Di dokumen kurikulum baris ini tertulis keliru.
+    CS234506|Rekayasa Jembatan Baja dan Beton|3
+    CS234507|Struktur Bangunan Baja|2
+    CS234508|Struktur Bangunan Beton Bertulang|2
+    #6 17
+    CS234601|Perancangan Struktur Bangunan Gedung|3
+    CS234602|Perancangan Bangunan Sungai|3
+    CS234603|Desain dan Pengadaan Proyek Konstruksi|2
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #7 16
+    CS234701|Perancangan Jalan dan Jembatan|3
+    CS234702|Teknik Penulisan Ilmiah|2
+    CS234703|Internship|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    -|Pengayaan|2
+    #8 12
+    -|Matkul pilihan (gabungan 6 SKS)|6
+    CS234801|Tugas Akhir|6
+    #P
+    CS234604|Metode Elemen Hingga|3
+    CS234605|Dinamika Struktur|3
+    CS234606|Struktur Bangunan Beton Bertulang Tahan Gempa|3
+    CS234607|Struktur Bangunan Baja Tahan Gempa|3
+    CS234608|Rekayasa Jembatan Bentang Panjang|2
+    CS234609|Evaluasi dan Perkuatan Struktur|3
+    CS234610|Struktur Kayu|2
+    CS234611|Pondasi Lanjut|2
+    CS234612|Pondasi Beban Dinamis|2
+    CS234613|Metode Perbaikan Tanah|2
+    CS234614|Pondasi di atas Lapisan Batuan|3
+    CS234615|Jaringan Perpipaan Air Baku|2
+    CS234616|Pemodelan Pantai|2
+    CS234617|Pengelolaan Sumber Daya Air|2
+    CS234618|Pengoperasian dan Pemeliharaan Bangunan Air|2
+    CS234619|Perencanaan dan Perancangan Waduk|2
+    CS234620|Perencanaan dan Perancangan Tenaga Air|2
+    CS234704|Ekonomi Jalan Raya|2
+    CS234705|Fasilitas Angkutan Penumpang dan Barang|2
+    CS234706|Permintaan Transportasi|2
+    CS234707|Geometrik Jalan Rel|2
+    CS234708|Struktur Fasilitas Pelabuhan|2
+    CS234709|Konektivitas Transportasi Udara|2
+    CS234710|Manajemen Pelabuhan|2
+    CS234711|Analisis Kuantitatif untuk Manajemen|2
+    CS234712|Optimasi Waktu dan Biaya Proyek Konstruksi|2
+    CS234713|Penilaian Properti|2
+    CS234714|Studi Kelayakan Proyek Konstruksi|2
+    CS234715|Topik Khusus|2
+    CS234716|Kapita Selekta|3
+    CS234717|Magang Industri|9`);
+
+  const ARSITEKTUR = prodi('arsitektur', 'Arsitektur', 'https://www.its.ac.id/arsitektur/program-studi/program-sarjana/', '', `
+    #1 18
+    SF234204|Fisika Dasar|3
+    CA234101|Dasar Perancangan Arsitektur 1|6
+    CA234102|Pengantar Arsitektur|3
+    CA234103|Metode Riset Arsitektur|3
+    CA234104|Ekologi Arsitektur|3
+    #2 18
+    SM234151|Matematika|3
+    CA234201|Dasar Perancangan Arsitektur 2|6
+    CA234202|Metode Perancangan Arsitektur|3
+    CA234203|Dasar Struktur dan Konstruksi Bangunan|3
+    CA234204|Sains dan Teknologi Arsitektur|3
+    #3 20
+    CA234301|Perancangan Arsitektur 1|6
+    CA234402|Asas Perancangan Arsitektur|2|Kodenya CA234402 di halaman resmi, padahal ini matkul semester 3.
+    CA234303|Struktur dan Konstruksi Arsitektural|3
+    CA234304|Teori Arsitektur|3
+    CA234305|Utilitas Bangunan|3
+    CA234306|Arsitektur Lansekap|3
+    #4 20
+    CA234401|Perancangan Arsitektur 2|6
+    DA184402|Asas Perancangan Arsitektur Kontekstual|2|Halaman resmi masih memakai kode kurikulum 2018.
+    CA234403|Perancangan Tanggap Bencana|3
+    CA234404|Arsitektur Setelah Pandemi|2
+    CA234405|Sejarah Arsitektur|3
+    CA234406|Dasar Perumahan dan Permukiman|2
+    CA234407|Dasar Perancangan Kota|2
+    #5 20
+    CA234501|Perancangan Arsitektur 3|6
+    CA234502|Asas Perancangan Arsitektur Inovatif|2
+    DA184503|Berpikir Merancang Digital|3|Halaman resmi masih memakai kode kurikulum 2018.
+    CA234504|Dasar Manajemen Perancangan|3
+    CA234505|Arsitektur Nusantara|3
+    CA234506|Arsitektur Kontemporer|3
+    #6 20
+    CA234601|Perancangan Arsitektur 4|6
+    CA234602|Perancangan Berkelanjutan (pengayaan)|3
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234911|Pancasila|2
+    UG23490X|Agama|2
+    -|Pilihan 1|3
+    #7 20
+    CA234701|Perancangan Arsitektur 5|6
+    CA234702|Proposal Tugas Akhir|4
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    -|Pilihan 2|3
+    #8 8
+    CA234801|Tugas Akhir|6
+    CA234802|Etika dalam Arsitektur|2
+    #P
+    CA234603|Riset Arsitektur|3
+    CA234612|Studi Perilaku Lingkungan Inklusif|3
+    CA234613|Arsitektur Kesehatan|3
+    CA234622|Estetika Arsitektur Nusantara|3
+    CA234623|Pengantar Tektonika Arsitektur|3
+    CA234624|Modernisasi Arsitektur Nusantara|3
+    CA234632|Arsitektur Daur Ulang|3
+    CA234642|Perumahan Swadaya|3
+    CA234652|Teori Perancangan Kota|3
+    CA234711|Kerja Praktek|3
+    CA234712|Pemodelan Informasi Bangunan|3
+    CA234721|Iklim dan Geografi Arsitektur Nusantara|3
+    CA234722|Stilistika Arsitektur|3
+    CA234731|Arsitektur Biofilik|3
+    CA234732|Arsitektur Tropis Rendah Karbon|3
+    CA234741|Perumahan Formal|3
+    CA234742|Perencanaan dan Perancangan Permukiman|3
+    CA234751|Perancangan Ruang Luar|3
+    CA234752|Lansekap Inovatif|3`);
+
+  const LINGKUNGAN = prodi('lingkungan', 'Teknik Lingkungan', 'https://www.its.ac.id/international/wp-content/uploads/sites/66/2025/03/Enviro-Dept_Undegraduate-Cataloque-2023-2028_OK.pdf',
+    'Nama matkul diterjemahkan dari katalog berbahasa Inggris.', `
+    #1 19
+    SM234101|Kalkulus 1|3
+    SF234101|Fisika 1|5
+    SK234101|Kimia 1|4
+    CL234101|Mikrobiologi|4
+    CL234102|Menggambar Teknik|3
+    #2 17
+    SM234201|Kalkulus 2|3
+    SF234202|Fisika Listrik dan Magnet|4
+    CL234201|Statistika|3
+    CL234202|Ilmu Ukur Tanah|3
+    CL234203|Kimia 2|4
+    #3 20
+    CL234301|Mekanika Tanah dan Geohidrologi|3
+    CL234302|Hidrolika|3
+    CL234303|Perhitungan Struktur|2
+    CL234304|Teknik Analisis Pencemar Lingkungan|3
+    CL234305|Pengelolaan Sumber Daya Air|3
+    CL234306|Teknologi Pengendalian Pencemaran Udara dan Emisi|3
+    CL234307|Keselamatan dan Kesehatan Kerja|3
+    #4 20
+    CL234401|Sistem Penyaluran Air Minum|4
+    CL234402|Sistem Penyaluran Air Limbah|4
+    CL234403|Sistem Drainase|4
+    CL234404|Unit Operasi|3
+    CL234405|Unit Proses|3
+    CL234406|Sistem Manajemen dan Audit Lingkungan|2
+    #5 20
+    CL234501|Perancangan Bangunan Pengolahan Air Minum|4
+    CL234502|Perancangan Bangunan Pengolahan Air Limbah|4
+    CL234503|Analisis Dampak Lingkungan|3
+    CL234504|Perancangan Pengelolaan Sampah|4
+    CL234505|Penganggaran dan Manajemen Proyek|3
+    CL234506|Metodologi Penelitian|2
+    #6 20
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    CL234601|Perancangan Tempat Pemrosesan Akhir|4
+    CL234602|Pengelolaan Limbah B3|3
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pengayaan|3
+    #7 20
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    CL234701|Teknologi Remediasi Lingkungan|3
+    CL234702|Desain Infrastruktur Lingkungan Berkelanjutan|4
+    -|Pilihan 3|2
+    -|Pilihan 4|2
+    #8 8
+    CL234801|Tugas Akhir|6
+    CL234802|Kerja Praktek|2`);
+
+  const PWK = prodi('pwk', 'Perencanaan Wilayah dan Kota (PWK)', 'https://www.its.ac.id/pwk/struktur-kurikulum/', '', `
+    #1 18
+    CP234101|Statistik Perencanaan|3
+    CP234102|Sistem Sumberdaya Alam dan Lingkungan|4
+    CP234103|Pengantar Perencanaan Wilayah dan Kota|2
+    CP234104|Sistem Sosial dan Kependudukan|3
+    CP234105|Pengantar Ekonomi|2
+    CP234106|Komputasi dan Komunikasi Perencanaan|4
+    #2 18
+    CP234207|Morfologi Kota|2
+    CP234208|Proses Perencanaan|3
+    CP234209|Sistem Informasi Perencanaan|3
+    CP234210|Perumahan dan Permukiman|3
+    CP234211|Ekonomi Kota|2
+    CP234212|Hukum dan Administrasi Perencanaan|2
+    SM234151|Matematika|3
+    #3 21
+    CP234313|Perencanaan Kota|3
+    CP234314|Sistem Transportasi|3
+    CP234315|Infrastruktur Wilayah dan Kota|3
+    CP234316|Metode Analisis Perencanaan|3
+    CP234317|Tata Guna Lahan|3
+    CP234318|Pengembangan Masyarakat|3
+    CP234319|Perencanaan Tapak|3
+    #4 21
+    CP234420|Ekonomi Wilayah|3
+    CP234421|Perencanaan Wilayah|3
+    CP234422|Perencanaan Pesisir|2
+    CP234423|Praktek Perencanaan Kota|4
+    CP234424|Analisis dan Lokasi Keruangan|3
+    CP234425|Praktek Perencanaan Transportasi|4
+    CP234426|Perancangan Kota|2
+    #5 20
+    CP234527|Praktek Perencanaan Wilayah|4
+    CP234528|Pembangunan Berkelanjutan|3
+    CP234529|Metodologi Penelitian|3
+    CP234530|Teknik Evaluasi Perencanaan|2
+    CP234531|Praktek Perencanaan Pesisir|4
+    CP234532|Teori Perencanaan|2
+    CP234533|Pembiayaan Pembangunan|2
+    #6 20
+    CP234634|Praktek Perancangan Kota|4
+    CP234635|Pengendalian Pembangunan|3
+    CP234636|Resiliensi Iklim dan Bencana|3
+    CP234637|Seminar|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #7 20
+    -|Pengayaan 1|3
+    -|Pengayaan 2|3
+    -|Pengayaan lintas departemen|2
+    CP234738|Kerja Praktek|4
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234914|Bahasa Inggris|2
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    #8 6
+    CP234856|Tugas Akhir|6`);
+
+  const GEOMATIKA = prodi('geomatika', 'Teknik Geomatika', 'https://www.its.ac.id/tgeomatika/akademik/program-studi/program-studi-sarjana-teknik-geomatikas1/', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    CM234101|Aljabar Linear|3
+    CM234102|Ilmu Kebumian|3
+    CM234103|Pemetaan Terestris Dasar|3
+    CM234104|Toponimi|2
+    #2 18
+    SM234201|Kalkulus 2|3
+    CM234205|Fisika Gelombang|3
+    CM234206|Statistika|3
+    SK234102|Kimia|3
+    CM234207|Pemetaan Terestris Lanjut|3
+    CM234208|Pemrograman Komputer|3
+    #3 21
+    CM234309|Geometri Analitik|3
+    CM234310|Oseanografi Fisik|3
+    CM234311|Hitung Perataan|3
+    CM234312|Sistem Basis Data|3
+    CM234313|Survei Rekayasa|3
+    CM234314|Fotogrametri|3
+    CM234315|Kartografi|3
+    #4 21
+    CM234416|Proyeksi Peta|2
+    CM234417|Sistem dan Transformasi Koordinat|3
+    CM234418|Penginderaan Jauh|3
+    CM234419|Administrasi Pertanahan|2
+    CM234420|Geodesi Satelit|2
+    CM234421|Fotogrametri Digital|3
+    CM234422|Sistem Informasi Geografis|3
+    CM234423|Manajemen Survei dan Pemetaan|3
+    #5 20
+    CM234524|Jaring Kontrol Geodesi|3
+    CM234525|Survei Hidrografi|3
+    CM234526|Geodesi Fisik|3
+    CM234527|Manajemen Pertanahan|2
+    CM234528|Survei Sistem Satelit Navigasi Global|3
+    CM234529|Pemrograman Spasial|3
+    -|Pilihan 1|3
+    #6 20
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    CM234630|Penginderaan Dasar Laut|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    CM234631|Kemah Kerja|4
+    CM234632|Analisis Informasi Geospasial|3
+    UG234914|Bahasa Inggris|2|Halaman resmi menulis kode UG234114. Di prodi lain kodenya UG234914.
+    -|Pilihan 2|2
+    #7 20
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    CM234733|Kerja Praktik|3
+    -|Pengayaan|3
+    CM234734|Metodologi Penelitian|2
+    -|Pilihan 3|2
+    -|Pilihan 4|3
+    #8 6
+    CM234835|Tugas Akhir|6
+    #P
+    CM234990|Aplikasi Fotogrametri|2
+    CM234976|Aplikasi Pemetaan Tematik|3
+    CM234965|Astronomi Geodesi|2
+    CM234941|Etika Profesi|2
+    CM234960|Geodesi Lingkungan|3
+    CM234964|Geodesi Meteorologi|2
+    CM234963|Geodinamika dan Deformasi|2
+    CM234970|Hiperspektral|2
+    CM234980|Hukum Laut|2
+    CM234940|Industri Geospasial|2
+    CM234974|Informasi Geospasial Tematik|2
+    CM234971|Infrastruktur Informasi Geospasial|2
+    CM234950|Kadaster Laut|3
+    CM234951|Kadaster Tiga Dimensi|3
+    CM234994|Kecerdasan Buatan Geospasial|3
+    UG234917|Kuliah Kerja Nyata Tematik|3
+    CM234993|Lidargrametri|2
+    CM234981|Marin Optik|2
+    CM234996|Mitigasi dan Manajemen Bencana|2
+    CM234982|Pasang Surut Air Laut|2
+    CM234958|Pemetaan Batas Wilayah|3
+    CM234953|Pemetaan Partisipatif|2
+    CM234955|Pemetaan Pertambangan|3
+    CM234962|Pemodelan Geoid|2
+    CM234984|Pemodelan Hidrodinamika|2
+    CM234983|Pengelolaan Wilayah Pesisir dan Laut|2
+    CM234975|Penginderaan Jauh Gelombang Mikro|3
+    CM234973|Penginderaan Jauh Terapan|3
+    CM234956|Penilaian Tanah dan Properti|2
+    CM234961|Satelit Altimetri|2
+    CM234998|SIG Terapan|3
+    CM234995|Sistem Informasi Geografis Berbasis Web|2
+    CM234972|Sistem Informasi Perencanaan|3
+    CM234952|Sistem Informasi Pertanahan|3
+    CM234997|Spasial Data Mining|2
+    CM234954|Survei Batas Wilayah|3
+    CM234957|Survei Bawah Tanah|2
+    CM234985|Survei Rekayasa Laut|2
+    CM234992|Tematik Kartografi dan Geovisualisasi|2`);
+
+  const GEOFISIKA = prodi('geofisika', 'Teknik Geofisika', 'https://www.its.ac.id/tgeofisika/id/akademik/program-studi/program-sarjana-teknik-geofisika/',
+    '', `
+    #1 17
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    CF234101|Geologi Fisik|3
+    CF234102|Perpetaan|2
+    CF234103|Pengantar Ilmu Kebumian|2
+    CF234104|Komputasi Geofisika|3
+    #2 19
+    SM234201|Kalkulus 2|3
+    SF234202|Fisika Listrik dan Magnet|4
+    SK234102|Kimia|3
+    CF234205|Petrologi|3
+    CF234206|Elektronika Dasar|3
+    CF234207|Pemodelan Data Geofisika|3
+    #3 22
+    CF234308|Geodinamika|2
+    CF234309|Geologi Struktur|3
+    CF234310|Fisika Batuan|4
+    CF234311|Geofisika Matematika|3
+    CF234312|Seismologi|2
+    CF234313|Eksplorasi Seismik|3
+    CF234314|Eksplorasi Gaya Berat dan Magnetik|3
+    -|Pilihan semester 3|2
+    #4 20
+    CF234415|Prinsip Stratigrafi|3
+    CF234416|Analisis Data Digital Geofisika|3
+    CF234417|Analisis Data Well Log|3
+    CF234418|Geoteknik|3
+    CF234419|Eksplorasi Geolistrik|3
+    CF234420|Eksplorasi Elektromagnetik|3
+    -|Pilihan semester 4|2
+    #5 20
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    -|Pilihan 4|2
+    -|Pilihan 5|2
+    -|Pilihan 6|2
+    -|Pilihan 7|2
+    -|Pilihan 8|2
+    -|Pilihan 9|2
+    -|Pilihan 10|2
+    #!5 Semua matkul semester ini pilihan atau MBKM. Ganti nama dan SKS-nya.
+    #6 21
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|2
+    CF234621|Mitigasi Bencana Geologi|3
+    -|Pilihan atau MBKM (gabungan 10 SKS)|10
+    #7 21
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    CF234722|Seminar|2
+    CF234723|Kuliah Lapangan Terpadu|4
+    -|Pilihan atau MBKM (gabungan 6 SKS)|6
+    #8 6
+    CF234824|Tugas Akhir|4
+    -|Pilihan atau MBKM|2
+    #P
+    CF234325|Kapita Selekta 1|2
+    CF234426|Elektronika Digital|2
+    CF234427|Mekanika Batuan|2
+    CF234428|Geologi Minyak dan Gas Bumi|2
+    CF234429|Petromagnetik|2
+    CF234443|Termodinamika|2
+    CF234444|Geostatistika|2
+    CF234445|Sistem Informasi Geografis|2
+    CF234530|Interpretasi Data Seismik|2
+    CF234531|Eksplorasi Seismik Pasif|2
+    CF234532|Instrumentasi Geofisika|2
+    CF234533|Rekayasa Kegempaan|2
+    CF234534|Geofisika Kelautan|2
+    CF234535|Wawasan Geofisika Global|2
+    CF234536|Kerja Praktik|2
+    CF234546|Vulkanologi|2
+    CF234547|Manajemen Eksplorasi|2
+    CF234548|Kapita Selekta 2|2
+    CF234549|Eksplorasi Mineral dan Batubara|2
+    CF234550|Geowisata|2
+    CF234637|Akuisisi dan Pengolahan Data Seismik|2
+    CF234638|Geofisika Reservoir|2
+    CF234639|Eksplorasi Elektromagnetik Pasif|2
+    CF234651|Hidrogeologi|2
+    CF234652|Kuliah Lapangan Terpadu 1|2
+    CF234740|Eksplorasi Geotermal|2
+    CF234741|Geotomografi|2
+    CF234753|Eksplorasi Air Tanah|2
+    CF234754|Geofisika Bencana|2
+    CF234755|Geofisika Arkeologi|2
+    CF234756|Geofisika Pertanian|2
+    CF234757|Magang|9`);
+
+  const PERTAMBANGAN = prodi('pertambangan', 'Teknik Pertambangan', 'https://www.its.ac.id/tgeomatika/en/academics/study-program/curriculum-pertambangan/', '', `
+    #1 19
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    SK234101|Kimia 1|4
+    CT234101|Geologi Fisik|3
+    CT234102|Pemrograman Komputer|3
+    CT234103|Pengantar Teknik Pertambangan|2
+    #2 17
+    SM234201|Kalkulus 2|3
+    SF234203|Fisika Listrik dan Magnet|3
+    CT234204|Kimia 2|3
+    CT234205|Gambar Teknik|3
+    CT234206|Metode Numerik Dasar|2
+    CT234207|Statistika Dasar|3
+    #3 20
+    CT234308|Geologi Struktur|3
+    CT234309|Genesa Cebakan Mineral dan Batubara|3
+    CT234310|Kristal, Mineral dan Batuan|3
+    CT234311|Mekanika Batuan|3
+    CT234312|Mekanika Fluida|3
+    CT234313|Mekanika Teknik|3
+    CT234314|Literasi Data dan Kecerdasan Buatan|2
+    #4 21
+    CT234415|Hidrologi dan Hidrogeologi Tambang|2
+    CT234416|Tambang Terbuka|3
+    CT234417|Tambang Bawah Tanah|3
+    CT234418|Geoteknik dan Kestabilan Bawah Tanah|3
+    CT234419|K3 dan Ketenagakerjaan|2
+    CT234420|Pemetaan dan Teknik Eksplorasi Tambang|3
+    CT234421|Karakterisasi Bahan Tambang|3
+    CT234422|Kebijakan Pertambangan|2
+    #5 20
+    CT234523|Geostatistika dan Pembelajaran Mesin pada Pertambangan|3
+    CT234524|Manajemen Tambang|2
+    CT234525|Pemodelan Cadangan Tambang|3
+    CT234526|Pengelolaan Limbah Tambang|3
+    CT234527|Pertambangan Berkelanjutan|3
+    CT234528|Teknik Pengeboran dan Peledakan|3
+    CT234529|Ventilasi Tambang|3
+    #6 21
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    CT234630|Analisis Investasi Tambang|2
+    CT234631|Endapan Mineral Kritis dan Strategis|2
+    CT234632|Pengolahan Bahan Tambang|3
+    CT234633|Perencanaan Tambang Terbuka|4
+    CT234634|Penutupan Tambang|3
+    #7 20
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    CT234735|Perencanaan Tambang Bawah Tanah|4
+    CT234736|Kerja Praktik|3
+    -|Pengayaan|3
+    -|Pilihan 1|2
+    #8 6
+    CT234846|Tugas Akhir|4
+    -|Pilihan 2|2`);
+
+  const MESIN = prodi('mesin', 'Teknik Mesin', 'https://www.its.ac.id/tmesin/akademik/program-studi/program-studi-s1/mata-kuliah-s1/', '', `
+    #1 17
+    SF234102|Fisika Mekanika|4
+    TM234102|Fisika Statika|2
+    SM234101|Kalkulus 1|3
+    SK234102|Kimia|3
+    TM234103|Menggambar Mesin|3
+    TM234101|Pengantar Teknik Mesin|2
+    #2 19
+    TM234201|Algoritma Dasar|2
+    SF234202|Fisika Listrik dan Magnet|4
+    SM234201|Kalkulus 2|3
+    TM234202|Kinematika dan Dinamika Teknik|3
+    TM234203|Mekanika Kekuatan Material|4
+    TM234204|Metalurgi I|3
+    #3 20
+    TM234302|Dinamika Permesinan|3
+    TM234307|Elemen Mesin I|3
+    TM234304|Instrumentasi, Pengukuran dan Metrologi|4
+    TM234301|Matematika Rekayasa|3
+    TM234303|Mekanika Fluida Dasar I|2
+    TM234305|Metalurgi II|3
+    TM234306|Termodinamika I|2
+    #4 20
+    TM234403|Elemen Mesin II|3
+    TM234402|Mekanika Fluida Dasar II|3
+    TM234401|Proses Manufaktur I|3
+    TM234406|Sistem Dinamik dan Pengendalian|4
+    TM234404|Statistik dan Perencanaan Eksperimen|4
+    TM234405|Termodinamika II|3
+    #5 21
+    TM234501|Analisa Numerik|3
+    TM234503|Capstone I|2
+    TM234507|Mekanika Getaran|3
+    TM234502|Mekatronika|3
+    TM234505|Mesin Konversi Energi|3
+    TM234504|Perpindahan Panas|4
+    TM234506|Proses Manufaktur II|3
+    #6 21
+    UG234914|Bahasa Inggris|2
+    TM234602|Capstone II|3
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    TM234601|Manajemen Operasional|3
+    UG234911|Pancasila|2
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pengayaan|3
+    #7 20
+    UG23490X|Agama|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    TM234702|Proposal Tugas Akhir|2
+    TM234701|Teknik dan Manajemen Perawatan|3
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    #8 6
+    TM234801|Kerja Praktek|2
+    TM234802|Tugas Akhir|4`);
+
+  const RKP = prodi('rkp', 'Rekayasa Keselamatan Proses (RKP)', 'https://www.its.ac.id/tmesin/akademik/program-studi/program-studi-rkp/', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    TS234101|Probabilitas|2
+    SF234102|Fisika Mekanika|4
+    TS234102|Menggambar Teknik|3
+    TS234103|Pengantar Rekayasa Keselamatan Proses|3
+    SK234102|Kimia|3
+    #2 18
+    SM234201|Kalkulus 2|3
+    TS234204|Statistika|3
+    TS234205|Dasar Rekayasa Mesin|3
+    TS234206|Anatomi dan Fisiologi|3
+    SF234202|Fisika Listrik dan Magnet|4
+    SB234101|Biologi|2
+    #3 21
+    TS234307|Aljabar Linear|3
+    TS234308|Rekayasa Keandalan Sistem|3
+    TS234309|Dasar Keselamatan Konstruksi|3
+    TS234310|Dasar-dasar Proses|3
+    TS234311|Karakterisasi Material|3
+    TS234312|Pengendalian Bahan Kimia|3
+    TS234313|Ergonomi/Rekayasa Faktor Manusia|3
+    #4 21
+    TS234414|Rekayasa Proteksi dan Keselamatan|3
+    TS234415|Pencegahan Kelalaian Manusia|3
+    TS234416|Termofluida|3
+    TS234417|Rekayasa Perancangan Proses|3
+    TS234418|Kekuatan Material|3
+    TS234419|Bahan Bakar dan Pembakaran|3
+    TS234420|Perancangan Instalasi Kelistrikan|3
+    #5 20
+    TS234521|Sistem Pengendalian Keselamatan Cerdas|3
+    TS234522|Manajemen Risiko|3
+    TS234523|Rekayasa Lingkungan dan Keberlanjutan|3
+    TS234524|Analisa Kegagalan Material dan Struktur|3
+    TS234525|Metodologi Pemecahan Masalah Keselamatan|2
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #6 19
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    TS234626|Manajemen Kebencanaan|3
+    TS234627|Investigasi dan Pembelajaran Kecelakaan|3
+    TS234628|Manajemen Keselamatan Proses|3
+    -|Pilihan 3|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    #7 19
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|3
+    TS234729|Sistem Manajemen K3|3
+    TS234730|Perancangan Sistem Keselamatan|3
+    UG23490X|Agama|2
+    TS234731|Kerja Praktik|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    #8 8
+    TS234832|Tugas Akhir|5
+    -|Pilihan 4|3`);
+
+  const KIMIA = prodi('tkimia', 'Teknik Kimia', 'https://www.its.ac.id/tkimia/kurikulum-2023-2028/', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    SF234101|Fisika 1|5
+    SK234102|Kimia|3
+    TK234101|Pengenalan Teknik Kimia|3
+    TK234102|Kimia Analisa|4
+    #2 18
+    SM234201|Kalkulus 2|3|Dokumen kurikulum menulis kode SM234101, sama dengan Kalkulus 1. Kemungkinan salah ketik.
+    SF234203|Fisika Listrik dan Magnet|3
+    TK234201|Pengantar Industri Kimia|2
+    TK234202|Kimia Organik|4
+    TK234203|Kimia Fisika|4
+    TK234204|Statistika|2
+    #3 20
+    TK234301|Termodinamika Teknik Kimia 1|3
+    TK234302|Mikrobiologi Industri|3
+    TK234303|Azas Teknik Kimia 1|3
+    TK234304|Bahan Konstruksi|2
+    TK234305|Transfer Momentum|3
+    TK234306|Matematika Teknik Kimia|4
+    TK234307|Sistem Utilitas Pabrik Kimia|2
+    #4 20
+    TK234401|Operasi Teknik Kimia 1|4
+    TK234402|Termodinamika Teknik Kimia 2|3
+    TK234403|Transfer Massa dan Panas|4|Dokumen kurikulum menulis 4 SKS, silabus 3 SKS.
+    TK234404|Azas Teknik Kimia 2|3
+    TK234405|Teknik Reaksi Kimia 1|3
+    TK234406|Komputasi Numerik Teknik Kimia|3|Dokumen kurikulum menulis 3 SKS, silabus 4 SKS.
+    #5 21
+    TK234501|Desain Alat Industri Kimia|4
+    TK234502|Operasi Teknik Kimia 2|4
+    TK234503|Operasi Teknik Kimia 3|4|Dokumen kurikulum menulis 4 SKS, silabus 3 SKS.
+    TK234504|Keselamatan Pabrik Kimia|3
+    TK234505|Pengolahan Limbah Industri|3
+    TK234506|Teknik Reaksi Kimia 2|3
+    #6 21
+    UG234914|Bahasa Inggris|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    TK234601|Pengendalian Proses|4
+    TK234602|Ekonomi Teknik|2
+    -|Pilihan 1|3
+    -|Pengayaan|3
+    #7 21
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    TK234701|Kerja Praktik|2
+    TK234702|Desain Pabrik Kimia|3
+    TK234703|Sintesa dan Simulasi Proses|3
+    TK234704|Tugas Penelitian|4
+    -|Pilihan 2|3
+    #8 5
+    TK234801|Tugas Desain Pabrik Kimia|5
+    #P
+    TK234705|Teknologi Pemisahan|3
+    TK234706|Pengelolaan Limbah Padat, Limbah Industri dan B3|3
+    TK234709|Teknologi Polimer|3
+    TK234711|Teknologi Pengolahan Gas Alam dan Aplikasi Software Hysys|3`);
+
+  const TANPA_TOTAL = 'Belum bisa dicocokkan dengan total SKS semester.';
+  const PANGAN = prodi('pangan', 'Teknik Pangan', 'https://www.its.ac.id/tkimia/wp-content/uploads/sites/23/2018/03/Silabus-S1-Teknik-Pangan-Bahasa-Indonesia.pdf',
+    'Belum lengkap, baru sampai semester 5.', `
+    #1 7
+    TP234101|Pengantar Teknik dan Industri Pangan|2|${TANPA_TOTAL}
+    TP234102|Kimia Pangan|2|${TANPA_TOTAL}
+    TP234103|Kimia Analisa|3|${TANPA_TOTAL}
+    #!1 Kalkulus, Fisika, dan Kimia belum masuk. Tambahkan sesuai FRS.
+    #2 13
+    TP234201|Kimia Koloid dan Hidrokoloid|2|${TANPA_TOTAL}
+    TP234202|Analisa Data|2|${TANPA_TOTAL}
+    TP234203|Mutu Pangan|2|${TANPA_TOTAL}
+    TP234204|Fisika Pangan|3|${TANPA_TOTAL}
+    TP234205|Kimia Organik Pangan|4|${TANPA_TOTAL}
+    #!2 Kalkulus dan Fisika belum masuk. Tambahkan sesuai FRS.
+    #3 21
+    TP234301|Mikrobiologi Pangan|3|${TANPA_TOTAL}
+    TP234302|Sifat-sifat Fungsional Komponen Pangan|3|${TANPA_TOTAL}
+    TP234303|Termodinamika Proses Pangan|3|${TANPA_TOTAL}
+    TP234304|Neraca Massa dan Energi|4|${TANPA_TOTAL}
+    TP234305|Matematika Teknik Proses|3|${TANPA_TOTAL}
+    TP234306|Fenomena Perpindahan Proses Pangan|3|${TANPA_TOTAL}
+    TP234307|Teknik Ekstraksi Bahan Pangan|2|${TANPA_TOTAL}
+    #4 21
+    TP234401|Satuan Operasi Teknik Pangan I|4|${TANPA_TOTAL}
+    TP234402|Keselamatan Kerja dan Lingkungan|3|${TANPA_TOTAL}
+    TP234403|Keamanan Pangan|3|${TANPA_TOTAL}
+    TP234404|Komputasi Proses Pangan|3|${TANPA_TOTAL}
+    TP234405|Pengemasan Pangan|2|${TANPA_TOTAL}
+    TP234406|Kinetika Reaksi Proses Pangan|4|${TANPA_TOTAL}
+    TP234407|Sistem Utilitas Pabrik Pangan|2|${TANPA_TOTAL}
+    #5 20
+    TP234501|Satuan Operasi Teknik Pangan II|4|${TANPA_TOTAL}
+    TP234502|Perancangan Proses Pangan|3|${TANPA_TOTAL}
+    TP234503|Pengendalian Proses Pangan|3|${TANPA_TOTAL}
+    TP234504|Biokimia Pangan|3|${TANPA_TOTAL}
+    TP234505|Desain Alat Industri Pangan|3|${TANPA_TOTAL}
+    TP234506|Desain Pabrik Pangan dan Ekonomi|4|${TANPA_TOTAL}
+    #P
+    TP234601|Metodologi Penelitian|2
+    TP234602|Pengembangan Produk Pangan|3
+    TP234603|Kimia dan Teknologi Aditif Pangan|3
+    TP234604|Alat-alat Industri Pangan|3
+    TP234605|Diversifikasi Bisnis Pangan|3
+    TP234606|Gizi dan Pangan|3
+    TP234607|Pangan Halal dan Analisanya|3
+    TP234608|Ketahanan Pangan|3`);
+
+  const FISIKA = prodi('tfisika', 'Teknik Fisika', 'https://www.its.ac.id/tfisika/id/akademik2/program-studi/program-sarjana/', '', `
+    #1 17
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    SK234102|Kimia|3
+    TF234101|Pengantar Teknik Fisika|2
+    TF234102|Pemrograman Komputer|2
+    TF234103|Fenomena Gelombang|3
+    #2 19
+    SM234201|Kalkulus 2|3
+    SF234202|Fisika Listrik dan Magnet|4
+    TF234201|Termodinamika|3
+    TF234202|Elektromagnetika|2
+    TF234203|Metode Numerik|2
+    TF234204|Statistik dan Stokastik|3
+    TF234205|Menggambar Teknik|2
+    #3 21
+    TF234301|Matematika Rekayasa|3
+    TF234302|Rangkaian Listrik dan Elektronika|3
+    TF234303|Optika|2
+    TF234304|Fisika Kuantum|3
+    TF234305|Mekanika Fluida|3
+    TF234306|Akustik|2
+    TF234307|Aplikasi Pengkondisian Sinyal|2
+    TF234308|Teknik Keandalan|3
+    #4 21
+    TF234401|Teknik Optik|3
+    TF234402|Sistem Logika dan Digital|2
+    TF234403|Getaran|2
+    TF234404|Dinamika Sistem|3
+    TF234405|Perpindahan Panas dan Massa|3
+    TF234406|Fisika Bahan|3
+    TF234407|Sistem Pengukuran dan Kalibrasi|3
+    TF234408|Aplikasi Pengukuran|2
+    #5 20
+    TF234501|Pemrosesan Sinyal dan Optimisasi|3
+    TF234502|Sistem Fotonik|3
+    TF234503|Sistem Pengendalian Otomatik|3
+    TF234504|Rekayasa Bahan|3
+    TF234505|Rekayasa Kenyamanan Termal|3
+    TF234506|Fisika Bangunan|3
+    TF234507|Aplikasi Pengendalian - Smart Building|2
+    #6 20
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    TF234601|Rekayasa Konversi dan Konservasi Energi|3
+    TF234603|Material Cerdas|2
+    TF234604|Sistem Instrumentasi|3
+    TF234605|Aplikasi Smart Instrument|2
+    -|Pengayaan|3
+    #7 20
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    TF234701|Proyek Rekayasa Interdisiplin|3
+    TF234702|Metodologi Penelitian dan Proposal Tugas Akhir|3
+    TF234703|Kerja Praktek|2
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    #8 6
+    TF234801|Tugas Akhir|4
+    -|Pilihan 3|2
+    #P
+    TF234710|Sistem Pengendalian Modern|2
+    TF234711|Pengendalian Proses|2
+    TF234712|Sistem Logika Fuzzy|2
+    TF234713|Proteksi dan Pengamanan|2
+    TF234714|Instrumentasi dan Elektrik Industri|2
+    TF234720|Kontrol Vibrasi|2
+    TF234721|Bising Lingkungan|2
+    TF234722|Sistem Audio|2
+    TF234730|Ekonomi Energi|2
+    TF234731|Rekayasa Hidrodinamika|2
+    TF234732|Manajemen Energi|2
+    TF234733|Kapita Selekta Energi|2
+    TF234740|Teknik Karakterisasi Material|2
+    TF234741|Material Energi|2
+    TF234742|Teknik Pengendalian Korosi|2
+    TF234743|Komputasi Material|2
+    TF234750|Fotonika Biomedis|2
+    TF234751|Holografi Digital|2
+    TF234752|Sistem Komunikasi Serat Optik|2
+    TF234811|Jaringan Syaraf Tiruan|2
+    TF234812|Pengendalian Plant Wide|2
+    TF234813|Manajemen Resiko|2
+    TF234814|Instrumentasi Medis|2
+    TF234815|Kapita Selekta Instrumentasi dan Kontrol|2
+    TF234816|Identifikasi dan Estimasi|2
+    TF234820|Auditory Neuroscience|2
+    TF234821|Predictive Maintenance|2
+    TF234822|Komputasi Vibrasi|2
+    TF234823|Akustik Bawah Air|2
+    TF234830|Aerodinamika|2
+    TF234831|Energi Baru dan Terbarukan|2
+    TF234832|Komputasi Dinamika Fluida|2
+    TF234833|Mesin-mesin Fluida|2
+    TF234840|Kapita Selekta Bahan|2
+    TF234841|Teknologi Sensor|2
+    TF234842|Teknologi Material Nano|2
+    TF234843|Seleksi dan Desain Material|2
+    TF234850|Laser di Industri|2
+    TF234851|Instrumen Optik|2
+    TF234852|Spektroskopi Optik|2
+    TF234853|Image Processing|2`);
+
+  const INDUSTRI = prodi('industri', 'Teknik Sistem dan Industri', 'https://www.its.ac.id/tindustri/program-studi/program-sarjana-s-t/', '', `
+    #1 17
+    SF234102|Fisika Mekanika|4
+    SM234101|Kalkulus 1|3
+    SK234102|Kimia|3
+    TI234102|Menggambar Teknik|2
+    TI234101|Pengantar Teknik Sistem dan Industri|2
+    TI234103|Statistika 1|3
+    #2 19
+    SB234101|Biologi|2
+    TI234204|Ergonomi Industri|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SM234201|Kalkulus 2|3
+    TI234207|Pengantar Ilmu Ekonomi|2
+    TI234206|Proses Manufaktur|3
+    TI234205|Statistika 2|3
+    #3 21
+    TI234311|Algoritma dan Pemrograman Komputer|2
+    TI234308|Aljabar Linier|2
+    TI234314|Analisis dan Estimasi Biaya|3
+    TI234315|Keselamatan dan Kesehatan Kerja|2
+    TI234312|Penelitian Operasional 1|3
+    TI234313|Sistem Manufaktur|3
+    TI234309|Statistika 3|3
+    TI234310|Teknik Tata Cara dan Pengukuran Kerja|3
+    #4 20
+    TI234419|Ekonomi Teknik|3
+    TI234422|Pemeliharaan dan Teknik Keandalan|2
+    TI234416|Penelitian Operasional 2|3
+    TI234421|Pengendalian dan Penjaminan Kualitas|3
+    TI234417|Perancangan dan Pengembangan Produk|3
+    TI234420|Perancangan Sistem Informasi Bisnis|3
+    TI234418|Perencanaan Produksi dan Pengendalian Persediaan|3
+    #5 20
+    TI234527|Simulasi Sistem Industri|3
+    TI234523|Sistem Logistik|3
+    TI234524|Otomasi Industri|3
+    TI234525|Manajemen Proyek|2
+    TI234526|Perencanaan Fasilitas|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #6 19
+    TI234628|Analitika Data|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    TI234631|Kerja Praktek|2
+    UG234913|Kewarganegaraan|2
+    TI234629|Pemodelan Sistem|3
+    TI234630|Manajemen Rantai Pasok|2
+    -|Pilihan 3|3
+    #7 22
+    UG23490X|Agama|2
+    UG234914|Bahasa Inggris|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2|Halaman resmi menulis lagi UG234916, padahal matkul itu sudah ada di semester 6. Kewirausahaan adalah dugaan, karena wajib di prodi lain.
+    TI234732|Manajemen Organisasi dan Sumber Daya Manusia|3
+    TI234733|Sistem Industri Berkelanjutan|2
+    TI234734|Perancangan Industri|3
+    -|Pilihan 4|3
+    -|Pengayaan|3|Halaman resmi mengosongkan SKS-nya. Dipakai 3 supaya total kuliahnya 144 SKS.
+    #!7 Halaman resminya punya baris dobel dan kosong. Cocokkan dengan FRS.
+    #8 6
+    TI234835|Tugas Akhir|6`);
+
+  /* ---------- FTEIC ---------- */
+  const ELEKTRO = prodi('elektro', 'Teknik Elektro', 'https://www.its.ac.id/telektro/en/academics/bachelor-degree/curriculum/undergraduate-curriculum-2023/', '', `
+    #1 19
+    SM234101|Kalkulus 1|3
+    SF234101|Fisika 1|5
+    EE234101|Pengantar Teknologi Elektro|2
+    EE234102|Aljabar Linier dan Variabel Kompleks|3
+    EE234103|Rangkaian Listrik 1|3
+    EC234101|Dasar Pemrograman|3
+    #2 17
+    SM234201|Kalkulus 2|3
+    SF234201|Fisika 2|5
+    SK234102|Kimia|3
+    EE234201|Persamaan Diferensial|3
+    EE234202|Rangkaian Listrik 2|3
+    #3 21
+    EE234301|Matematika Diskrit|3
+    EE234302|Probabilitas dan Statistik|2
+    EE234303|Elektromagnetika|3
+    EE234304|Pengukuran Besaran Listrik|2
+    EE234305|Sinyal dan Sistem|3
+    EE234306|Rangkaian Elektronika|3
+    EE234307|Sistem Digital|2
+    EE234308|Lab. Sistem Digital, Pengukuran, dan Rangkaian Listrik|3
+    #4 21
+    EE234401|Metode Numerik|2
+    EE234402|Dasar Sistem dan Jaringan Telekomunikasi|2
+    EE234403|Proses Stokastik|2
+    EE234404|Dasar Sistem Tenaga Listrik|3
+    EE234405|Dasar Sistem Kontrol|3
+    EE234406|Rangkaian Analog|3
+    EE234407|Sistem Mikroprosesor dan Mikrokontroler|3
+    EE234408|Lab. Elektronika, Dasar Sistem Tenaga, dan Sistem Pengaturan|3|Halaman resmi menyingkat namanya “Lab. Elektronika, DST dan SP”.
+    #5 20
+    EE234501|Pengolahan Sinyal Digital|2
+    EE234502|Elektronika Daya|3
+    EE234503|Instrumentasi Sistem Kontrol|3
+    EE234504|Teknologi IoT|2
+    #@ Teknik Sistem Tenaga
+    EE234511|Analisis Sistem Tenaga|4
+    EE234512|Mesin Listrik|3
+    EE234513|Teknik Tegangan Tinggi|3
+    #@ Teknik Sistem Kontrol
+    EE234531|Analisis dan Desain Sistem Kontrol|3
+    EE234532|Otomasi Sistem|3
+    EE234533|Sistem Kontrol Digital|2
+    EE234534|Teknik Optimisasi|2
+    #@ Elektronika
+    EE234551|Dasar Sistem Elektronika Cerdas|2
+    EE234552|Elektronika Industri dan Robotika|3
+    EE234553|Perancangan Komponen Terprogram|2
+    EE234554|Perancangan Sistem Elektronika Analog|3
+    #@ Telekomunikasi
+    EL234504|Antena dan Propagasi Radio|4
+    EL234403|Elektronika Telekomunikasi|3
+    EL234402|Sistem Komunikasi 1|3
+    #6 20
+    UG23490X|Agama|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234913|Kewarganegaraan|2
+    -|Pengayaan|3
+    EE234601|Kerja Praktik|2
+    EE234602|Capstone Design|4
+    #@ Teknik Sistem Tenaga
+    EE234611|Lab. Sistem Tenaga|2
+    EE234612|Pembangkitan Tenaga Listrik|2
+    #@ Teknik Sistem Kontrol
+    EE234631|Lab. Kontrol Digital dan Otomasi|2
+    EE234632|Komputasi Sistem Linier|2
+    #@ Elektronika
+    EE234651|Divais Semikonduktor dan Rangkaian Terintegrasi|4
+    #@ Telekomunikasi 21
+    EL234506|Etika Profesi, Standar, dan Regulasi Telekomunikasi|2
+    EL234601|Manajemen Proyek Telekomunikasi|3|Halaman resmi menulis total semester 20 SKS, padahal rinciannya 21.
+    #7 20
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234912|Bahasa Indonesia|2
+    EE234799|Pra Tugas Akhir|2
+    #@ Teknik Sistem Tenaga
+    EE234711|Transmisi dan Distribusi|4
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #@ Teknik Sistem Kontrol
+    EE234731|Kontrol dan Pengolahan Sinyal Optimal|4
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    #@ Elektronika
+    EE234751|Sistem Elektronika Tertanam|4
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    #@ Telekomunikasi 19
+    EE234771|Lab. Telekomunikasi|3|Halaman resmi menulis total semester 20 SKS, padahal rinciannya 19.
+    EL234501|Rekayasa Internet|3
+    EL234406|Jaringan Komunikasi Nirkabel|3
+    #8 6
+    EE234899|Tugas Akhir|6
+    #P
+    EE234712|Desain Sistem Kelistrikan Industri|3
+    EE234713|Dinamika dan Stabilitas Sistem Tenaga Listrik|3
+    EE234714|Energi Baru dan Terbarukan|3
+    EE234715|Fenomena Transien Tegangan Tinggi|3
+    EE234716|Instalasi Tenaga Listrik|3
+    EE234717|Kecerdasan Artifisial dalam Sistem Tenaga Listrik|3
+    EE234718|Kualitas Daya Listrik|3
+    EE234719|Manajemen Proyek dan Keselamatan Kerja|3
+    EE234720|Pengoperasian Sistem Tenaga Listrik|3
+    EE234721|Pemeliharaan Peralatan Listrik|3
+    EE234722|Pengendalian Modern SKBB|3
+    EE234723|Pengaman Sistem Tenaga Listrik|3
+    EE234724|Pengemudian Motor Listrik|3
+    EE234725|Peralatan Tegangan Tinggi|3
+    EE234726|Perencanaan Sistem Tenaga Listrik|3
+    EE234733|Analisis Jaringan|2
+    EE234734|Kontrol Penggerak Elektrik|2
+    EE234735|Robotika|2
+    EE234736|Sistem Kontrol Adaptif|2
+    EE234737|Sistem Kontrol Cerdas|2
+    EE234738|Sistem Kontrol Tertanam|2
+    EE234739|Sistem Kontrol Proses|2
+    EE234740|Sistem Multi Agen|2
+    EE234741|Sistem Otonom|2
+    EE234742|Teknik Keandalan Sistem|2
+    EE234752|Divais Optoelektronika|2
+    EE234753|Penginderaan Visual Elektronika|2
+    EE234754|Sistem Kontrol Elektronika|2
+    EE234755|Sistem Robot Otonom|2
+    EE234992|Topik Khusus|3`);
+
+  const BIOMEDIK = prodi('biomedik', 'Teknik Biomedik', 'https://www.its.ac.id/tbiomedik/id/akademik/kurikulum/', '', `
+    #1 18
+    EB234101|Anatomi dan Fisiologi|3
+    EE234101|Pengantar Teknologi Elektro dan Informatika Cerdas|2
+    EC234101|Dasar Pemrograman|3
+    SM234101|Kalkulus 1|3
+    SF234101|Fisika 1|5
+    EB234102|Probabilitas dan Statistika|2
+    #2 18
+    EB234203|Rangkaian Listrik|2
+    SM234201|Kalkulus 2|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234102|Kimia|3
+    EB234201|Dasar Sistem Komunikasi dan Laboratorium|3
+    EB234202|Teknik Digital dan Laboratorium|4
+    #3 20
+    EB234301|Dasar Bioelektrokimia|3
+    EB234302|Elektronika Dasar dan Laboratorium|4
+    EB234303|Matematika Teknik|3
+    EB234304|Dasar Pengolahan Sinyal|4
+    EB234305|Rangkaian Listrik Lanjut dan Laboratorium|3
+    EB234306|Metode Numerik|3
+    #4 21
+    EB234401|Dasar Mikroprosesor dan Mikrokontroler|3
+    EB234402|Dasar Sistem Pengaturan dan Laboratorium|4
+    EB234403|Dasar Biomekanika|3
+    EB234404|Pengolahan Sinyal Biomedika dan Laboratorium|3
+    EB234405|Biomaterial|3
+    EB234406|Sistem Instrumentasi Biomedika dan Laboratorium|5
+    #5 21
+    EB234501|Sistem Mikroelektronika Biomedika|3
+    EB234502|Pencitraan Biomedika|3
+    EB234503|Human-Machine Interaction|3
+    EB234504|Dasar Sistem Cerdas|3
+    EB234505|Teknik Biomagnetika|3
+    EB234506|Biomodeling|3
+    -|Pilihan 1|3
+    #6 21
+    EB234601|Teknik Klinika|2
+    EB234602|Kelistrikan Biomedika|2
+    EB234603|Project Design|4
+    EB234604|Kerja Praktik|2
+    -|Pilihan 2|3
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234912|Bahasa Indonesia|2
+    UG234911|Pancasila|2
+    #7 21
+    EB234701|Biocybernetics|3
+    EB234702|Analisis Sinyal Nonstasioner|3
+    EB234703|Pra Tugas Akhir|2
+    -|Pilihan 3|3
+    -|Pengayaan|3
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    #8 4
+    EB234801|Tugas Akhir|4
+    #P
+    EB234901|Rancangan Sistem Instrumentasi Biomedika Cerdas|3
+    EB234902|Sistem Telemedicine|3
+    EB234903|Sistem Diagnosis Berbasis Decision Support System|3
+    EB234904|Assistive and Welfare Technologies|3
+    EB234905|Robotika Medika|3
+    EB234906|Teknik Rehabilitasi|3
+    EB234907|Pencitraan Ultrasonik|3
+    EB234908|Pengolahan Citra Medika|3
+    EB234909|Multimodal Biomedical Data Analysis|3
+    EB234910|Manajemen Informasi Medika|3
+    EB234911|Database Medika dan Optimasi|3
+    EB234912|Komputasi Genomik|3`);
+
+  const KOMPUTER = prodi('komputer', 'Teknik Komputer', 'https://www.its.ac.id/komputer/id/akademik/kurikulum/', '', `
+    #1 17
+    SM234101|Kalkulus 1|3
+    SF234103|Fisika Mekanika|3
+    EE234101|Pengantar Teknologi Elektro dan Informatika Cerdas|2
+    EC234101|Dasar Pemrograman|3
+    EC234102|Aljabar Linear|3
+    EC234103|Probabilitas dan Statistik|3
+    #2 17
+    SM234201|Kalkulus 2|3
+    SF234202|Fisika Listrik dan Magnet|4
+    EC234201|Pemrograman Lanjut|3
+    EC234202|Metode Numerik|2
+    EC234203|Matematika Diskrit|3
+    EC234204|Desain dan Rekayasa Sistem|2
+    #3 20
+    EC234301|Rangkaian Digital|3
+    EC234302|Persamaan Diferensial dan Deret|4
+    EC234303|Struktur Data dan Analisa Algoritma|3
+    EC234304|Pengolahan Sinyal Digital|3
+    EC234305|Kalkulus Peubah Banyak|4
+    EC234306|Rangkaian Elektronika|3
+    #4 20
+    EC234401|Sistem Manajemen Basis Data|3
+    EC234402|Arsitektur dan Organisasi Sistem Komputer|3
+    EC234403|Jaringan Komputer|3
+    EC234404|Kompetensi Teknologi Elektro|2
+    EC234405|Sistem Operasi|3
+    EC234406|Sistem Mikroprosesor dan Mikrokontroler|3
+    EC234407|Pengantar Robotika|3
+    #5 21
+    EC234501|Pembelajaran Mesin|3
+    EC234502|Sekuriti Sistem Komputer|3
+    EC234503|Pengolahan Citra dan Video|3|Halaman resmi menulis kode EC224503, kemungkinan salah ketik.
+    EC234504|Sistem Tertanam|3
+    EC234505|Desain dan Aplikasi Internet of Things|3
+    #@ Multimedia
+    EC234522|Teknologi Cloud dan Edge|3
+    EC234523|Layanan dan Aplikasi Internet|3
+    #@ Internet of Things
+    EC234531|Jaringan Komputer Lanjut|3
+    EC234532|Pemrograman Mobile|3
+    #@ Robotika
+    EC234541|Sistem Konkurens Waktu Nyata|3
+    EC234542|Mobile Robot|3
+    #6 20
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    EC234601|Proyek Telematika|4
+    EC234602|Kompetensi Teknik Komputer I|2
+    -|Pilihan 1|3
+    #7 21
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234917|Kuliah Kerja Nyata Tematik|3
+    EC234701|Penulisan Ilmiah|2
+    EC234702|Magang|4
+    EC234703|Kompetensi Teknik Komputer II|2
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    #8 6
+    EC234801|Tugas Akhir|6
+    #P
+    EC234621|Kecerdasan Bisnis|3
+    EC234622|Deep Learning untuk Multimedia|3
+    EC234623|Interaksi Komputer Manusia|3
+    EC234624|Teknologi Bahasa|3
+    EC234625|Desain Pemrograman Game|3
+    EC234631|Visi Komputer|3
+    EC234632|Pemrograman Sistem dan Jaringan|3
+    EC234641|Persepsi Robot|3
+    EC234642|Interaksi Manusia-Robot|3
+    EC234721|Komputasi Ubiquitous|3
+    EC234722|Multimedia Cerdas untuk Game|3
+    EC234723|Pengolahan Sinyal Biomedis|3
+    EC234724|Pembelajaran Mesin dalam Informatika Kesehatan|3
+    EC234731|Jaringan Sensor Nirkabel|3
+    EC234732|Kecerdasan Web dan Big Data|3
+    EC234733|Komputasi Edge|3
+    EC234741|Robotika Lanjut|3
+    EC234742|Robotika Kreatif|3
+    EC234743|Capstone Robotika|3
+    EC234799|Topik Khusus Teknik Komputer|3`);
+
+  const INFORMATIKA = prodi('informatika', 'Teknik Informatika', 'https://www.its.ac.id/informatika/wp-content/uploads/sites/44/2023/11/Module-Handbook-Bachelor-of-Informatics-Program-ITS.pdf', '', `
+    #1 17
+    SM234101|Kalkulus 1|3
+    EF234101|Dasar Pemrograman|4
+    EF234102|Sistem Digital|3
+    EF234103|Aljabar Linier|3
+    EF234104|Sistem Basis Data|4
+    #2 19
+    EF234201|Struktur Data|4
+    EF234202|Sistem Operasi|4
+    EF234203|Organisasi Komputer|3
+    EF234204|Komputasi Numerik|3
+    SM234201|Kalkulus 2|3
+    EW234201|Pengenalan Teknologi Elektro dan Informatika Cerdas|2
+    #3 21
+    EF234301|Pemrograman Web|3
+    EF234302|Pemrograman Berorientasi Objek|3
+    EF234303|Jaringan Komputer|4
+    EF234304|Teori Graf|3
+    EF234305|Matematika Diskrit|3
+    EK234201|Konsep Kecerdasan Artifisial|3
+    EF234307|Konsep Pengembangan Perangkat Lunak|2
+    #4 20
+    EF234401|Pemrograman Jaringan|3
+    EF234402|Probabilitas dan Statistik|3
+    EF234403|Otomata|2
+    EF234404|Manajemen Basis Data|3
+    EF234405|Perancangan dan Analisis Algoritma|3
+    EF234406|Pembelajaran Mesin|3
+    ER234301|Perancangan Perangkat Lunak|3
+    #5 21
+    EF234501|Pemrograman Berbasis Kerangka Kerja|3
+    EF234502|Keamanan Informasi|3
+    EF234503|Pemodelan dan Simulasi|3
+    EF234504|Grafika Komputer|3
+    EF234505|Rekayasa Berbasis Pengetahuan|3|Sumbernya menulis Knowledge based Engineering. Nama Indonesianya terjemahan.
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #6 21
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    EF234601|Pemrograman Perangkat Bergerak|3
+    EF234602|Interaksi Manusia dan Komputer|3
+    EF234622|Capstone Project|3
+    EF234603|Kerja Praktik|4
+    #7 20
+    UG234912|Bahasa Indonesia|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    EF234701|Etika Profesi|2
+    EF234702|Pra Tugas Akhir|2
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    -|Pengayaan|3
+    #8 5
+    EF234801|Tugas Akhir|5
+    #P
+    EF234506|Teknologi Antar Jaringan|3
+    EF234507|Jaringan Nirkabel|3
+    EF234508|Sistem Terdistribusi|3
+    EF234509|Pemrograman Kompetitif|3
+    EF234510|Riset Operasi|3
+    EF234511|Teknik Pengembangan Game|3
+    EF234513|Sistem Enterprise|3
+    EF234514|Tata Kelola Teknologi Informasi|3
+    EF234517|Pengolahan Citra dan Visi Komputer|3
+    EF234518|Penambangan Data|3
+    EF234604|Komputasi Bergerak|3
+    EF234605|Komputasi Pervasif dan Jaringan Sensor|3
+    EF234606|Keamanan Jaringan|3
+    EF234607|Keamanan Aplikasi|3
+    EF234610|Simulasi Berbasis Agen|3
+    EF234611|Teknik Peramalan|3
+    EF234612|Animasi Komputer dan Pemodelan 3D|3
+    EF234613|Game Edukasi dan Simulasi|3
+    EF234614|Perancangan Pengalaman Pengguna|3
+    EF234615|Audit Sistem|3
+    EF234616|Basis Data Terdistribusi|3
+    EF234617|Sistem Informasi Geografis|3
+    EF234618|Game Engine|3
+    EF234619|Deep Learning|3
+    EF234703|Teknologi IoT|3
+    EF234704|Komputasi Awan|3
+    EF234705|Forensik Digital|3
+    EF234710|Game Cerdas|3
+    EF234711|Realitas X|3
+    EF234712|Big Data|3
+    EF234713|Komputasi Kuantum|3
+    EF234722|Magang|6`);
+
+  const SISFOR = prodi('sisfor', 'Sistem Informasi', 'https://www.its.ac.id/si/wp-content/uploads/sites/45/2026/07/Buku-Kurikulum-Prodi-Sarjana-Sistem-Informasi-2023-Final.pdf', '', `
+    #1 18
+    ES234102|Organisasi dan Fungsional Bisnis|3
+    EE234101|Pengantar Teknologi Elektro dan Informatika Cerdas|2
+    -|Matematika|2|Kode dan SKS-nya tidak tertulis di buku kurikulum. SKS 2 dihitung dari total semester 18.
+    ES234103|Logika dan Struktur Diskrit|3
+    ES234104|Pengantar Ekonomi dan Bisnis|2
+    ES234105|Design Thinking|3
+    ES234106|Infrastruktur TI|3
+    #2 18
+    ES234207|Manajemen Proses Bisnis|4
+    ES234208|Sistem Basis Data|4
+    ES234209|Probabilistik dan Statistika untuk Teknologi Informasi|4
+    ES234210|Rekayasa Kebutuhan Perangkat Lunak|3
+    ES234211|Pemrograman Dasar|3
+    #3 19
+    ES234312|Sistem Enterprise|3
+    ES234313|Administrasi Basis Data|3
+    ES234314|Riset Operasi|3
+    ES234315|Analitika Data dan Diagnostik|3
+    ES234316|Manajemen Proyek Tangkas|3
+    ES234317|Algoritma dan Struktur Data|4
+    #!3 Buku kurikulum menulis 20 SKS, rinciannya 19. Cocokkan dengan FRS.
+    #4 21
+    ES234418|Desain Pengalaman Pengguna|3
+    ES234419|Data Lakehouse|3
+    ES234420|Pemrograman Web|3
+    ES234421|Etika Teknologi Informasi|2
+    ES234422|Pemodelan dan Analitika Prediktif|4
+    ES234423|Manajemen Risiko TI|3
+    ES234424|Desain dan Manajemen Jaringan Komputer|3
+    #5 21
+    ES234525|Monitoring dan Evaluasi Organisasi TI|3
+    ES234526|Perancangan dan Pengembangan Perangkat Lunak|4
+    ES234527|Teknologi Berkembang|3
+    ES234528|Manajemen Layanan TI|3
+    ES234529|Perencanaan Strategis SI/TI|4
+    ES234530|Proteksi Aset Informasi|4
+    #6 20
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    ES234632|Pengembangan Sistem dan Operasi|4|Buku kurikulum menulis 4 SKS, silabus 3 SKS.
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pilihan 3 atau pengayaan|3
+    #7 20
+    UG234914|Bahasa Inggris|2
+    UG234912|Bahasa Indonesia|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    ES234631|SI Capstone|4
+    ES234733|Pra Tugas Akhir|2
+    -|Pilihan 4|3
+    -|Pilihan 5|3
+    #8 6
+    ES234849|Tugas Akhir|6
+    #P
+    ES234934|Manajemen Rantai Pasok|3
+    ES234935|Manajemen Hubungan Pelanggan|3
+    ES234936|Sistem Keputusan Berbasis Model|3
+    ES234937|Grafik Pengetahuan|3
+    ES234938|Pengolahan Bahasa Alami|3
+    ES234939|Sistem Data-Intensif|3
+    ES234940|Pemodelan dan Analitika Preskriptif|3
+    ES234941|Komputasi Lunak|3
+    ES234942|Pemodelan Sistem Kognitif|3
+    ES234943|Tata Kelola dan Audit TI|3
+    ES234944|Manajemen Perubahan Organisasi|3
+    ES234945|Manajemen Investasi TI|3
+    ES234946|Teknologi Machine Learning|3
+    ES234947|Tata Kelola Keamanan Informasi|3`);
+
+  const TI_WAJIB = 'Hanya matkul yang tampaknya wajib. Tambahkan matkul pilihanmu lewat “Tambah matkul”.';
+  const TEKINFO = prodi('tekinfo', 'Teknologi Informasi', 'https://www.its.ac.id/it/akademik/program-studi/program-studi-sarjana-s1/', '', `
+    #1 19
+    ET234103|Algoritma dan Teknik Pemrograman|4
+    ET234102|Arsitektur dan Organisasi Komputer|3
+    SF234204|Fisika Dasar|3
+    ET234104|Hukum dan Etika Teknologi Informasi|2
+    SM234101|Kalkulus 1|3
+    EE234101|Pengantar Teknologi Elektro dan Informatika Cerdas|2
+    ET234101|Statistika dan Probabilitas|2
+    #2 17
+    ET234202|Arsitektur Enterprise|3
+    SM234201|Kalkulus 2|3
+    ET234204|Sistem Basis Data|4
+    ET234201|Sistem Operasi|4
+    ET234203|Struktur Data dan Pemrograman Berorientasi Objek|3
+    #3 20
+    ET234301|Ethical Hacking dan Uji Keamanan Siber|4
+    ET234303|Internet of Things|3
+    ET234302|Keamanan Jaringan Komputer|3
+    ET234306|Komunikasi Data dan Jaringan Komputer|4
+    ET234304|Komunikasi Profesional|2
+    ET234305|Pemrograman Web|4
+    #4 20
+    ET234404|Big Data dan Data Lakehouse|3
+    ET234406|Integrasi Sistem|3
+    ET234405|Kecerdasan Artifisial dan Machine Learning|4
+    ET234401|Manajemen Insiden Keamanan Siber|3
+    ET234402|Security Operations Center|3
+    ET234403|Teknologi Komputasi Awan|4
+    #5 19
+    ET234502|Keamanan Web dan Aplikasi|3
+    ET234501|Kriptografi|3
+    ET234506|Pemrograman Mobile|3
+    ET234505|Strategi Optimasi Komputasi Awan|3
+    ET234503|Tata Kelola Teknologi Informasi|3
+    ET234504|Teknologi Smart City|4
+    #6 10
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    ET234601|Interaksi Manusia dan Komputer|3
+    ET234703|Manajemen Proyek|3
+    #!6 ${TI_WAJIB}
+    #7 18
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234911|Pancasila|2
+    ET234701|Kerja Praktik|2
+    ET234702|Penulisan Ilmiah|2
+    ET234602|Pengembangan Sistem dan Teknologi Informasi (Capstone)|3
+    #!7 ${TI_WAJIB}
+    #8 6
+    ET234801|Tugas Akhir|6
+    #!8 ${TI_WAJIB}
+    #P
+    ET234612|Teknologi Multimedia|3
+    ET234614|Operasional Pengembang|3
+    ET234615|Desain dan Manajemen Jaringan Komputer|3
+    ET234616|Jaringan Nirkabel|3
+    ET234617|Rekayasa Perangkat Lunak|3
+    UG234917|Kuliah Kerja Nyata Tematik|3
+    ET234711|Business Intelligence|3
+    ET234712|Forensik Digital|3
+    ET234713|Malware dan Cyber Threat Intelligence|3
+    ET234714|Manajemen Keamanan Siber|3
+    ET234715|Quantum Computing untuk Cybersecurity|3
+    ET234716|Privasi/Perlindungan Data dan Ergonomi pada Cybersecurity|3
+    ET234717|Audit Keamanan Informasi|3
+    ET234718|Skalabilitas dan Reliabilitas Sistem|3
+    ET234811|Pengadaan IT|3
+    ET234812|Penjaminan Kualitas TI|3
+    ET234813|Teknologi Blockchain|3
+    ET234814|Sistem Cerdas|3
+    ET234815|Otomasi Sistem|3
+    ET234816|Keamanan Sistem Cyber-Physical dan Kota Cerdas|3
+    ET234821|Magang Bidang Keamanan Siber|2
+    ET234822|Magang Bidang Pengembangan Aplikasi|2
+    ET234823|Magang Bidang Kreasi Digital|2`);
+
+  const TELKOM = prodi('telkom', 'Teknik Telekomunikasi', 'https://www.its.ac.id/telektro/en/academics/telecommunications-engineering-undergraduate-study-program/telecommunication-curriculum/', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    SF234102|Fisika Mekanika|4
+    EE234102|Aljabar Linier dan Variabel Kompleks|3
+    EE234101|Pengantar Teknologi Elektro|2
+    EC234101|Dasar Pemrograman|3
+    EL234101|Rangkaian Listrik|3
+    #2 18
+    SM234201|Kalkulus 2|3
+    SF234201|Fisika 2|5
+    SK234102|Kimia|3
+    EE234201|Persamaan Diferensial|3
+    EE234307|Sistem Digital|2
+    EL234201|Pengantar Teknik Telekomunikasi|2
+    #3 21
+    EE234301|Matematika Diskrit|3
+    EL234301|Probabilitas dan Statistik|3
+    EE234306|Rangkaian Elektronika|3
+    EL234302|Sinyal dan Sistem|3
+    EL234303|Elektromagnetika|4
+    EL234304|Jaringan Komunikasi Data|3
+    EL234305|Lab. Teknik Telekomunikasi 1|2
+    #4 20
+    EL234401|Proses Stokastik|2
+    EL234402|Sistem Komunikasi|4
+    EL234403|Elektronika Telekomunikasi|3
+    EL234404|Pengolahan Sinyal Digital|3
+    EL234405|Sistem Tertanam dalam Telekomunikasi|3
+    EL234406|Jaringan Komunikasi Nirkabel|3
+    EL234407|Lab. Teknik Telekomunikasi 2|2
+    #5 21
+    EE234504|Teknologi Internet of Things|2
+    EL234501|Rekayasa Internet|3
+    EL234502|Pengolahan Sinyal Multimedia|3
+    EL234503|Sistem Komunikasi Optik dan VLC|3
+    EL234504|Antena dan Propagasi Radio|4
+    EL234505|Kecerdasan Buatan dan Machine Learning dalam Telekomunikasi|2
+    EL234506|Etika Profesi, Standar, dan Regulasi Telekomunikasi|2
+    EL234507|Lab. Teknik Telekomunikasi 3|2
+    #6 21
+    UG23490X|Agama|2
+    EL234602|Kerja Praktek|3
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG234913|Kewarganegaraan|2
+    EL234601|Manajemen Proyek Telekomunikasi|2
+    EE234602|Proyek Rekayasa Elektro|4
+    EL234603|Lab. Teknik Telekomunikasi 4|2
+    -|Pilihan 1|3
+    #7 21
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    EL234799|Penulisan Ilmiah|2
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    -|Pengayaan|2
+    #8 4
+    EL234899|Tugas Akhir|4
+    #P
+    EE234991|Internship 1|3
+    EE234793|Internship 2|6
+    EE234794|Internship 3|9
+    EL234701|Pembelajaran Luar Kampus Teknik Telekomunikasi 1|3
+    EL234702|Pembelajaran Luar Kampus Teknik Telekomunikasi 2|3
+    EL234703|Pembelajaran Luar Kampus Teknik Telekomunikasi 3|3
+    EL234704|Kapita Selekta Telekomunikasi|2
+    EL234705|Topik Khusus Telekomunikasi|2
+    EL234706|Layanan dalam Jaringan|3
+    EL234707|Sekuriti dan Kriptografi|3
+    EL234708|Sistem Broadcast|3
+    EL234709|Rangkaian Gelombang Mikro|3
+    EL234710|Rekayasa Sistem Radar|3
+    EL234711|Jaringan Satelit, Pengindraan Jauh, dan Navigasi|3
+    EL234712|Teknologi Komunikasi Generasi Baru|3
+    EL234713|Komputasi Kuantum dan Informasi Kuantum|3
+    EL234714|Pengkodean Kanal|2
+    EL234715|Sistem Komunikasi Wahana Nirawak|2
+    EL234716|Radio Berbasis Perangkat Lunak|2
+    EL234717|Jaringan Berbasis Perangkat Lunak|2
+    EL234718|Komputasi dalam Jaringan|3`);
+
+  const RPL = prodi('rpl', 'Rekayasa Perangkat Lunak', 'https://www.its.ac.id/informatika/wp-content/uploads/sites/44/2020/04/Dokumen-Kurikulum-RPL-ITS-2023.pdf', '', `
+    #1 19
+    SM234101|Kalkulus 1|3
+    ER234102|Dasar Pemrograman|3
+    ER234103|Sistem Digital dan Organisasi Komputer|3
+    ER234105|Aljabar Linier|3
+    ER234104|Sistem Basis Data|4
+    ER234101|Pengembangan Perangkat Lunak|3
+    #2 17
+    ER234202|Pemrograman Berorientasi Objek|3
+    ER234203|Struktur Data|3
+    ER234205|Matematika Diskrit|3
+    ER234201|Rekayasa Kebutuhan|3
+    ER234204|Komputasi Numerik|3
+    EE234101|Pengenalan Teknologi Elektro dan Informatika Cerdas|2
+    #3 21
+    ER234302|Pemrograman Web|3
+    ER234301|Sistem Operasi dan Jaringan Komputer|3
+    ER234307|Perancangan Perangkat Lunak|3
+    ER234306|Teori Graf|3
+    -|Perancangan dan Analisis Algoritma|3|Dokumen resmi menulis kode ER234305 untuk dua matkul sekaligus.
+    ER234303|Konsep Kecerdasan Artifisial|3
+    ER234305|Pemrograman Perangkat Bergerak|3|Dokumen resmi menulis kode ER234305 untuk dua matkul sekaligus.
+    #4 21
+    ER234406|Interaksi Manusia dan Komputer|3
+    ER234405|Probabilistik dan Statistik|3
+    ER234404|Otomata|3
+    ER234401|Analisis dan Perancangan Sistem Informasi|3
+    ER234402|Konstruksi Perangkat Lunak|3
+    ER234403|Arsitektur Perangkat Lunak|3
+    ER234407|Pemrograman Berbasis Kerangka Kerja|3
+    #5 21
+    ER234501|Metode Formal|3
+    ER234502|Pengujian Perangkat Lunak|3
+    ER234503|Kualitas Perangkat Lunak|3
+    ER234504|Manajemen Proyek Perangkat Lunak|3
+    ER234505|Evolusi Perangkat Lunak|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #6 20
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    ER234601|Proyek Perangkat Lunak|4
+    ER234602|Kerja Praktek|5
+    -|Pilihan 3|3
+    #7 18
+    ER234702|Pra Tugas Akhir|3
+    UG234912|Bahasa Indonesia|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    ER234701|Etika Profesi|2
+    -|Pilihan 4|3
+    -|Pilihan 5|3
+    #8 7
+    ER234801|Tugas Akhir|4
+    -|Pengayaan|3`);
+
+  const RKA = prodi('rka', 'Rekayasa Kecerdasan Artifisial', 'https://www.its.ac.id/informatika/wp-content/uploads/sites/44/2020/04/Dokumen-Kurikulum-Prodi-RKA-Revisi-1.pdf', '', `
+    #1 19
+    SM234101|Kalkulus 1|3
+    EW234101|Pengenalan Teknologi Elektro dan Informatika Cerdas|2
+    EA234101|Aljabar Linier|3
+    EA234102|Dasar Pemrograman|3
+    EA234103|Matematika Diskrit|2
+    EA234104|Sistem Operasi|3
+    EA234105|Basis Data|3
+    #2 17
+    SM234201|Kalkulus 2|3
+    EA234201|Probabilitas dan Statistik|3
+    EA234202|Konsep Kecerdasan Artifisial|3
+    EA234203|Struktur Data|3
+    EA234204|Jaringan Komputer|3
+    EA234205|Teori Graf|2
+    #3 21
+    EA234301|Keamanan Informasi|3
+    EA234302|Perancangan dan Analisis Algoritma|3
+    EA234303|Pemrograman Berorientasi Objek|3
+    EA234304|Pembelajaran Mesin|4
+    EA234305|Kecerdasan Komputasional|4
+    EA234306|Penambangan Data|4
+    #4 21
+    EA234401|Konsep Pengembangan dan Perancangan Perangkat Lunak|3
+    EA234402|Grafika Komputer|3
+    EA234403|Interaksi Manusia dan Komputer|3
+    EA234404|Pemrograman Web|3
+    EA234405|Deep Learning|3
+    EA234406|Pengolahan Citra Digital|3
+    EA234501|Pemrosesan Bahasa Natural|3
+    #5 21
+    EA234502|Pemodelan 3D|3
+    EA234503|Visi Komputer|3
+    EA234504|Gim Cerdas|3
+    EA234505|Realitas X|3
+    EA234506|Visualisasi Informasi|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #6 20
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    EA234601|Capstone Project|4
+    EA234701|Etika Profesi|2
+    UG234919|Kebudayaan dan Kebangsaan (Pengayaan 1)|3
+    -|Pilihan 3|3
+    #7 20
+    EA234602|Kerja Praktik|4
+    UG234912|Bahasa Indonesia|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    EA234702|Proposal Tugas Akhir|3
+    -|Pengayaan 2|3
+    -|Pilihan 4|3
+    #8 5
+    EA234801|Tugas Akhir|5`);
+
   // Tambah fakultas atau departemen baru di sini. Contohnya ada di README.md.
   const FAKULTAS = [
-    { id: 'ftirs', nama: 'Fakultas Teknologi Industri dan Rekayasa Sistem (FT-IRS)', departemen: [DTMM] }
+    { id: 'ftirs', nama: 'Fakultas Teknologi Industri dan Rekayasa Sistem (FT-IRS)', departemen: [MESIN, RKP, KIMIA, PANGAN, FISIKA, INDUSTRI, DTMM] },
+    { id: 'ftspk', nama: 'Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK)', departemen: [SIPIL, ARSITEKTUR, LINGKUNGAN, PWK, GEOMATIKA, GEOFISIKA, PERTAMBANGAN] },
+    { id: 'fteic', nama: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)', departemen: [ELEKTRO, BIOMEDIK, KOMPUTER, INFORMATIKA, SISFOR, TEKINFO, TELKOM, RPL, RKA] }
   ];
 
-  const DB = { versi: '2026-12-25', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
+
+  const DB = { AWAL, versi: '2026-12-25c', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
