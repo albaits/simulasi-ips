@@ -69,7 +69,6 @@
 
   const mk = (kode, nama, sks, jenis, status, catatan, kelas) =>
     ({ kode, nama, sks, jenis: jenis || 'teori', status: status || 'ok', catatan: catatan || '', kelas: kelas || null });
-  const beda = (a, b) => `Halaman DTMM berbahasa Inggris menulis ${a} SKS, halaman Indonesia ${b} SKS. Cocokkan dengan FRS di myITS Academic.`;
 
   // Dari catatan kuliah satu kelas DTMM, semester gasal 2026/2027.
   const KELAS = {
@@ -97,11 +96,11 @@
     semester: {
       1: { total: 18, matkul: [
         mk('SM234101', 'Kalkulus 1', 3, 'teori', 'ok', '', KELAS.kalkulus1),
-        mk('SF234102', 'Fisika Mekanika', 4, 'praktikum', 'cek', beda(4, 3), KELAS.fisikaMekanika),
-        mk('SK234101', 'Kimia 1', 4, 'praktikum', 'cek', beda(4, 3)),
+        mk('SF234102', 'Fisika Mekanika', 4, 'praktikum', 'ok', '', KELAS.fisikaMekanika),
+        mk('SK234101', 'Kimia 1', 4, 'praktikum'),
         mk('TL234101', 'Pengantar Teknik Material dan Metalurgi', 2),
         mk('TL234102', 'Gambar Teknik dan Mesin', 2, 'tugasbesar', 'ok', '', KELAS.gambarTeknik),
-        mk('TL234103', 'Pemrograman Komputer', 3, 'teori', 'cek', beda(3, 2))
+        mk('TL234103', 'Pemrograman Komputer', 3)
       ] },
       2: { total: 18, matkul: [
         mk('SM234202', 'Kalkulus 2', 3),
@@ -150,9 +149,10 @@
         mk('TL234633', 'Material Komposit', 3),
         mk('TL234634', 'Manajemen Produksi', 3)
       ] },
-      7: { total: 20, matkul: [
+      // Halaman Inggris menulis total 20, tetapi rincian barisnya berjumlah 19.
+      7: { total: 19, matkul: [
         mk('UG234914', 'Bahasa Inggris', 2),
-        mk('UG184915', 'Kewirausahaan Berbasis Teknologi', 3, 'proyek', 'cek', 'Halaman Inggris menulis 2 SKS, halaman Indonesia 3 SKS. Dipakai 3 karena jumlah semesternya pas 20.'),
+        mk('UG184915', 'Kewirausahaan Berbasis Teknologi', 2, 'proyek'),
         mk('UG23490X', 'Agama', 2, 'teori', 'cek', 'Kode menyesuaikan agama yang diambil.'),
         mk('UG234911', 'Pancasila', 2),
         mk('TL234735', 'Desain Proses Industri', 3, 'tugasbesar'),
@@ -1903,7 +1903,7 @@
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-25d', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-25e', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
