@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="gelap">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simulasi IPS</title>
+  <meta name="description" content="Perkirakan IP semester sebelum nilai resmi keluar. Bukan aplikasi resmi ITS.">
+  <meta name="theme-color" content="#1b2127">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2127'/%3E%3Crect x='5' y='17' width='22' height='5' fill='%233f8fdc'/%3E%3Cpath d='M20 6l5 8H15z' fill='%23e6b95c'/%3E%3C/svg%3E">
+  <script>
+    // Pasang tema sebelum halaman digambar supaya tidak berkedip.
+    try { document.documentElement.dataset.tema = JSON.parse(localStorage.getItem('simulasi-ips-v1')).tema || 'gelap'; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="lewati" href="#daftar">Langsung ke daftar matkul</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-isi">
+      <div class="bar-ips" id="barIps" aria-live="polite"></div>
+      <div class="bar-tombol">
+        <button class="tb hanya-lebar" data-act="kosongkan-nilai">Kosongkan nilai</button>
+        <button class="tb" data-act="buka" data-dialog="dlgMenu">Menu</button>
+      </div>
+      <div class="skenario" id="skenario" role="group" aria-label="Skenario"></div>
+    </div>
+  </header>
+
+  <main class="tata" id="utama">
+    <section class="kiri" aria-label="Mata kuliah">
+      <div id="sambutan"></div>
+      <div class="kepala" id="kepala"></div>
+      <div class="daftar" id="daftar" tabindex="-1"></div>
+      <div class="tambah">
+        <button class="tb utama" data-act="tambah-matkul">Tambah matkul</button>
+        <button class="tb" data-act="buka" data-dialog="dlgMuat">Ganti semester atau jurusan</button>
+      </div>
+    </section>
+
+    <aside class="kanan" aria-label="Ringkasan">
+      <section class="panel" id="panelMistar"></section>
+      <section class="panel" id="panelBanding"></section>
+      <section class="panel" id="panelRingkas"></section>
+      <section class="panel" id="panelIpk">
+        <details id="detIpk">
+          <summary><h2>Dampak ke IPK</h2><span id="ipkSingkat"></span></summary>
+          <p class="ket">Isi data sampai semester lalu. Di semester 1 biarkan kosong.</p>
+          <div class="dua">
+            <label>SKS yang sudah dihitung<input id="ipkSks" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+            <label>IPK terakhir<input id="ipkLama" inputmode="decimal" autocomplete="off" placeholder="mis. 3,42"></label>
+          </div>
+          <div id="ipkHasil"></div>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="kaki">
+    <p><strong>Bukan aplikasi resmi ITS.</strong> Hasilnya perkiraan. Nilai yang berlaku tetap yang keluar di myITS Academic.</p>
+    <p>Semua data tersimpan di browser ini saja dan tidak dikirim ke mana pun.</p>
+  </footer>
+
+  <section id="cetak" aria-hidden="true"></section>
+
+  <dialog id="dlgMenu" aria-labelledby="jMenu"></dialog>
+  <dialog id="dlgMuat" aria-labelledby="jMuat"></dialog>
+  <dialog id="dlgMatkul" aria-labelledby="jMatkul"></dialog>
+  <dialog id="dlgAtur" aria-labelledby="jAtur"></dialog>
+  <dialog id="dlgBagi" aria-labelledby="jBagi"></dialog>
+  <dialog id="dlgTerima" aria-labelledby="jTerima"></dialog>
+  <dialog id="dlgSkenario" aria-labelledby="jSkenario"></dialog>
+
+  <input type="file" id="berkas" accept=".json,application/json" hidden>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Aplikasi ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
+
+  <script src="data/its_database.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
