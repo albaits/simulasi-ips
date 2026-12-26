@@ -199,8 +199,8 @@
       const [kode, nama, sks, alasan] = baris.split('|');
       const slot = /pilihan|pengayaan/i.test(nama) && tujuan !== hasil.pilihan;
       const catatan = alasan || (nama === 'Agama' ? 'Kode menyesuaikan agama yang diambil.' : slot ? 'Matkul pilihan. Ganti dengan yang kamu ambil.' : '');
-      const jenis = /tugas akhir|kerja prakt|capstone|perancangan arsitektur \d|praktek p|kemah kerja|kuliah lapangan|tugas desain|internship|magang/i.test(nama) ? 'proyek'
-        : /^(SF|SK)/.test(kode) && +sks >= 4 ? 'praktikum' : 'teori';
+      const jenis = /tugas akhir|skripsi|kerja prakt|capstone|perancangan arsitektur \d|praktek p|kemah kerja|kuliah lapangan|tugas desain|internship|magang/i.test(nama) ? 'proyek'
+        : /^(SF|SK)234[12]0/.test(kode) && +sks >= 4 ? 'praktikum' : 'teori';
       tujuan.push(mk(kode === '-' ? '' : kode, nama, +sks, jenis, catatan ? 'cek' : 'ok', catatan));
     }
     return hasil;
@@ -936,53 +936,78 @@
     TK234709|Teknologi Polimer|3
     TK234711|Teknologi Pengolahan Gas Alam dan Aplikasi Software Hysys|3`);
 
-  const TANPA_TOTAL = 'Belum bisa dicocokkan dengan total SKS semester.';
-  const PANGAN = prodi('pangan', 'Teknik Pangan', 'https://www.its.ac.id/tkimia/wp-content/uploads/sites/23/2018/03/Silabus-S1-Teknik-Pangan-Bahasa-Indonesia.pdf',
-    'Belum lengkap, baru sampai semester 5.', `
-    #1 7
-    TP234101|Pengantar Teknik dan Industri Pangan|2|${TANPA_TOTAL}
-    TP234102|Kimia Pangan|2|${TANPA_TOTAL}
-    TP234103|Kimia Analisa|3|${TANPA_TOTAL}
-    #!1 Kalkulus, Fisika, dan Kimia belum masuk. Tambahkan sesuai FRS.
-    #2 13
-    TP234201|Kimia Koloid dan Hidrokoloid|2|${TANPA_TOTAL}
-    TP234202|Analisa Data|2|${TANPA_TOTAL}
-    TP234203|Mutu Pangan|2|${TANPA_TOTAL}
-    TP234204|Fisika Pangan|3|${TANPA_TOTAL}
-    TP234205|Kimia Organik Pangan|4|${TANPA_TOTAL}
-    #!2 Kalkulus dan Fisika belum masuk. Tambahkan sesuai FRS.
+  const PANGAN = prodi('pangan', 'Teknik Pangan', 'https://handbook.its.ac.id/prodi/EBCF4F4C-C5FB-4332-B299-125C8C64EC07', '', `
+    #1 18
+    SF234101|Fisika 1|5
+    SM234101|Kalkulus 1|3
+    SK234102|Kimia|3
+    TP234101|Pengantar Teknik dan Industri Pangan|2
+    TP234102|Kimia Pangan|2
+    TP234103|Kimia Analisa|3
+    #2 18
+    SB234101|Biologi|2
+    SM234201|Kalkulus 2|3
+    TP234201|Kimia Koloid dan Hidrokoloid|2
+    TP234202|Analisa Data|2
+    TP234203|Mutu Pangan|2
+    TP234204|Fisika Pangan|3
+    TP234205|Kimia Organik Pangan|4
     #3 21
-    TP234301|Mikrobiologi Pangan|3|${TANPA_TOTAL}
-    TP234302|Sifat-sifat Fungsional Komponen Pangan|3|${TANPA_TOTAL}
-    TP234303|Termodinamika Proses Pangan|3|${TANPA_TOTAL}
-    TP234304|Neraca Massa dan Energi|4|${TANPA_TOTAL}
-    TP234305|Matematika Teknik Proses|3|${TANPA_TOTAL}
-    TP234306|Fenomena Perpindahan Proses Pangan|3|${TANPA_TOTAL}
-    TP234307|Teknik Ekstraksi Bahan Pangan|2|${TANPA_TOTAL}
+    TP234301|Mikrobiologi Pangan|3
+    TP234302|Sifat-sifat Fungsional Komponen Pangan|3
+    TP234303|Termodinamika Proses Pangan|3
+    TP234304|Neraca Massa dan Energi|4
+    TP234305|Matematika Teknik Proses|3
+    TP234306|Fenomena Perpindahan Proses Pangan|3
+    TP234307|Teknik Ekstraksi Bahan Pangan|2
     #4 21
-    TP234401|Satuan Operasi Teknik Pangan I|4|${TANPA_TOTAL}
-    TP234402|Keselamatan Kerja dan Lingkungan|3|${TANPA_TOTAL}
-    TP234403|Keamanan Pangan|3|${TANPA_TOTAL}
-    TP234404|Komputasi Proses Pangan|3|${TANPA_TOTAL}
-    TP234405|Pengemasan Pangan|2|${TANPA_TOTAL}
-    TP234406|Kinetika Reaksi Proses Pangan|4|${TANPA_TOTAL}
-    TP234407|Sistem Utilitas Pabrik Pangan|2|${TANPA_TOTAL}
+    TP234401|Satuan Operasi Teknik Pangan I|4
+    TP234402|Keselamatan Kerja dan Lingkungan|3
+    TP234403|Keamanan Pangan|3
+    TP234404|Komputasi Proses Pangan|3
+    TP234405|Pengemasan Pangan|2
+    TP234406|Kinetika Reaksi Proses Pangan|4
+    TP234407|Sistem Utilitas Pabrik Pangan|2
     #5 20
-    TP234501|Satuan Operasi Teknik Pangan II|4|${TANPA_TOTAL}
-    TP234502|Perancangan Proses Pangan|3|${TANPA_TOTAL}
-    TP234503|Pengendalian Proses Pangan|3|${TANPA_TOTAL}
-    TP234504|Biokimia Pangan|3|${TANPA_TOTAL}
-    TP234505|Desain Alat Industri Pangan|3|${TANPA_TOTAL}
-    TP234506|Desain Pabrik Pangan dan Ekonomi|4|${TANPA_TOTAL}
-    #P
+    TP234501|Satuan Operasi Teknik Pangan II|4
+    TP234502|Perancangan Proses Pangan|3
+    TP234503|Pengendalian Proses Pangan|3
+    TP234504|Biokimia Pangan|3
+    TP234505|Desain Alat Industri Pangan|3
+    TP234506|Desain Pabrik Pangan dan Ekonomi|4
+    #6 20
     TP234601|Metodologi Penelitian|2
     TP234602|Pengembangan Produk Pangan|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    -|Pilihan 2|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    #7 20
+    TP234701|Manajemen Industri Pangan|2
+    TP234702|Tugas Penelitian|4
+    TP234703|Kerja Praktek|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pilihan 3|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    -|Pilihan 4|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    #8 6
+    TP234801|Tugas Desain Pabrik Pangan|6
+    #P
     TP234603|Kimia dan Teknologi Aditif Pangan|3
     TP234604|Alat-alat Industri Pangan|3
     TP234605|Diversifikasi Bisnis Pangan|3
     TP234606|Gizi dan Pangan|3
     TP234607|Pangan Halal dan Analisanya|3
-    TP234608|Ketahanan Pangan|3`);
+    TP234608|Ketahanan Pangan|3
+    TP234704|Teknologi Lipida|3
+    TP234705|Teknologi Superkritis dan Pemisahan Lanjut|3
+    TP234706|Teknologi Enzim|3
+    TP234707|Teknologi Minyak Atsiri|3
+    TP234708|Teknologi Perisa|3
+    TP234709|Aplikasi Industri Protein Nabati|3`);
 
   const FISIKA = prodi('tfisika', 'Teknik Fisika', 'https://www.its.ac.id/tfisika/id/akademik2/program-studi/program-sarjana/', '', `
     #1 17
@@ -1894,16 +1919,928 @@
     #8 5
     EA234801|Tugas Akhir|5`);
 
+  /* ---------- FSAD ---------- */
+
+  const FISIKAMURNI = prodi('fisika', 'Fisika', 'https://handbook.its.ac.id/prodi/8667A78C-F0B2-4217-9F2C-5532E6F8C249', '', `
+    #1 18
+    SB234101|Biologi|2
+    SF234101|Fisika 1|5
+    SF234111|Fisika Matematika I|2
+    SF234112|The Wonder of Physics|2
+    SK234101|Kimia 1|4
+    SM234101|Kalkulus 1|3
+    #2 18
+    SF234201|Fisika 2|5
+    SF234210|Kimia II|2
+    SF234211|Fisika Matematika II|4
+    SF234212|Pengantar Fisika Komputasi|2
+    SF234213|Sains dan Etika|2
+    SM234201|Kalkulus 2|3
+    #3 20
+    SF234301|Termodinamika|4
+    SF234302|Fisika Matematika III|4
+    SF234303|Metode Analisis Pengukuran|2
+    SF234305|Elektronika|4
+    SF234306|Fisika Laboratorium I|2
+    SF234307|Sains dan Teknologi Energi|2
+    SF234404|Manajemen Laboratorium|2
+    #4 20
+    SF234304|Metode Penulisan Ilmiah|2
+    SF234401|Mekanika|4
+    SF234402|Fisika Modern|4
+    SF234403|Fisika Komputasi|4
+    SF234405|Fisika Laboratorium II|2
+    SF234406|Gelombang|4
+    #5 20
+    SF234501|Fisika Kuantum|4
+    SF234502|Medan Elektromagnet|4
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    -|Pilihan 4|2
+    -|Pilihan 5|2
+    -|Pilihan 6|2
+    #6 20
+    SF234601|Fisika Statistik|4
+    SF234602|Fisika Laboratorium III|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    -|Pilihan 7|2
+    -|Pilihan 8|2
+    -|Pilihan 9|2
+    #7 20
+    SF234701|Fisika Zat Padat|4
+    SF234702|Fisika Nuklir|4
+    UG23490X|Agama|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 10|2
+    -|Pilihan 11|3
+    #8 8
+    SF234801|Tugas Akhir|6
+    -|Pengayaan|2
+    #P
+    SF234541|Teori Grup|2
+    SF234542|Fisika Matematika Lanjut|2
+    SF234543|Teori Kuantum Relativistik|2
+    SF234551|Struktur Material|2
+    SF234552|Fisika Keramik|2
+    SF234553|Fisika Logam|2
+    SF234554|Fisika Polimer|2
+    SF234561|Optoelektronika|2
+    SF234562|Fiber Optik Sensor|3
+    SF234563|Fotonika|3
+    SF234571|Fisika Instrumentasi|2
+    SF234572|Fisika Akustik|2
+    SF234574|Fisika Bangunan|2
+    SF234581|Geologi|2
+    SF234582|Eksplorasi Geolistrik|2
+    SF234583|Seismologi|2
+    SF234584|Eksplorasi Gravitasi dan Magnetik|2
+    SF234591|Fisika Radiologi dan Dosimetri|2
+    SF234592|Anatomi dan Fisiologi|2
+    SF234593|Radiobiologi|2
+    SF234594|Fisika Kedokteran Nuklir|2
+    SF234641|Pengantar Fisika Partikel|2
+    SF234651|Sintesis dan Pemrosesan|2
+    SF234652|Kapita Selekta: Dinamika Fluida dan Perpindahan Panas|2
+    SF234661|Antena dan Propagasi|2
+    SF234671|Sensor dan Transduser|2
+    SF234681|Metode Inversi|2
+    SF234691|Fisika Radiologi Diagnostik dan Intervensional|2
+    SF234695|Laboratorium Fisika Medis|2
+    SF234731|Coop Penelitian|2
+    SF234732|Kapita Selekta|2
+    SF234741|Pengantar Teori Relativitas|3
+    SF234742|Topik Khusus pada Fisika Kuantum|3
+    SF234751|Karakterisasi Material|3
+    SF234752|Material Lanjut|2
+    SF234761|Pemodelan Optik dan Antena|3
+    SF234762|Pengolahan Citra|2
+    SF234771|Sistem Kontrol dan Analisis Data|3
+    SF234772|Elektro Akustik|2
+    SF234781|Eksplorasi Seismik|3
+    SF234782|Eksplorasi Elektromagnetik|2
+    SF234791|Fisika Radioterapi|2
+    SF234792|Fisika Kesehatan dan Proteksi Radiasi|3
+    SF234831|Tarian Alam Semesta|2
+    SF234832|Teknologi Kuantum|2
+    SF234833|Kapita Selekta (Optik)|2
+    SF234834|Mekanika Fluida|2
+    SF234835|Energi Terbarukan|2`);
+
+  const MATEMATIKA = prodi('matematika', 'Matematika', 'https://handbook.its.ac.id/prodi/EFFE57F9-FF3A-49A4-BB65-B9DE93FF91AD', '', `
+    #1 18
+    SF234103|Fisika Mekanika|3
+    SM234101|Kalkulus 1|3
+    SM234102|Geometri Analitik|3
+    SM234103|Logika Matematika|3
+    SM234104|Metode Statistika|3
+    SM234105|Algoritma dan Pemrograman Komputer 1|3
+    #2 18
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234102|Kimia|3
+    SM234201|Kalkulus 2|3
+    SM234202|Matematika Diskrit|3
+    SM234203|Aljabar Linier Elementer|3
+    SM234204|Algoritma dan Pemrograman Komputer 2|3
+    #3 20
+    SM234301|Aljabar I|3
+    SM234302|Analisis I|4
+    SM234303|Riset Operasi I|4
+    SM234304|Metode Numerik|3
+    SM234305|Persamaan Diferensial Biasa|3
+    SM234306|Kalkulus Peubah Banyak|3
+    #4 20
+    SM234401|Aljabar II|3
+    SM234402|Analisis II|2
+    SM234403|Metode Matematika|3
+    SM234404|Teori Peluang|3
+    SM234405|Analisis Vektor|3
+    SM234406|Persamaan Diferensial Parsial|3
+    SM234407|Fungsi Peubah Kompleks|3
+    #5 21
+    SM234501|Aljabar Linier|4
+    SM234502|Teknik Simulasi|3
+    SM234503|Matematika Statistika|3
+    SM234504|Matematika Sistem|3
+    SM234505|Pemodelan Matematika|4
+    SM234506|Karier Matematika|2
+    SM234507|Penulisan Ilmiah Matematika|2
+    #6 21
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|3
+    -|Pilihan 1|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    -|Pilihan 4|2
+    -|Pilihan 5|2
+    #7 20
+    SM234701|Kerja Praktek|3
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 6|2
+    -|Pilihan 7|2
+    -|Pilihan 8|2
+    -|Pilihan 9|2
+    -|Pilihan 10|2
+    #8 6
+    SM234801|Tugas Akhir|6
+    #P
+    SM234611|Analisis Kombinatorik|3
+    SM234612|Geometri Diferensial|2
+    SM234613|Pengantar Teori Graph|2
+    SM234614|Logika Formal|2
+    SM234615|Pengantar Analisis Fungsional|3
+    SM234621|Persamaan Diferensial Biasa Numerik|3
+    SM234622|Persamaan Diferensial Tak Linier|2
+    SM234623|Pengantar Komputasi Dinamika Fluida|3
+    SM234624|Pengantar Optimasi Dinamis|3
+    SM234625|Pemodelan Matematika Sistem|2
+    SM234631|Riset Operasi 2|3
+    SM234632|Metode Peramalan|2
+    SM234633|Proses Stokastik|2
+    SM234634|Pengantar Matematika Derivatif|2
+    SM234635|Pengantar Analisis Risiko|2
+    SM234636|Matematika Bisnis|2
+    SM234641|Kecerdasan Tiruan|2
+    SM234642|Sistem Basis Data|2
+    SM234643|Pengantar Bioinformatika|2
+    SM234644|Pengantar Sains Data|2
+    SM234645|Teori Fuzzy dan Aplikasi|2
+    SM234651|Perangkat Lunak Matematika|3
+    SM234652|Desain dan Analisis Algoritma|2
+    SM234653|Pengolahan Citra Digital|3
+    SM234654|Rekayasa Perangkat Lunak|2
+    SM234655|Pengantar Verifikasi Sistem|2
+    SM234702|Magang A|2
+    SM234703|Magang B|4
+    SM234704|Magang C|6
+    SM234711|Pengantar Aproksimasi|3
+    SM234712|Aljabar Fuzzy|2
+    SM234713|Kalkulus Quantum|3
+    SM234714|Pengantar Kalkulus Stokastik|2
+    SM234715|Kapita Selekta Aljabar|2
+    SM234716|Kapita Selekta Analisis|2
+    SM234721|Pengantar Sistem dan Kontrol|2
+    SM234722|Estimasi Optimum|2
+    SM234723|Persamaan Diferensial Parsial Numerik|2
+    SM234724|Pengantar Optimasi Numerik|3
+    SM234725|Kapita Selekta Pemodelan, Sistem, dan Simulasi|2
+    SM234731|Pengantar Matematika Keuangan|2
+    SM234732|Pengendalian Kualitas Statistika|2
+    SM234733|Kapita Selekta Matematika Industri|2
+    SM234741|Pengantar Pembelajaran Mesin|2
+    SM234742|Penambangan Data|2
+    SM234743|Pengembangan Aplikasi Web|2
+    SM234744|Teknologi Basis Data|2
+    SM234745|Sistem Pendukung Keputusan|2
+    SM234746|Kapita Selekta Sains Data|2
+    SM234751|Pengantar Komputasi Kuantum|2
+    SM234752|Kriptografi|2
+    SM234753|Struktur Data|2
+    SM234754|Komputasi Cloud|2
+    SM234755|Kapita Selekta Sains Komputasi|2`);
+
+  const STATISTIKA = prodi('statistika', 'Statistika', 'https://handbook.its.ac.id/prodi/1616B98F-B040-4778-BF57-3232112407F6', '', `
+    #1 19
+    SB234101|Biologi|2
+    SF234103|Fisika Mekanika|3
+    SM234101|Kalkulus 1|3
+    SS234101|Pemrograman Komputer|4
+    SS234102|Matriks|4
+    SS234103|Pengantar Metode Statistika|3
+    #2 17
+    SM234201|Kalkulus 2|3
+    SS234204|Analisis Numerik|3
+    SS234205|Basis Data|3
+    SS234206|Komputasi Statistika|4
+    SS234207|Pengantar Teori Peluang|4
+    #3 21
+    SS234308|Analisis Regresi|3
+    SS234309|Statistika Ofisial|3
+    SS234310|Teknik Sampling dan Survei|3
+    SS234311|Statistika Matematika|5
+    SS234312|Matematika Lanjut|4
+    SS234313|Desain Eksperimen|3
+    #4 21
+    SS234414|Proses Stokastik|3
+    SS234415|Statistika Pengontrolan Kualitas|3
+    SS234416|Pengantar Ekonometrika|3
+    SS234417|Statistika Non Parametrik|3
+    SS234418|Pengantar Analisis Survival|3
+    SS234419|Analisis Multivariat Terapan|3
+    SS234420|Analisis Data Kategorik|3
+    #5 20
+    SS234521|Teknik Simulasi|3
+    SS234522|Data Mining dan Visualisasi|3
+    SS234523|Analisis Data Statistik|3
+    SS234524|Inovasi Bisnis Statistik|5
+    SS234525|Pengantar Analisis Deret Waktu|3
+    SS234526|Statistical Machine Learning|3
+    #6 20
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    #7 20
+    SS234742|Metodologi Penelitian|2
+    SS234758|Kerja Praktik|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 4|3
+    -|Pilihan 5|3
+    -|Pilihan 6|3
+    #8 6
+    SS234862|Tugas Akhir|6
+    #P
+    SS234627|Sistem Informasi Manajemen|3
+    SS234628|Struktur Data dan Algoritma|3
+    SS234629|Analisis Keputusan Bisnis|3
+    SS234630|Analisis Reliabilitas|3
+    SS234631|Manajemen Operasi|3
+    SS234632|Matematika Keuangan|3
+    SS234633|Akuntansi|3
+    SS234634|Analisis Finansial|3
+    SS234635|Aktuaria|3
+    SS234636|Regresi Non Parametrik|3
+    SS234637|Metode Riset Sosial|3
+    SS234638|Pengantar Statistika Klimatologi|3
+    SS234639|Magang|3
+    SS234640|Topik Khusus Statistika Teori|3
+    SS234741|Analisis Bayesian Komputasional|3
+    SS234743|Manajemen Kualitas|3
+    SS234744|Perancangan Kualitas|3
+    SS234745|Analitika Bisnis|3
+    SS234746|Riset Operasi|3
+    SS234747|Analisis Risiko dan Optimasi Portofolio|3
+    SS234748|Teori Ekonomi|3
+    SS234749|Ekonometrika Deret Waktu|3
+    SS234750|Studi Kependudukan|3
+    SS234751|Riset Pemasaran|3
+    SS234752|Pengantar Statistika Spasial|3
+    SS234753|Pengantar Biostatistika dan Epidemologi|3
+    SS234754|Pengantar Uji Klinis|3
+    SS234755|Pengantar Statistika Bioinformatik|3
+    SS234756|Pemodelan Persamaan Struktural|3
+    SS234757|Pengantar Meta Analisis|3
+    SS234759|Topik Khusus Statistika Pemodelan|3
+    SS234760|Topik Khusus Statistika Terapan|3
+    SS234761|Topik Khusus Sains Data|3`);
+
+  const KIMIAMURNI = prodi('kimia', 'Kimia', 'https://handbook.its.ac.id/prodi/5AEC816E-1AE2-423B-BAFB-100663660180', '', `
+    #1 17
+    SB234101|Biologi|2
+    SF234102|Fisika Mekanika|4
+    SK234101|Kimia 1|4
+    SK234103|Pengantar Metode Statistik|2
+    SK234104|Manajemen Kesehatan dan Keselamatan Kerja Laboratorium|2
+    SM234101|Kalkulus 1|3
+    #2 19
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234201|Kimia 2|3
+    SK234202|Fisika Modern|2
+    SK234203|Kimia Matematika dan Komputasi|3
+    SK234211|Analisa Kuantitatif|3
+    SK234241|Sifat Fisis Gas dan Cairan|2
+    SM234201|Kalkulus 2|3
+    #3 21
+    SK234301|Literatur Kimia|2
+    SK234311|Analisa Kualitatif|2
+    SK234312|Metode Pemisahan dan Pemurnian|5
+    SK234313|Kemometrik|2
+    SK234341|Struktur Atom dan Molekul|3
+    SK234342|Termodinamika Kimia|4
+    SK234351|Dasar Kimia Organik|3
+    #4 20
+    SK234411|Metode Pengukuran Instrumen|5
+    SK234421|Struktur, Sifat, dan Reaktivitas Senyawa Anorganik|5
+    SK234441|Dinamika Kimia|5
+    SK234451|Reaksi Senyawa Organik|5
+    #5 20
+    SK234501|Kolokium|2
+    SK234521|Unsur dan Senyawa Anorganik|4
+    SK234531|Biokimia|4
+    SK234541|Spektroskopi Molekul|3
+    SK234551|Sintesis Senyawa Organik|4
+    SK234552|Identifikasi Senyawa Organik|3
+    #6 20
+    SK234621|Sintesis dan Karakterisasi Material Anorganik|5
+    SK234631|Bioproses|4
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|2
+    #7 20
+    SK234701|Proyek Aplikasi Kimia|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    -|Pilihan 4|2
+    -|Pilihan 5|2
+    -|Pilihan 6|2
+    #8 8
+    SK234801|Skripsi|8
+    #P
+    SK234711|Kimia Lingkungan|2
+    SK234712|Elektrometri|2
+    SK234713|Radiometri|2
+    SK234714|Analisis Terapan|2
+    SK234715|Kimia Penyamakan Kulit|3
+    SK234721|Senyawa Kompleks|2
+    SK234722|Kimia Katalis|3
+    SK234723|Kimia Koloid|2
+    SK234724|Kimia Permukaan|3
+    SK234725|Polimer|2
+    SK234726|Kimia Bahan Bangunan|2
+    SK234727|Bisnis Kimia|3
+    SK234728|Pengolahan Bahan Galian|3
+    SK234731|Rekayasa Genetika|2
+    SK234732|Bioremediasi|2
+    SK234733|Kimia Mikrobiologi|2
+    SK234734|Kimia Bahan Makanan|3
+    SK234741|Fitokimia|3
+    SK234742|Kimia Pewangi dan Perisa|2
+    SK234743|Sintesis dan Modifikasi Senyawa Aktif|2
+    SK234744|Kimia Jamu|3
+    SK234751|Stereokimia Organik|2
+    SK234752|Geokimia Batubara|2
+    SK234753|Penyimpanan Energi|3
+    SK234754|Dasar Komputasi Molekular|3
+    SK234755|Kimia Penangkap dan Penyimpanan Karbon|2
+    SK234761|Kerja Praktik|2
+    SK234762|Kimia Kelautan|2
+    SK234811|Kemo-Biosensor|2
+    SK234812|Kimia Forensik|2
+    SK234813|Metode Analisis Korosi|3
+    SK234814|Kimia Analisis|2
+    SK234821|Senyawa Organologam|2
+    SK234822|Bioanorganik|2
+    SK234823|Kimia Zat Padat|2
+    SK234824|Kimia Industri|2
+    SK234825|Kimia Keramik|3
+    SK234826|Kimia Plastik|3
+    SK234827|Kimia Membran|3
+    SK234828|Geokimia dan Mineralogi|3
+    SK234829|Hilirisasi Mineral Tambang|3
+    SK234831|Fermentasi|2
+    SK234832|Enzimologi|2
+    SK234833|Bioaktivitas|2
+    SK234841|Sistematika Kimiawi Tumbuhan|2
+    SK234842|Kimia Obat|2
+    SK234843|Pengantar Kimia Pewangi dan Pewarna|3
+    SK234844|Teknik Sintesis Organik|2
+    SK234851|Pengantar Geokimia Organik|3
+    SK234852|Analisis Biomarka|2
+    SK234853|Kimia Hulu Migas|3
+    SK234854|Kimia Kosmetik|2
+    SK234855|Pengenalan Ilmu Fotokimia|2
+    SK234861|Kapita Selekta|2
+    SK234862|Kimia Bahan Beracun dan Berbahaya|3
+    SK234863|Magang|6`);
+
+  const SAIK = prodi('saik', 'Sains Analitik dan Instrumentasi Kimia', 'https://handbook.its.ac.id/prodi/BE20CC2E-C39B-4AD3-BE5C-87C97C36E7F4', '', `
+    #1 18
+    SB234101|Biologi|2
+    SF234102|Fisika Mekanika|4
+    SI234101|Manajemen dan Keselamatan Kerja Laboratorium|2
+    SI234102|Sistem Instrumentasi Akuisisi Data|3
+    SK234101|Kimia 1|4
+    SM234101|Kalkulus 1|3
+    #2 18
+    SF234203|Fisika Listrik dan Magnet|3
+    SI234203|Analisis Kimia Kualitatif|2
+    SI234204|Analisis Volumetri dan Gravimetri|3
+    SI234205|Operasi Matriks dan Algoritma|2
+    SI234206|Kemometrik|3
+    SI234207|Penulisan Ilmiah|2
+    SM234201|Kalkulus 2|3
+    #3 20
+    SI234308|Kimia Fisika|3
+    SI234309|Spektroskopi|3
+    SI234310|Kimia Organik|3
+    SI234311|Kimia Anorganik|2
+    SI234312|Kromatografi|3
+    SI234313|Analisis Kimia Instrumen|3
+    SI234314|Analisis Produk Halal|3
+    #4 20
+    SI234415|Metode Pemisahan Kimia|4
+    SI234416|Spektrometri|4
+    SI234417|Kimia Nanomaterial|3
+    SI234418|Elektrometri|3
+    SI234419|Bio dan Kemosensor|3
+    SI234420|Kimia Informatika|3
+    #5 21
+    SI234521|Sistem Akreditasi Laboratorium|2
+    SI234522|Analisis Khusus|3
+    SI234523|Sensor dan Aktuator|3
+    SI234524|Bioinformatika|2
+    SI234525|Karakterisasi Material dan Analisis Korosi|4
+    SI234526|Instrumentasi Industri Kimia|4
+    SI234527|Analisis Termal|3
+    #6 19
+    SI234628|Seminar|4
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #7 22
+    SI234729|Kerja Praktek|8
+    SI234730|Pengendalian dan Penjaminan Mutu|2
+    SI234752|Proyek Analisis Kimia|3
+    SI234732|Analisis Kualitas Air|3|Di myITS Handbook tercatat sebagai pilihan.
+    SI234733|Analisis Kualitas Udara|3|Di myITS Handbook tercatat sebagai pilihan.
+    SI234734|Analisis Kimia Forensik|3|Di myITS Handbook tercatat sebagai pilihan.
+    #8 8
+    SI234831|Skripsi|8
+    #P
+    SI234835|Analisis Kimia Tanah|3
+    SI234836|Analisis Kimia Bahan Makanan|3
+    SI234837|Analisis Kimia Obat|3
+    SI234838|Analisis Kimia Plastik|3
+    SI234839|Analisis Mikrofluida|3
+    SI234840|Analisis Antarmuka|3
+    SI234841|Analisis Medis|3
+    SI234842|Analisis Agrokimia|2
+    SI234843|Kimia Narkotika|2
+    SI234844|Analisis Biomassa|2
+    SI234845|Komunikasi Sains dan Penjangkauan Publik|2
+    SI234846|Desain Eksperimen|2
+    SI234847|Hubungan Kuantitatif Struktur dan Aktivitas Molekul|2
+    SI234848|Analisis Bahan Peledak|2
+    SI234849|Analisis Baterai|2
+    SI234850|Manajemen dan Pengolahan Limbah B3|2
+    SI234851|Kimia Adsorpsi|3
+    SI234853|Analisis Bahan Bakar|2`);
+
+  const BIOLOGI = prodi('biologi', 'Biologi', 'https://handbook.its.ac.id/prodi/D72BF81A-4EE3-4FC0-9B18-D082BFC4FDD7', '', `
+    #1 18
+    SB234101|Biologi|2
+    SB234102|Biologi Eksperimen|2
+    SB234103|Oseanografi|3
+    SB234104|Ekologi 1|3
+    SB234105|Biosafety|2
+    SF234204|Fisika Dasar|3
+    SM234101|Kalkulus 1|3
+    #2 18
+    SB234201|Biokimia|4
+    SB234202|Struktur Tumbuhan|4
+    SB234203|Struktur Hewan|4
+    SB234204|Mikrobiologi|3
+    SK234102|Kimia|3
+    #3 21
+    SB234301|Genetika|4
+    SB234302|Biologi Sel|3
+    SB234303|Perkembangan Tumbuhan|4
+    SB234304|Perkembangan Hewan|4
+    SB234305|Biodiversitas|3
+    SB234306|Teknik Analisis Mikroba|3
+    #4 21
+    SB234401|Biologi Molekuler|3
+    SB234402|Sistematika Tumbuhan|4
+    SB234403|Sistematika Hewan|4
+    SB234404|Ekologi 2|4
+    SB234405|Sistematika Mikrobia|3
+    SB234406|Biologi Konservasi|3
+    #5 20
+    SB234501|Mikrobiologi Lingkungan|3
+    SB234502|Biologi Laut|4
+    SB234503|Fisiologi Tumbuhan|4
+    SB234504|Fisiologi Hewan|4
+    SB234505|Metodologi Penelitian dan Biostatistika|3
+    SB234506|Evolusi|2
+    #6 20
+    SB234601|Bioteknologi|4
+    SB234602|Biomonitoring|3
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|2
+    -|Pilihan 1|3
+    #7 20
+    SB234701|Kerja Praktek|2
+    SB234702|Seminar|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    #8 6
+    SB234801|Tugas Akhir|6
+    #P
+    SB234319|Biogeografi|2
+    SB234610|Mikrobiologi Medis|2
+    SB234611|Senyawa Bioaktif Mikrobia|2
+    SB234612|Virologi|2
+    SB234613|Budidaya Jamur|2
+    SB234614|Pengantar Biologi Molekuler|2
+    SB234615|Pengantar Tanaman Transgenik|2
+    SB234616|Biologi Perikanan|2
+    SB234617|Budidaya Hewan Laut|2
+    SB234618|Pengantar Bioinformatika|2
+    SB234619|Zoologi Terapan|2
+    SB234620|Ekologi Bentang Alam|2
+    SB234621|Ekologi Predator|3
+    SB234622|Ekologi dan Konservasi Avifauna|3
+    SB234731|Agensia Hayati|3
+    SB234732|Algologi|3
+    SB234733|Botani Ekonomi|2
+    SB234734|Fisiologi Cekaman Tumbuhan|3
+    SB234735|Fitohormon|3
+    SB234736|Manajemen Tumbuhan|3
+    SB234737|Mikroteknik|3
+    SB234738|Bahan Alam Laut|3
+    SB234739|Endokrinologi|2
+    SB234740|Entomologi|3
+    SB234741|Kultur Sel Hewan|2
+    SB234742|Ornitologi|3
+    SB234743|Perilaku Hewan|2
+    SB234744|Biologi Khamir|3
+    SB234745|Enzimologi|3
+    SB234746|Fermentasi|2
+    SB234747|Metalomik Mikrobia|2
+    SB234748|Mikrobiologi Laut|2
+    SB234749|Mikrobiologi Pangan|2
+    SB234751|Biologi Karang|3
+    SB234752|Ekologi Populasi|2
+    SB234753|Ekologi Serangga|3
+    SB234754|Limnologi|3
+    SB234755|Pengantar AMDAL|2
+    SB234756|Penginderaan Jauh|2
+    SB234757|Selam Ilmiah|3
+    SB234759|Perikanan Berkelanjutan|2
+    SB234831|Botani Industri|3
+    SB234832|Biologi Mangrove|3
+    SB234833|Biosintesis Metabolit Tumbuhan|3
+    SB234834|Budidaya Tanaman Terpadu|2
+    SB234835|Genomik Tumbuhan|3
+    SB234836|Kultur In-Vitro Tumbuhan|3
+    SB234837|Tumbuhan dan Mikoriza|3
+    SB234838|Akuakultur|2
+    SB234839|Anatomi dan Fisiologi Manusia|2
+    SB234840|Hama Penyakit Ikan|3
+    SB234841|Histologi Hewan|3
+    SB234843|Invertebrata Laut|3
+    SB234844|Bakteriologi|3
+    SB234845|Bioremediasi|3
+    SB234846|Fisiologi Mikrobia|3
+    SB234847|Mikologi|3
+    SB234848|Mikrobiologi Industri|3
+    SB234849|Rekayasa Genetika Mikroba|3
+    SB234850|Sumber Daya Pesisir dan Laut|3
+    SB234851|Ekologi Bentik|2
+    SB234852|Ekologi Hutan Tropis|2
+    SB234853|Ekologi Lahan Basah|2
+    SB234854|Ekologi Plankton|2
+    SB234855|Interaksi Hewan-Tumbuhan|2
+    SB234856|Pengelolaan Sumber Daya Hayati|3`);
+
+  const BIOTEK = prodi('bioteknologi', 'Bioteknologi', 'https://handbook.its.ac.id/prodi/0042FC9D-0EAB-4614-AA95-0967DD94EC55', '', `
+    #1 18
+    SB234101|Biologi|2
+    SF234204|Fisika Dasar|3
+    SK234102|Kimia|3
+    SM234101|Kalkulus 1|3
+    ST234101|Pengantar Bioteknologi|3
+    ST234102|Biosafety|2
+    ST234103|Bioetik dan Regulasi GMO|2
+    #2 18
+    ST234201|Biodiversitas|3
+    ST234202|Biokimia|4
+    ST234203|Biologi Sel|3
+    ST234204|Genetika|4
+    ST234205|Mikrobiologi|4
+    #3 21
+    ST234301|Biologi Molekuler|3
+    ST234302|Bioteknologi Lingkungan|3
+    ST234303|Fisiologi Hewan|4
+    ST234304|Fisiologi Tumbuhan|4
+    ST234305|Nanobioteknologi|2
+    ST234306|Rekayasa Genetika|3
+    ST234307|Pengantar Bioinformatika|2
+    #4 20
+    ST234401|Bioteknologi Industri|3
+    ST234402|Fisiologi Mikrobia|3
+    ST234403|Instrumentasi Bioteknologi|3
+    ST234404|Kultur Sel dan Jaringan Hewan|3
+    ST234405|Kultur Sel dan Jaringan Tumbuhan|3
+    ST234406|Monitoring dan Mitigasi GMO|2
+    ST234407|Teknologi Enzim|3
+    #5 21
+    ST234501|Bioteknologi Bahan Alam|3
+    ST234502|Bioteknologi Medis|3
+    ST234503|Bioteknologi Pertanian|3
+    ST234504|Bioteknologi Pangan|3
+    ST234505|Bioteknologi Akuatik|3
+    ST234506|Teknologi Omics|3
+    ST234507|Metodologi Penelitian dan Biostatistika|3
+    #6 10
+    ST234601|Bioteknopreneurship|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    #!6 Pilihan dan pengayaan belum masuk. Tambahkan sesuai FRS.
+    #7 11
+    ST234701|Seminar|2
+    ST234702|Kerja Praktik|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #!7 Pilihan dan pengayaan belum masuk. Tambahkan sesuai FRS.
+    #8 6
+    ST234801|Tugas Akhir|6
+    #P
+    ST234602|Bioteknologi Farmaceutical|2
+    ST234603|Bioteknologi Forensik|2
+    ST234604|Immunologi|2
+    ST234605|Teknologi Aplikasi Mikrobia untuk Kesehatan Tanah dan Tanaman|2
+    ST234703|Analisa Mikrobioma|2
+    ST234704|Teknologi Bioproses|2
+    ST234705|Teknologi Pemuliaan Hewan|2
+    ST234706|Teknologi Pemuliaan Tanaman|2
+    ST234707|Pengantar Biosensor|2
+    ST234708|Fitoremediasi|3`);
+
+  const AKTUARIA = prodi('aktuaria', 'Sains Aktuaria', 'https://www.its.ac.id/aktuaria/akademik/program-studi/sarjana/', '', `
+    #1 18
+    SM234101|Kalkulus 1|3
+    SA234101|Program Komputer|3
+    SA234102|Metode Statistika|3
+    SA234103|Ekonomi|3
+    SA234104|Pengantar Ilmu Aktuaria|3
+    SA234105|Aljabar Linear Elementer|3
+    #2 18
+    SM234201|Kalkulus 2|3
+    SA234201|Komputasi Aktuaria|3
+    SA234202|Teori Peluang|3
+    SA234203|Akuntansi Aktuaria|3
+    SA234204|Manajemen Investasi dan Portofolio|3
+    SA234205|Persamaan Diferensial|3
+    #3 22
+    SA234301|Model Linear|4
+    SA234302|Statistika Matematika I|3
+    SA234303|Keuangan Perusahaan|3
+    SA234304|Metode Nonparametrik|3
+    SA234305|Pengantar Asuransi Kelautan|3
+    SA234306|Matematika Finansial|3
+    SA234307|Aktuaria|3
+    #4 21
+    SA234401|Metode Peramalan Finansial|3
+    SA234402|Teori Risiko Asuransi|3
+    SA234403|Proses Stokastik Aktuaria|3
+    SA234404|Analisis Data Finansial|3
+    SA234405|Pengantar Asuransi dan Keuangan Syariah|3
+    SA234406|Matematika Finansial Lanjut|3
+    SA234407|Aktuaria Lanjut|3
+    #5 21
+    SA234501|Data Mining Aktuaria|3
+    SA234502|Teori Risiko Asuransi Lanjut|3
+    SA234503|Pengantar Asuransi Bencana|3
+    SA234504|Manajemen Aktuaria|3
+    SA234505|Analisis Survival|3
+    SA234506|Simulasi Aktuaria|3
+    SA234507|Konsultasi Aktuaria|3
+    #6 20
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pengayaan|3
+    #7 18
+    SA234701|Metode Penelitian|3
+    SA234702|Kerja Praktik|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    -|Pilihan 4|3
+    -|Pilihan 5|3
+    #8 6
+    SA234801|Tugas Akhir|6
+    #P
+    SA234835|Statistika Matematika II|3
+    SA234901|Ekonometrika Finansial|3
+    SA234903|CO-OP 1|3
+    SA234904|CO-OP 2|3
+    SA234905|Statistika Extreme Value|3
+    SA234906|Model Linear Tergeneralisir|3
+    SA234907|Neural Networks|3
+    SA234908|Personal Finance|3
+    SA234909|Matematika Finansial Derivatif|3
+    SA234910|Business Intelligence|3
+    SA234911|Optimasi|3`);
+
+  const SAINSDATA = prodi('sainsdata', 'Sains Data', 'https://handbook.its.ac.id/prodi/D3934141-56B7-4782-9CEC-843BE2D53124', '', `
+    #1 19
+    SB234101|Biologi|2
+    SD234101|Aljabar Linier|3
+    SD234102|Statistika Dasar|3
+    SD234103|Dasar Pemrograman|3
+    SD234104|Pengantar Sains Data|2
+    SF234103|Fisika Mekanika|3
+    SM234101|Kalkulus 1|3
+    #2 17
+    SD234201|Teori Statistika I|3
+    SD234202|Metode Numerik|3
+    SD234203|Manajemen Basis Data|2
+    SD234204|Pemrograman Open Source|3
+    SD234205|Visualisasi Data Eksploratori|3
+    SM234201|Kalkulus 2|3
+    #3 21
+    SD234301|Matematika Diskrit|3
+    SD234302|Teori Statistika II|3
+    SD234303|Data Warehouse|4
+    SD234304|Teknik Sampling dan Data Wrangling|4
+    SD234305|Pengantar Struktur Data dan Algoritma|3
+    SD234306|Pemodelan Statistika|4
+    #4 20
+    SD234401|Data Privacy and Security|2
+    SD234402|Komputasi Sains Data|3
+    SD234403|Pemodelan Stokastik|3
+    SD234404|Analisis Data Multivariat|3
+    SD234405|Data Mining|3
+    SD234406|Desain dan Analisis Simulasi|3
+    SD234407|Metode Optimasi|3
+    #5 20
+    SD234501|Pengolahan Citra dan Suara|4
+    SD234502|Unsupervised Machine Learning|3
+    SD234503|Metode Optimasi Metaheuristik|3
+    SD234504|Supervised Machine Learning|3
+    SD234505|Analisis Big Data|4
+    SD234506|Text Mining|3
+    #6 21
+    SD234601|Proyek Sains Data|4
+    SD234602|Analitika Bisnis|3
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|3
+    -|Pilihan 1|3
+    #7 20
+    SD234701|Metodologi Penelitian Ilmiah|2
+    SD234702|Kerja Praktik|2
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    #8 6
+    SD234801|Tugas Akhir|6
+    #P
+    SD234611|Visualisasi Data Spasio-Temporal|3
+    SD234612|Manajemen Resiko Keuangan|3
+    SD234613|Pemasaran Digital|3
+    SD234614|Bisnis Digital|3
+    SD234615|Pengantar Komputasi Paralel|3
+    SD234711|Teknologi Cloud Computing|3
+    SD234712|Komputasi Bayesian|3
+    SD234713|Peramalan Spasiotemporal|3
+    SD234714|Teknologi Bioinformatika|3
+    SD234715|Topik Khusus|3
+    SD234716|Magang|3`);
+
+  const INOVASI = prodi('inovasi', 'Inovasi Digital', 'https://handbook.its.ac.id/prodi/700017A5-F653-4121-B4D1-A5E554321F48', '', `
+    #1 18
+    EE234101|Pengantar Teknologi Elektro dan Informatika Cerdas|2
+    SM234151|Matematika|3
+    EI234101|Pemrograman Dasar|3
+    EI234102|Kreasi Startup|3
+    EI234103|Design Thinking|3
+    EI234104|Ekonomi dan Bisnis|4
+    #2 18
+    EI234205|Statistika Bisnis|3
+    EI234206|Sistem Basis Data|3
+    EI234207|Manajemen Proyek Agile|3
+    EI234208|Ide Capstone|3
+    EI234209|Lean Startup|3
+    EI234210|Bercerita dalam Bisnis|3
+    #3 19
+    EI234311|Teknologi Big Data|3
+    EI234312|Pola Pikir Produk|3
+    EI234313|Kepemimpinan dan Tim|4
+    EI234314|Model Bisnis|3
+    EI234315|Proposisi Nilai|3
+    EI234316|Akuisisi Pelanggan|3
+    #4 20
+    EI234417|Rancang Bangun Perangkat Lunak|4
+    EI234418|MVP Capstone|3
+    EI234419|Negosiasi|3
+    EI234420|Startup Legal|3
+    EI234421|Analisis Finansial Startup|3
+    EI234422|Pemasaran dan Penjualan Berbasis Data|4
+    #5 21
+    EI234523|Teknologi Bergerak|3
+    EI234524|Perdagangan Elektronik|3
+    EI234525|Strategi Digital|3
+    EI234526|Program CRM dan Loyalitas|3
+    EI234527|Investasi dan Modal Ventura|3
+    EI234528|Intelijen Bisnis|3
+    EI234529|Pemasaran Digital|3
+    #6 20
+    EI234630|Kewirausahaan dan Inovasi Sosial|4
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    -|Pilihan 2|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    -|Pilihan 3|3|Letaknya dugaan, dihitung dari syarat lulus 144 SKS.
+    #7 20
+    EI234731|Perancangan Organisasi Kreatif|4
+    EI234732|Manajemen Strategis Teknologi dan Inovasi|4
+    EI234733|Keamanan Informasi|4
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    #8 8
+    EI234834|Tugas Akhir|8
+    #P
+    EI234935|Sprint|3
+    EI234936|Desain Pengalaman Pengguna|3
+    EI234937|Motivasi Startup|3
+    EI234938|Manajemen Perubahan Organisasi|3
+    EI234939|Model Bisnis Baru|3
+    EI234940|Pasar Internet|3
+    EI234941|Komputasi Awan|3
+    EI234942|Manajemen Pertumbuhan Startup|3
+    EI234943|Strategi Rantai Nilai Global|3`);
+
   // Tambah fakultas atau departemen baru di sini. Contohnya ada di README.md.
   const FAKULTAS = [
     { id: 'ftirs', nama: 'Fakultas Teknologi Industri dan Rekayasa Sistem (FT-IRS)', departemen: [MESIN, RKP, KIMIA, PANGAN, FISIKA, INDUSTRI, DTMM] },
     { id: 'ftspk', nama: 'Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK)', departemen: [SIPIL, ARSITEKTUR, LINGKUNGAN, PWK, GEOMATIKA, GEOFISIKA, PERTAMBANGAN] },
-    { id: 'fteic', nama: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)', departemen: [ELEKTRO, BIOMEDIK, KOMPUTER, INFORMATIKA, SISFOR, TEKINFO, TELKOM, RPL, RKA] }
+    { id: 'fteic', nama: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)', departemen: [ELEKTRO, BIOMEDIK, KOMPUTER, INFORMATIKA, SISFOR, TEKINFO, TELKOM, INOVASI, RPL, RKA] },
+    { id: 'fsad', nama: 'Fakultas Sains dan Analitika Data (FSAD)', departemen: [FISIKAMURNI, MATEMATIKA, STATISTIKA, KIMIAMURNI, BIOLOGI, AKTUARIA, SAIK, SAINSDATA, BIOTEK] }
   ];
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-25e', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-26a', SUMBER, SKALA, BATAS_SKS, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
