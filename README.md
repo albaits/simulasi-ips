@@ -1,6 +1,6 @@
 # Simulasi IPS
 
-Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 23 prodi S1 di FT-IRS, FTSPK, dan FTEIC ITS (Kurikulum 2023-2028). Prodi lain bisa disusun sendiri.
+Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 33 prodi S1 di FT-IRS, FTSPK, FTEIC, dan FSAD ITS (Kurikulum 2023-2028). Prodi lain bisa disusun sendiri.
 
 **Bukan aplikasi resmi ITS.** Hasilnya perkiraan. Nilai yang berlaku tetap yang ada di myITS Academic.
 
@@ -35,7 +35,9 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Batas SKS 18/20/22/24, semester 1 dan 2 maksimal 20 | Terverifikasi | Pasal 51 |
 | Matkul mengulang memakai nilai terakhir | Terverifikasi | Pasal 64 ayat 14 |
 | Matkul tanpa tanda "perlu cek" | Terverifikasi | Kode, nama, dan SKS dari dokumen resmi prodinya. Link ada di aplikasi. |
-| Teknik Pangan | **Belum lengkap** | Hanya ada silabus matkul prodi semester 1-5 |
+| Teknik Pangan semester 6-7, Inovasi Digital semester 6 | **Perlu cek** | Matkul wajib dari myITS Handbook. Letak slot pilihannya dihitung dari syarat lulus 144 SKS. |
+| Bioteknologi semester 6-7 | **Belum lengkap** | Hanya matkul wajib. Pilihannya ditambah sendiri. |
+| Kimia, Sains Analitik dan Instrumentasi Kimia | Catatan | Total di halaman departemennya 145 dan 146 SKS |
 | Teknologi Informasi semester 6-8 | **Belum lengkap** | Hanya matkul yang tampaknya wajib. Pilihannya ditambah sendiri. |
 | Teknik Geofisika | **Perlu cek** | Jumlah semua semester 146 SKS, syarat lulus 144 |
 | Sistem Informasi semester 1 dan 3 | **Perlu cek** | SKS Matematika tidak tertulis, total semester 3 beda dengan rinciannya |
@@ -43,7 +45,6 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Teknik Komputer | Catatan | Jumlah semua semester di halaman resmi 142 SKS |
 | Teknik Elektro peminatan Telekomunikasi | Catatan | Rincian semester 6 dan 7 berjumlah 21 dan 19, halaman resmi menulis 20 dan 20 |
 | Nama matkul Teknik Lingkungan, sebagian Teknik Informatika | Terjemahan | Sumbernya berbahasa Inggris |
-| Inovasi Digital (FTEIC) | **Belum ada** | Halaman resmi tidak mencantumkan SKS |
 | SKS semua matkul DTMM | Terverifikasi | Mengikuti halaman berbahasa Inggris. Fisika Mekanika 4, Kimia 1 4, Pemrograman Komputer 3. |
 | DTMM: jumlah SKS semester 7 | Catatan | Rinciannya 19 SKS, halaman Inggris menulis total 20. Kewirausahaan dipakai 2 SKS sesuai barisnya. |
 | Agama, Pilihan 1, 2, 3 | **Perlu cek** | Kode atau nama tergantung yang diambil |
