@@ -209,6 +209,9 @@ dialog fieldset { border: 0; padding: 0; margin: 0; }
 dialog legend { font-weight: 550; margin-bottom: 6px; }
 dialog > * + * { margin-top: 12px; }
 dialog .dlg-kepala + * { margin-top: 0; }
+#jMulai:focus { outline: none; }
+.opsi-mulai { display: grid; gap: 8px; } .opsi-mulai .tb { min-height: 48px; text-align: left; line-height: 1.3; }
+.angka-mulai { grid-template-columns: repeat(4, 1fr); } .angka-mulai .tb { min-height: 56px; text-align: center; font: 600 1.25rem var(--mono); }
 .dlg-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .menu { display: block; width: 100%; min-height: 48px; text-align: left; padding: 8px 4px; border: 0; border-top: 1px solid var(--garis); background: none; cursor: pointer; margin: 0 !important; }
 .menu:hover { background: var(--naik); }

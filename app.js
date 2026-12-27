@@ -255,7 +255,7 @@ if (typeof document !== 'undefined') (function () {
         { id: 'optimis', nama: 'Optimis', geser: 10, nilai: {} }
       ],
       aktif: 'realistis', cari: {}, ipk: { sks: null, ip: null }, preset: [], buka: null,
-      tab: 'ips', eval: {}
+      tab: 'ips', eval: {}, mulai: false
     };
   }
 
@@ -293,6 +293,10 @@ if (typeof document !== 'undefined') (function () {
     return { id: idSah(b.id) ? b.id : idBaru(), kode: teks(b.kode, 16), nama: teks(b.nama, 80) || 'Matkul', sks: batasi(b.sks, 0, 12, 2), sem, tp: b.tp === true,
       g: hurufSah(b.g, true), p: hurufSah(b.p), g2: hurufSah(b.g2), s2: Math.round(batasi(b.s2, sem, 4, Math.min(4, sem + 2))) };
   }
+  // Data dari sebelum ada popup awal: kalau sudah berisi sesuatu, pemiliknya tidak ditanya lagi.
+  const sudahDipakai = d => ['fakultas', 'departemen', 'semester'].some(k => d.asal[k] !== DB.AWAL[k]) || d.preset.length > 0 || d.ipk.sks !== null || d.ipk.ip !== null ||
+    d.skenario.some(s => Object.values(s.nilai).some(n => n.g || Object.values(n.k).some(a => a.some(v => v !== null)))) ||
+    d.matkul.some(m => m.status === 'manual' || !['contoh', 'kelas'].includes(m.sumber)) || Object.values(d.eval).some(a => a.some(b => b.g || b.g2));
   // Susun ulang data dari luar (localStorage atau berkas) supaya bentuknya pasti benar.
   function rapikan(o) {
     const d = keadaanAwal();
@@ -330,6 +334,7 @@ if (typeof document !== 'undefined') (function () {
     d.buka = d.matkul.some(m => m.id === o.buka) ? o.buka : null;
     d.tab = o.tab === 'evaluasi' ? 'evaluasi' : 'ips';
     if (o.eval && typeof o.eval === 'object') for (const [k, a] of Object.entries(o.eval).slice(0, 60)) if (/^[\w-]+\/[\w-]+$/.test(k) && Array.isArray(a)) d.eval[k] = a.slice(0, 60).map(rapikanEval);
+    d.mulai = o.mulai === true || sudahDipakai(d);
     return d;
   }
 
@@ -799,14 +804,15 @@ if (typeof document !== 'undefined') (function () {
   }
 
   /* ---------- toast ---------- */
+  const kotakToast = document.getElementById('toast'); // dipegang terus, karena isi dialog tempatnya menumpang bisa digambar ulang
   let jam;
   function toast(pesan, batal) {
-    const t = $('toast');
+    const t = kotakToast;
     t.innerHTML = `<span>${esc(pesan)}</span>${batal ? '<button class="tb kecil">Batalkan</button>' : ''}`;
     t.classList.add('tampil');
     // Toast harus tetap terlihat saat ada dialog terbuka.
     const d = document.querySelector('dialog[open]'); (d || document.body).appendChild(t);
-    if (batal) t.querySelector('button').onclick = () => { S = batal; t.classList.remove('tampil'); isiIpk(); gambar(); };
+    if (batal) t.querySelector('button').onclick = () => { S = batal; t.classList.remove('tampil'); $('dlgMulai').close(); isiIpk(); gambar(); };
     clearTimeout(jam); jam = setTimeout(() => t.classList.remove('tampil'), batal ? 8000 : 3600);
   }
   const salinan = () => JSON.parse(JSON.stringify(S));
@@ -831,8 +837,17 @@ if (typeof document !== 'undefined') (function () {
     const lihat = new Set();
     return [...matkulProdi(prodiAsal()), ...semuaMatkulDb].filter(x => x.kode && !/X/.test(x.kode) && !lihat.has(x.nama) && lihat.add(x.nama));
   }
-  let sunting = null, terima = null, suntingEval = null;
+  let sunting = null, terima = null, suntingEval = null, mulai = {};
   const DIALOG = {
+    // Popup awal: fakultas, departemen, semester. Satu pertanyaan per layar.
+    dlgMulai() {
+      const f = DB.FAKULTAS.find(x => x.id === mulai.f), d = f && f.departemen.find(x => x.id === mulai.d), langkah = d ? 3 : f ? 2 : 1;
+      const b = (v, t) => `<button class="tb" data-act="mulai" data-v="${v}">${esc(t)}</button>`;
+      $('dlgMulai').innerHTML = kepalaDlg('jMulai', ['Fakultas apa?', 'Departemen apa?', 'Semester berapa?'][langkah - 1]) + `<p class="ket">Langkah ${langkah} dari 3${d ? `, ${esc(d.nama)}` : ''}</p>
+        <div class="opsi-mulai${d ? ' angka-mulai' : ''}">${d ? Object.keys(d.semester).map(n => b(n, n)).join('') : f ? f.departemen.map(x => b(x.id, x.nama)).join('') : DB.FAKULTAS.map(x => b(x.id, x.nama)).join('') + b('lain', 'Fakultas lain, isi matkul sendiri')}</div>
+        ${f ? '<button class="tb kecil" data-act="mulai-kembali">Kembali</button>' : ''}`;
+      $('jMulai').tabIndex = -1; $('jMulai').focus(); // pembaca layar membacakan pertanyaan barunya
+    },
     dlgMenu() {
       const b = (act, j, d) => `<button class="menu" data-act="${act}"${d ? ` data-dialog="${d}"` : ''}>${j}</button>`;
       $('dlgMenu').innerHTML = kepalaDlg('jMenu', 'Menu') +
@@ -920,6 +935,7 @@ if (typeof document !== 'undefined') (function () {
         <div class="dlg-aksi"><button class="tb" data-act="tutup">Jangan pakai</button><button class="tb utama" data-act="pakai-terima">Pakai bobot ini</button></div>`;
     }
   };
+  const tanyaAwal = () => { mulai = {}; bukaDialog('dlgMulai'); $('jMulai').focus(); };
   function isiMuat() {
     const d = $('dlgMuat'), dep = cariProdi(d.querySelector('[name=prodi]').value);
     const lama = { sem: d.querySelector('[name=semester]'), pem: d.querySelector('[name=peminatan]') };
@@ -1021,13 +1037,20 @@ if (typeof document !== 'undefined') (function () {
     'hapus-matkul'(e) { const m = mkDari(e), dulu = salinan(); S.matkul = S.matkul.filter(x => x !== m); S.skenario.forEach(s => delete s.nilai[m.id]); delete S.cari[m.id]; gambar(); toast(`${m.nama} dihapus.`, dulu); },
     buka(e) { bukaDialog(e.dataset.dialog); },
     tutup(e) { e.closest('dialog').close(); },
+    mulai(e) {
+      const v = e.dataset.v;
+      if (v === 'lain') { $('dlgMulai').close(); return AKSI['mulai-kosong'](); }
+      if (mulai.d) { $('dlgMulai').close(); S.mulai = true; return muatSemester(mulai.f, mulai.d, +v, ''); }
+      mulai = mulai.f ? { f: mulai.f, d: v } : { f: v }; DIALOG.dlgMulai();
+    },
+    'mulai-kembali'() { mulai = mulai.d ? { f: mulai.f } : {}; DIALOG.dlgMulai(); },
     tab(e) { S.tab = e.dataset.tab; gambar(); window.scrollTo(0, 0); },
     'tambah-eval'() { if (daftarEval().length >= 60) return toast('Paling banyak 60 matkul.'); suntingEval = null; bukaDialog('dlgEval'); },
     'ubah-eval'(e) { suntingEval = e.closest('[data-ev]').dataset.ev; bukaDialog('dlgEval'); },
     'hapus-eval'() { const dulu = salinan(), k = kunciEval(); S.eval[k] = S.eval[k].filter(b => b.id !== suntingEval); $('dlgEval').close(); gambar(); toast('Matkul dihapus dari tab Evaluasi.', dulu); },
     'reset-eval'() { const dulu = salinan(); delete S.eval[kunciEval()]; gambar(); toast('Tab Evaluasi kembali ke awal.', dulu); },
     'kosongkan-nilai'() { const dulu = salinan(); S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; $('dlgMenu').close(); gambar(); toast('Semua nilai dikosongkan.', dulu); },
-    reset() { const dulu = salinan(), p = S.preset; S = keadaanAwal(); mengatur = null; S.preset = p; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
+    reset() { const dulu = salinan(), p = S.preset; S = keadaanAwal(); mengatur = null; S.preset = p; $('dlgMenu').close(); isiIpk(); gambar(); tanyaAwal(); toast('Kembali ke awal.', dulu); },
     'salin-ringkasan'() { $('dlgMenu').close(); salin(ringkasanTeks(), 'Ringkasan disalin.'); },
     cetak() { $('dlgMenu').close(); siapkanCetak(); window.print(); },
     'unduh-cadangan'() { unduh('simulasi-ips-cadangan.json', { jenis: 'cadangan', data: S }); toast('Cadangan diunduh. Isinya termasuk nilaimu, jadi simpan sendiri.'); },
@@ -1035,7 +1058,7 @@ if (typeof document !== 'undefined') (function () {
     'salin-link'() { salin($('linkBagi').value, 'Link disalin.'); },
     'pilih-berkas'() { $('berkas').value = ''; $('berkas').click(); },
     'ambang-its'() { const f = $('dlgAtur').querySelector('form'); DB.SKALA.forEach(s => { if (s.huruf !== 'E') f.elements['amb-' + s.huruf].value = s.min; }); },
-    'pakai-terima'() { const dulu = salinan(), r = terapkanPaket(terima); $('dlgTerima').close(); gambar(); toast(`${r.ubah} matkul diperbarui, ${r.tambah} ditambahkan.`, dulu); },
+    'pakai-terima'() { const dulu = salinan(), r = terapkanPaket(terima); S.mulai = true; $('dlgTerima').close(); gambar(); toast(`${r.ubah} matkul diperbarui, ${r.tambah} ditambahkan.`, dulu); },
     'hapus-preset'() { const id = $('dlgMuat').querySelector('[name=preset]').value, dulu = salinan(); S.preset = S.preset.filter(p => p.id !== id); simpan(); isiMuat(); toast('Preset dihapus.', dulu); },
     'mulai-kosong'() { const dulu = salinan(); S.matkul = []; S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; S.asal = { fakultas: 'custom', departemen: '', semester: S.asal.semester }; $('dlgMuat').close(); gambar(); toast('Daftar dikosongkan.', dulu); },
     gandakan(e) {
@@ -1168,9 +1191,11 @@ if (typeof document !== 'undefined') (function () {
     const galat = FORM[f.dataset.form](f, ev.submitter), g = f.querySelector('[data-galat]');
     if (typeof galat === 'string') { g.textContent = galat; g.hidden = false; return; }
     f.closest('dialog').close(); gambar();
-    const t = $('toast'); if (t.parentNode !== document.body) document.body.appendChild(t);
+    const t = kotakToast; if (t.parentNode !== document.body) document.body.appendChild(t);
   });
-  document.addEventListener('close', ev => { const t = $('toast'); if (ev.target.contains && ev.target.contains(t)) document.body.appendChild(t); }, true);
+  document.addEventListener('close', ev => {
+    if (ev.target.id === 'dlgMulai' && !S.mulai) { S.mulai = true; simpan(); }
+    const t = kotakToast; if (ev.target.contains && ev.target.contains(t)) document.body.appendChild(t); }, true);
 
   async function bacaBerkas(b) {
     if (!b) return;
@@ -1194,5 +1219,6 @@ if (typeof document !== 'undefined') (function () {
   perbaruiSks();
   const diperbarui = perbaruiBobot();
   isiIpk(); tampilCumlaude(); tampilHukum(); gambar(); cekLink();
+  if (!S.mulai && !document.querySelector('dialog[open]')) tanyaAwal();
   if (diperbarui) toast(`Bobot ${diperbarui} matkul diperbarui dari catatan kelas.`);
 })();
