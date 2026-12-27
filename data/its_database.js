@@ -57,22 +57,16 @@
   // Batas IPK mengikuti Panduan Dosen Wali: harus DI ATAS 2,00.
   const EVALUASI = { ipk: 2, mepet: 2.25, sksBebasE: 18, sksPersiapan: 36, ipUlang: 3.25 };
 
-  // [isi, pasal, pasti?]
+  // [judul, isi, pasal]. Hanya yang sudah dicocokkan dengan naskah.
   const HUKUM = [
-    ['Akhir semester 2: IPK cukup dan minimal 18 dari 36 SKS bebas nilai E. Kalau tidak, statusnya percobaan.', 'Pasal 69 (1) huruf a angka 1', true],
-    ['IPK tepat 2,00: aplikasi ikut Panduan Dosen Wali (harus di atas 2,00). Naskah peraturannya menulis minimal 2,00.', 'Panduan Dosen Wali 5.2', false],
-    ['Akhir semester 4: semua 36 SKS Tahap Persiapan selesai, paling rendah C.', 'Pasal 69 (1) huruf a angka 2', true],
-    ['Tidak memenuhi evaluasi Tahap Persiapan bisa membuat studi berhenti, lewat Keputusan Rektor.', 'Pasal 75 (1) huruf c dan (2)', true],
-    ['Lama status percobaan dan cara keluarnya tidak ditemukan di naskah.', 'Tanya dosen wali', false],
-    ['Sudah lulus Tahap Persiapan: tidak boleh mengulang matkulnya.', 'Pasal 70 (2)', true],
-    ['Kecuali IP Tahap Persiapan di atas 3,25 dan masih di semester 4.', 'Pasal 70 (3)', true],
-    ['Pasal 70 (3) merujuk “ayat (6)” yang tidak ada di pasal itu.', 'Pasal 70 (3)', false],
-    ['Matkul yang diulang memakai nilai terakhir, jadi bisa turun.', 'Pasal 64 (14)', true],
-    ['Semester 1 dan 2 maksimal 20 SKS. Setelahnya 18, 20, 22, atau 24 SKS sesuai IPS sebelumnya.', 'Pasal 51 (1) dan (2)', true],
-    ['Semester Antara: paling banyak sekali setahun dan 9 SKS.', 'Pasal 33', true],
-    ['Cuti baru bisa setelah 2 semester (kecuali hamil atau berobat) dan tidak dihitung masa studi.', 'Pasal 72 (3), Pasal 74 (1) dan (9)', true],
-    ['Pengaruh cuti ke jadwal evaluasi tidak ditemukan di naskah.', 'Tanya dosen wali', false],
-    ['Nilai E dan Tunda dihitung 0 di sini supaya hati-hati. Naskah hanya menyebut matkul yang lulus, dan tidak mengatur Tunda.', 'Pasal 68 (4) sampai (6)', false]
+    ['Evaluasi sem 2', 'IPK cukup dan min. 18 dari 36 SKS bebas E. Kalau tidak, status percobaan.', 'Pasal 69 (1)a.1'],
+    ['Evaluasi sem 4', '36 SKS Tahap Persiapan selesai, nilai min. C.', 'Pasal 69 (1)a.2'],
+    ['Risiko DO', 'Gagal evaluasi Tahap Persiapan bisa berujung studi berhenti lewat Keputusan Rektor.', 'Pasal 75 (1)c dan (2)'],
+    ['Mengulang', 'Sudah lulus Tahap Persiapan, matkulnya tidak boleh diulang. Kecuali IP di atas 3,25 dan masih di sem 4.', 'Pasal 70 (2) dan (3)'],
+    ['Nilai ulangan', 'Yang dipakai nilai terakhir, jadi bisa turun.', 'Pasal 64 (14)'],
+    ['Batas SKS', 'Sem 1–2 maks. 20. Sem 3 ke atas ikut IPS: 18, 20, 22, atau 24.', 'Pasal 51 (1) dan (2)'],
+    ['Semester Antara', 'Maks. 1× setahun dan 9 SKS.', 'Pasal 33'],
+    ['Cuti', 'Bisa setelah 2 semester (kecuali hamil atau berobat), tidak dihitung masa studi.', 'Pasal 72 (3), 74 (1) dan (9)']
   ];
 
   // Pasal 77 ayat (2) huruf a, program sarjana. Dibaca dari hasil pindaian.
@@ -1191,7 +1185,7 @@
     TI234629|Pemodelan Sistem|3
     TI234630|Manajemen Rantai Pasok|3
     -|Pilihan 3|3
-    #7 22
+    #7 21
     UG23490X|Agama|2
     UG234914|Bahasa Inggris|2
     UG234911|Pancasila|2
@@ -1200,7 +1194,7 @@
     TI234733|Sistem Industri Berkelanjutan|2
     TI234734|Perancangan Industri|3
     -|Pilihan 4|3
-    -|Pengayaan|3|SKS-nya kosong di halaman resmi. myITS Handbook malah mencatat TI234736 (4 SKS) di semester ini. Cek FRS.
+    -|Pengayaan|2
     #8 6
     TI234835|Tugas Akhir|6`);
 
@@ -1541,7 +1535,7 @@
     UG234913|Kewarganegaraan|2
     EF234601|Pemrograman Perangkat Bergerak|3
     EF234602|Interaksi Manusia dan Komputer|3
-    EF234622|Capstone Project|3|Buku modul prodi menulis 3 SKS, myITS Handbook 4 SKS dengan nama Proyek Industri.
+    -|Pilihan bidang keahlian|3
     EF234603|Kerja Praktik|4
     #7 20
     UG234912|Bahasa Indonesia|2
@@ -2892,7 +2886,7 @@
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-27b', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-27c', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
