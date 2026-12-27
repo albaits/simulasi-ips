@@ -145,10 +145,10 @@ const Hitung = (function () {
   }
 
   // Level warna dari IPS yang tampil di layar: 5 paling aman, 1 paling rawan. 0 = belum ada nilai.
-  function level(ips, adaE) {
+  function level(ips) {
     if (ips === null) return 0;
     const v = Math.floor(bersih(ips * 100) + 0.5) / 100;
-    return adaE || v < 2 ? 1 : v < 2.5 ? 2 : v < 3 ? 3 : v < 3.5 ? 4 : 5;
+    return v < 2 ? 1 : v < 2.5 ? 2 : v < 3 ? 3 : v < 3.5 ? 4 : 5;
   }
 
   /*
@@ -484,8 +484,10 @@ if (typeof document !== 'undefined') (function () {
   // Warna aksen mengikuti level IPS. Kilat sekali saja saat IPS baru jatuh di bawah 2,00 atau ada E baru.
   let suasanaLalu = null;
   function tampilSuasana(R, bolehKilat) {
-    const e = adaE(R), rendah = R.ips !== null && Hitung.level(R.ips, false) === 1;
-    document.documentElement.dataset.level = Hitung.level(R.ips, e > 0);
+    const e = adaE(R), lvl = Hitung.level(R.ips), rendah = lvl === 1, akar = document.documentElement;
+    akar.dataset.level = lvl;
+    // Rona 4 (merah) di IPS 2,00 ke bawah, kuning di tengah, 144 (hijau) di 4,00.
+    akar.style.setProperty('--rona', Math.round(4 + Math.max(0, (R.ips || 0) - 2) * 70));
     if (S.tema === 'gelap' && bolehKilat && suasanaLalu && ((rendah && !suasanaLalu.rendah) || e > suasanaLalu.e)) {
       const b = document.body; b.classList.remove('kilat'); void b.offsetWidth; b.classList.add('kilat');
     }

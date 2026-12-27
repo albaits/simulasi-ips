@@ -9,18 +9,15 @@
   --teks: #e6ecea; --redup: #8fa19c;
   --biru: #8cc3aa; --biru-isi: #1f5e45; --biru-teks: #e6ecea; --isi-utama: linear-gradient(135deg, #1f5e45, #143d2e);
   --emas: #d6b56a; --salah: #e58f86; --aman: #7dbb9c;
-  /* Warna grade: zamrud untuk tinggi, tembaga untuk rendah. Hurufnya selalu ikut ditulis. */
-  --gA: #6fb596; --gAB: #8fc0a4; --gB: #aebf9a; --gBC: #c6bb85; --gC: #d0a964; --gD: #c98658; --gE: #c9695f;
+  /* Warna grade: hijau untuk tinggi, kuning di tengah, merah untuk rendah. Hurufnya selalu ikut ditulis. */
+  --gA: #3fbf7f; --gAB: #7fc877; --gB: #b9cb5c; --gBC: #e3cb4c; --gC: #e8ae48; --gD: #e18145; --gE: #de5c51;
   --g-teks: #0b1110;
   --aksen: #a9b8b3;
   --badan: "Inter", system-ui, sans-serif; --judul: "Chakra Petch", "Inter", sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
-[data-tema="gelap"][data-level="5"] { --aksen: #7dbb9c; }
-[data-tema="gelap"][data-level="4"] { --aksen: #a9bf94; }
-[data-tema="gelap"][data-level="3"] { --aksen: #d6b56a; }
-[data-tema="gelap"][data-level="2"] { --aksen: #d4925f; }
-[data-tema="gelap"][data-level="1"] { --aksen: #df7a70; }
+html:not([data-level="0"]) { --aksen: hsl(var(--rona) 72% 55%); }
+[data-tema="terang"]:not([data-level="0"]) { --aksen: hsl(var(--rona) 85% 29%); }
 [data-tema="terang"] {
   --latar: #e9edf0;
   --panel: #ffffff;
@@ -35,7 +32,7 @@
   --salah: #ac2c1c;
   --aman: #14684a;
   --tepi: #6d7b88; --isi-utama: #0b62aa; --biru-teks: #ffffff; --aksen: #07599d;
-  --gA: #5aa7ee; --gAB: #74bfdc; --gB: #7fcab4; --gBC: #bccb82; --gC: #e6b95c; --gD: #e59358; --gE: #e27a6d;
+  --gA: #3fbf7f; --gAB: #7fc877; --gB: #b9cb5c; --gBC: #e3cb4c; --gC: #e8ae48; --gD: #e18145; --gE: #de5c51;
   color-scheme: light;
 }
 
