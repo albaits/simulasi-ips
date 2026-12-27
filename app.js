@@ -227,6 +227,7 @@ if (typeof document !== 'undefined') (function () {
   const komponenBaru = (nama, bobot, n, ambil, lulus) => ({ id: idBaru(), nama, bobot, n: n || 1, ambil: ambil === 'besar' ? 'besar' : 'rata', lulus: typeof lulus === 'number' ? lulus : null });
   const semuaMatkulDb = DB.FAKULTAS.flatMap(f => f.departemen).flatMap(d => [...Object.values(d.semester).flatMap(s => [...s.matkul, ...Object.values(s.peminatan || {}).flat()]), ...(d.pilihan || [])]);
   const prodiAsal = () => { const f = DB.FAKULTAS.find(x => x.id === S.asal.fakultas); return f && f.departemen.find(x => x.id === S.asal.departemen); };
+  const aturanSendiri = () => !!(prodiAsal() || {}).aturanSendiri; // prodi di luar Peraturan Rektor 33/2025
   const matkulProdi = d => d ? [...Object.values(d.semester).flatMap(s => [...s.matkul, ...Object.values(s.peminatan || {}).flat()]), ...(d.pilihan || [])] : [];
   // Bobot kelas hanya berlaku di prodinya, karena kode seperti SM234101 dipakai banyak prodi.
   const bobotKelas = m => { const d = m.kode && matkulProdi(prodiAsal()).find(x => x.kode === m.kode); return d ? d.kelas : null; };
@@ -235,7 +236,7 @@ if (typeof document !== 'undefined') (function () {
   function matkulBaru(o) {
     const kls = !o.komponen && o.kelas;
     return {
-      id: idBaru(), kode: teks(o.kode, 16), nama: teks(o.nama, 80) || 'Matkul baru', sks: batasi(o.sks, 0, 12, 2),
+      id: idBaru(), kode: teks(o.kode, 16), nama: teks(o.nama, 80) || 'Matkul baru', sks: batasi(o.sks, 0, 24, 2),
       status: o.status || 'manual', catatan: teks(o.catatan, 300), sumber: kls ? 'kelas' : o.sumber || 'contoh',
       hitung: 'ya', ulang: null, ambang: null, bulat: null,
       komponen: o.komponen ? o.komponen.map(k => komponenBaru(...k)) : kls ? kls.komponen.map(k => komponenBaru(...k)) : dariContoh(o.jenis)
@@ -290,7 +291,7 @@ if (typeof document !== 'undefined') (function () {
   const hurufSah = (h, tunda) => HURUF.includes(h) || (tunda && h === 'T') ? h : null;
   function rapikanEval(b) {
     b = b || {}; const sem = Math.round(batasi(b.sem, 1, 4, 1));
-    return { id: idSah(b.id) ? b.id : idBaru(), kode: teks(b.kode, 16), nama: teks(b.nama, 80) || 'Matkul', sks: batasi(b.sks, 0, 12, 2), sem, tp: b.tp === true,
+    return { id: idSah(b.id) ? b.id : idBaru(), kode: teks(b.kode, 16), nama: teks(b.nama, 80) || 'Matkul', sks: batasi(b.sks, 0, 24, 2), sem, tp: b.tp === true,
       g: hurufSah(b.g, true), p: hurufSah(b.p), g2: hurufSah(b.g2), s2: Math.round(batasi(b.s2, sem, 4, Math.min(4, sem + 2))) };
   }
   // Data dari sebelum ada popup awal: kalau sudah berisi sesuatu, pemiliknya tidak ditanya lagi.
@@ -401,7 +402,7 @@ if (typeof document !== 'undefined') (function () {
     if (!Array.isArray(a)) throw new Error('bentuk');
     return a.slice(0, 40).map(m => {
       if (!Array.isArray(m) || !Array.isArray(m[3])) throw new Error('bentuk');
-      return [teks(m[0], 16), teks(m[1], 80) || 'Matkul', batasi(m[2], 0, 12, 2),
+      return [teks(m[0], 16), teks(m[1], 80) || 'Matkul', batasi(m[2], 0, 24, 2),
         m[3].slice(0, 15).map(k => [teks(k[0], 40) || 'Komponen', Hitung.bersih(batasi(k[1], 0, 100, 0)), Math.round(batasi(k[2], 1, 20, 1)), k[3] === 'besar' ? 'besar' : 'rata', typeof k[4] === 'number' ? batasi(k[4], 0, 100, null) : null])];
     });
   }
@@ -661,7 +662,8 @@ if (typeof document !== 'undefined') (function () {
     $('panelRingkas').innerHTML = `${n ? `<div class="sebar" role="img" aria-label="${ada.map(h => `${h} ${jumlah[h]} SKS`).join(', ')}">${ada.map(h => `<span class="${kelasGrade(h)}" style="flex:${jumlah[h]}"><b>${h}</b><small>${angka(jumlah[h])} SKS</small></span>`).join('')}</div>` : ''}
       <dl class="fakta"><div><dt>Perkiraan IPS</dt><dd class="besar">${ip2(R.ips)}</dd></div>
       <div><dt>SKS yang sudah ada nilainya</dt><dd>${angka(R.sks)} dari ${angka(R.sksTotal)}</dd></div>
-      <div><dt>Batas SKS semester ${sem}</dt><dd>${bs.sks === null ? '–' : `${bs.sks} SKS`}</dd></div></dl>`;
+      ${aturanSendiri() ? '' : `<div><dt>Batas SKS semester ${sem}</dt><dd>${bs.sks === null ? '–' : `${bs.sks} SKS`}</dd></div>`}</dl>`;
+    $('cumlaude').parentElement.hidden = aturanSendiri();
     // Skenario: ketuk untuk melihatnya di seluruh halaman.
     $('panelBanding').innerHTML = R.ips === null ? '' : `<h3>Kalau nilai sisanya berubah</h3><div class="banding" role="group" aria-label="Skenario">${S.skenario.map(s => {
       const r = s === R.sk ? R : hitungSkenario(s), aktif = s.id === S.aktif;
@@ -720,6 +722,9 @@ if (typeof document !== 'undefined') (function () {
   }
   let bukaSem = null, tanya = { id: null, t: 'B', kini: null };
   function tampilEval() {
+    const luar = aturanSendiri();
+    ['kejar', 'ulangEval'].forEach(id => { $(id).hidden = luar; }); $('hukum').parentElement.hidden = luar; document.querySelector('.isi-eval').hidden = luar;
+    if (luar) { $('lampu').innerHTML = `<article class="panel l-kosong"><h3>${esc(prodiAsal().nama)}</h3><p>Punya peraturan akademik sendiri, jadi evaluasi ini tidak berlaku. Tanya dosen walimu.</p></article>`; return; }
     const A = aturanEval(), B = barisEval(), e = { 2: Hitung.evaluasi(B, 2, A), 4: Hitung.evaluasi(B, 4, A) }, semBaru = Math.min(4, S.asal.semester);
     if (!bukaSem) bukaSem = new Set([semBaru]);
     const adaPerkiraan = daftarEval().some(b => !b.g && b.p);
@@ -844,7 +849,7 @@ if (typeof document !== 'undefined') (function () {
       const f = DB.FAKULTAS.find(x => x.id === mulai.f), d = f && f.departemen.find(x => x.id === mulai.d), langkah = d ? 3 : f ? 2 : 1;
       const b = (v, t) => `<button class="tb" data-act="mulai" data-v="${v}">${esc(t)}</button>`;
       $('dlgMulai').innerHTML = kepalaDlg('jMulai', ['Fakultas apa?', 'Departemen apa?', 'Semester berapa?'][langkah - 1]) + `<p class="ket">Langkah ${langkah} dari 3${d ? `, ${esc(d.nama)}` : ''}</p>
-        <div class="opsi-mulai${d ? ' angka-mulai' : ''}">${d ? Object.keys(d.semester).map(n => b(n, n)).join('') : f ? f.departemen.map(x => b(x.id, x.nama)).join('') : DB.FAKULTAS.map(x => b(x.id, x.nama)).join('') + b('lain', 'Fakultas lain, isi matkul sendiri')}</div>
+        <div class="opsi-mulai${d ? ' angka-mulai' : ''}">${d ? Object.keys(d.semester).map(n => b(n, n)).join('') : f ? f.departemen.map(x => b(x.id, x.nama)).join('') : DB.FAKULTAS.map(x => b(x.id, x.nama)).join('') + b('lain', 'Lainnya')}</div>
         ${f ? '<button class="tb kecil" data-act="mulai-kembali">Kembali</button>' : ''}`;
       $('jMulai').tabIndex = -1; $('jMulai').focus(); // pembaca layar membacakan pertanyaan barunya
     },
@@ -963,6 +968,7 @@ if (typeof document !== 'undefined') (function () {
 
   /* ---------- keluaran: teks, berkas, cetak ---------- */
   function ringkasEval() {
+    if (aturanSendiri()) return [];
     const A = aturanEval(), B = barisEval();
     return [2, 4].map(n => { const e = Hitung.evaluasi(B, n, A); return `Evaluasi akhir semester ${n}: ${LAMPU[e.status]}${e.ipk === null ? '' : ` (IPK ${ip2(e.ipk)}, ${n === 2 ? `${angka(e.bebasE)} SKS bebas E` : `${angka(e.sksC)} dari ${A.sksPersiapan} SKS minimal C`}${e.tpKosong ? `, ${angka(e.tpKosong)} SKS belum ada nilainya` : ''})`}`; });
   }
@@ -991,8 +997,8 @@ if (typeof document !== 'undefined') (function () {
       <table><thead><tr><th>Kode</th><th>Mata kuliah</th><th>SKS</th><th>Komponen</th><th>Nilai</th><th>Grade</th><th>Mutu</th></tr></thead><tbody>${R.baris.map(({ m, h }) => `<tr><td>${esc(m.kode)}</td><td>${esc(m.nama)}</td><td>${angka(m.sks)}</td>
       <td>${isian(R.sk, m).map(k => `${esc(k.nama)} ${angka(k.bobot)}%: ${k.nilai.map(v => v === null ? '–' : angka(v)).join(' / ')}`).join('<br>')}</td>
       <td>${h.langsung ? '' : h.akhir === null ? '–' : `${nilaiAkhir(h.akhir)}${h.akhir === h.mentah ? '' : `<br><small>mentah ${nilaiAkhir(h.mentah)}</small>`}`}</td><td>${m.hitung !== 'ya' ? 'tidak dihitung' : h.grade ? h.grade.huruf : '–'}</td><td>${m.hitung === 'ya' && h.grade ? angka(m.sks * h.grade.indeks) : '–'}</td></tr>`).join('')}</tbody></table>
-      <h2>Evaluasi Tahap Persiapan</h2><p>${ringkasEval().join('<br>')}</p>
-      <table><thead><tr><th>Sem</th><th>Mata kuliah</th><th>SKS</th><th>Grade</th><th>Mengulang</th></tr></thead><tbody>${daftarEval().filter(b => b.g || b.p).map(b => `<tr><td>${b.sem}</td><td>${esc(b.nama)}</td><td>${angka(b.sks)}</td><td>${b.g === 'T' ? 'Tunda' : b.g || `${b.p} (perkiraan)`}</td><td>${b.g2 ? `${b.g2} (sem ${b.s2})` : '–'}</td></tr>`).join('')}</tbody></table>
+      ${aturanSendiri() ? '' : `<h2>Evaluasi Tahap Persiapan</h2><p>${ringkasEval().join('<br>')}</p>
+      <table><thead><tr><th>Sem</th><th>Mata kuliah</th><th>SKS</th><th>Grade</th><th>Mengulang</th></tr></thead><tbody>${daftarEval().filter(b => b.g || b.p).map(b => `<tr><td>${b.sem}</td><td>${esc(b.nama)}</td><td>${angka(b.sks)}</td><td>${b.g === 'T' ? 'Tunda' : b.g || `${b.p} (perkiraan)`}</td><td>${b.g2 ? `${b.g2} (sem ${b.s2})` : '–'}</td></tr>`).join('')}</tbody></table>`}
       <p>${new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}. Perkiraan, bukan dokumen atau nilai resmi ITS. Bobot yang masih contoh: ${S.matkul.filter(m => m.sumber === 'contoh').map(m => esc(m.nama)).join(', ') || 'tidak ada'}.</p>`;
   }
   window.addEventListener('beforeprint', siapkanCetak);
@@ -1144,7 +1150,7 @@ if (typeof document !== 'undefined') (function () {
     eval(f) {
       const x = f.elements, sks = baca(x.sks.value), nama = teks(x.nama.value), sem = +x.sem.value;
       if (!nama) return 'Isi nama matkulnya.';
-      if (sks === null || isNaN(sks) || sks < 0 || sks > 12) return 'SKS harus angka 0 sampai 12.';
+      if (sks === null || isNaN(sks) || sks < 0 || sks > 24) return 'SKS harus angka 0 sampai 24.';
       if (x.g2.value && +x.s2.value < sem) return 'Semester mengulang tidak bisa sebelum semester matkulnya.';
       const a = daftarEval(), i = a.findIndex(b => b.id === suntingEval), b = rapikanEval({ ...a[i], nama, sks, kode: x.kode.value, sem, tp: x.tp.checked, g2: x.g2.value, s2: +x.s2.value });
       if (i < 0) a.push(b); else a[i] = b;
@@ -1157,7 +1163,7 @@ if (typeof document !== 'undefined') (function () {
     matkul(f) {
       const x = f.elements, sks = baca(x.sks.value), nama = teks(x.nama.value);
       if (!nama) return 'Isi nama matkulnya.';
-      if (sks === null || isNaN(sks) || sks < 0 || sks > 12) return 'SKS harus angka 0 sampai 12.';
+      if (sks === null || isNaN(sks) || sks < 0 || sks > 24) return 'SKS harus angka 0 sampai 24.';
       const amb = bacaAmbang(f, null); if (amb === undefined) return 'Batas huruf harus angka 0–100 dan urut turun dari A ke D.';
       let m = sunting ? cariMatkul(sunting) : null; const baru = !m;
       if (baru) { m = matkulBaru({ kode: x.kode.value, nama, sks, jenis: x.jenis.value }); S.matkul.push(m); S.buka = m.id; }
