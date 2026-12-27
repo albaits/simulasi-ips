@@ -217,7 +217,7 @@
       const [kode, nama, sks, alasan] = baris.split('|');
       const slot = /pilihan|pengayaan/i.test(nama) && tujuan !== hasil.pilihan;
       const catatan = alasan || (nama === 'Agama' ? 'Kode menyesuaikan agama yang diambil.' : slot ? 'Matkul pilihan. Ganti dengan yang kamu ambil.' : '');
-      const jenis = /tugas akhir|skripsi|kerja prakt|capstone|perancangan arsitektur \d|praktek p|kemah kerja|kuliah lapangan|tugas desain|internship|magang/i.test(nama) ? 'proyek'
+      const jenis = /tugas akhir|proyek akhir|skripsi|kerja prakt|capstone|perancangan arsitektur \d|praktek p|kemah kerja|kuliah lapangan|tugas desain|internship|magang/i.test(nama) ? 'proyek'
         : /^(SF|SK)234[12]0/.test(kode) && +sks >= 4 ? 'praktikum' : 'teori';
       const status = !catatan ? 'ok' : !alasan || alasan[0] === '~' ? 'slot' : 'cek'; // "~" = pilihan, bukan data yang diragukan
       tujuan.push(mk(kode === '-' ? '' : kode, nama, +sks, jenis, status, catatan.replace(/^~/, '')));
@@ -2848,12 +2848,1149 @@
     EI234942|Manajemen Pertumbuhan Startup|3
     EI234943|Strategi Rantai Nilai Global|3`);
 
+  /* ---------- FDKBD ---------- */
+  const hb = id => 'https://handbook.its.ac.id/prodi/' + id;
+  const BISDIG = prodi('bisdig', 'Bisnis Digital', hb('D3DCA087-789A-4BB5-B885-82C7EFAA31EC'), '', `
+    #1 17
+    DG234101|Pengantar Bisnis|3
+    DG234102|Pengantar Ekonomi|4
+    DG234103|Pengantar Sistem Digital|3
+    DG234104|Akuntansi Finansial|3
+    DW234101|Design Thinking|2
+    SM234152|Matematika|2
+    #2 19
+    DG234201|Berpikir Sistem|3
+    DG234202|Manajemen Pemasaran|3
+    DG234203|Manajemen Operasional|3
+    DG234204|Manajemen Keuangan|3
+    DG234205|Manajemen Organisasi dan Sumber Daya Manusia|3
+    DG234206|Penciptaan Usaha Baru|4
+    #3 20
+    DG234301|Aspek Hukum dalam Bisnis|3
+    DG234302|Statistika untuk Bisnis|3
+    DG234303|Etika Bisnis|2
+    DG234304|Komunikasi Bisnis|3
+    DG234305|Pemrograman untuk Bisnis|3
+    DG234306|Desain Pengalaman Pengguna dan Aplikasi|3
+    DG234307|Pemasaran Digital|3
+    #4 21
+    DG234401|Sistem Basis Data|3
+    DG234402|Pemodelan Kuantitatif untuk Bisnis|3
+    DG234403|Manajemen Proyek|3
+    DG234404|Akuntansi Manajerial|3
+    DG234405|Manajemen Strategis|3
+    DG234406|Artificial Intelligence and Internet of Things|3
+    DG234407|Bisnis Internasional|3
+    #5 21
+    DG234501|Valuasi Bisnis dan Teknologi|3
+    DG234502|Inovasi dan Pengembangan Produk Baru|3
+    DG234503|Komunikasi Pemasaran Terpadu|3
+    DG234504|Metode Penelitian untuk Bisnis|3
+    DG234505|Retail and E-Commerce|3
+    DG234506|Teknologi Finansial|3
+    DG234507|Pemrograman Web dan Mobile|3
+    #6 20
+    DG234601|Seminar|3
+    DG234602|Konsultasi Bisnis|4
+    DG234603|Analitika Bisnis|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|3
+    #7 20
+    DG234701|Kerja Praktik|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pengayaan|3
+    #8 6
+    DG234801|Tugas Akhir|6
+    #P
+    DG234911|Manajemen Rantai Pasok|3
+    DG234921|Manajemen Investasi dan Portofolio|3
+    DG234931|Manajemen Merek|3
+    DG234942|Manajemen Perubahan|3
+    DG234922|Manajemen Keuangan Internasional|3
+    DG234932|Riset Pemasaran|3
+    DG234933|Manajemen Hubungan Pelanggan|3
+    DG234941|Manajemen Kinerja|3
+    DG234943|Manajemen Pengetahuan|3
+    DG234944|Manajemen Antar Budaya|3
+    DG234951|Kewirausahaan Sosial|4
+    DG234961|Sains Data|3`);
+
+  const INTERIOR = prodi('interior', 'Desain Interior', 'https://www.its.ac.id/interior/id/akademik/kurikulum-2/', '', `
+    #1 18
+    DI234101|Dasar Desain dan Artistik Interior|4
+    DI234102|Gambar Perspektif Interior|4
+    DI234103|Dasar Gambar Teknik|3
+    DI234104|Sejarah Desain|3
+    DI234105|Teknik Presentasi|2
+    DW234101|Design Thinking|2
+    #2 18
+    DI234201|Residential Design|5
+    DI234202|Gambar Teknik Interior|3
+    DI234203|Metodologi Desain|2
+    DI234204|Ergonomi Interior|3
+    DI234205|Statistika Interior|2
+    SM234151|Matematika|3
+    #3 21
+    DI234301|Hospitality Design|5
+    DI234302|Desain Furnitur Multifungsi|4
+    DI234303|Perilaku Manusia dalam Desain Interior|3
+    DI234304|Interior Computer Graphic Presentation|3
+    DI234305|Visual Merchandising|3
+    DI234306|Azas Desain Universal|3
+    #4 21
+    DI234401|Office & Commercial Space Design|5
+    DI234402|Desain Furnitur Terintegrasi|4
+    DI234403|Metodologi Riset Interior|3
+    DI234404|Interior Computer Aided Documentation|3
+    DI234405|Estetika dan Semiotika Desain|3
+    DI234406|Struktur dan Konstruksi Interior|3
+    #5 20
+    DI234501|Health Space Design|5
+    DI234502|Manajemen Proyek Konstruksi|3
+    DI234503|Desain Nusantara|3
+    DI234504|Interior Physical Performance|3
+    DI234505|Interior Digital Fabrication|3
+    -|Pilihan 1|3
+    #6 20
+    DI234601|Desain Asesoris|3
+    DI234602|Branding and Marketing Interior|3
+    DI234603|Desain Lingkungan Bina Berkelanjutan|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pilihan 2|3
+    #7 20
+    DI234701|Tourism Design|4
+    DI234702|Proposal Tugas Akhir|3
+    DI234703|Kerja Praktek Profesi|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pengayaan|3
+    #8 6
+    DI234801|Tugas Akhir|6
+    #P
+    DI234506|Azas Desain Islami|3
+    DI234508|Startup Interior|3
+    DI234509|Fotografi Digital Interior|3
+    DI234510|Akustik Ruang|3
+    DI234511|Dekorasi Interior|3
+    DI234605|Desain Tekstil Interior|3
+    DI234507|Taman Indoor|3
+    DI234606|Interior User Experience|3
+    DI234607|Desain Interior Transportasi Maritim|3
+    UG234917|Kuliah Kerja Nyata Tematik|3`);
+
+  const DKV = prodi('dkv', 'Desain Komunikasi Visual', 'https://www.its.ac.id/dkv/id/akademik/program-studi/kurikulum/', '', `
+    #1 18
+    DV234101|Dasar Desain Komunikasi Visual 2D|6
+    DV234102|Gambar Bentuk|4
+    DV234103|Ilmu Komunikasi|3
+    DV234104|Sejarah Desain Komunikasi Visual|3
+    DW234106|Design Thinking|2
+    #2 18
+    DV234201|Dasar Desain Komunikasi Visual 3D|6
+    DV234202|Gambar Teknik|3
+    DV234203|Tipografi|3
+    DV234204|Studi Kreatifitas|3
+    SM234151|Matematika|3
+    #3 20
+    DV234301|DKV Fungsi Komunikasi Visual|6
+    DV234302|Komunikasi Marketing dan Periklanan|3
+    DV234303|Metodologi Riset|2
+    DV234304|Videografi|3
+    DV234305|Penulisan Kreatif|3
+    DV234306|Fotografi|3
+    #4 20
+    DV234401|DKV Teknologi|6
+    DV234402|Desain Pengalaman Pengguna|3
+    DV234403|Ilustrasi Digital|4
+    DV234404|Teknologi Grafika|3
+    DV234405|Game Studies|2
+    DV234406|Budaya Visual|2
+    #5 20
+    DV234501|DKV Sosial Budaya|6
+    DV234509|Motion Grafis|4
+    DV234510|Etika Bisnis|3
+    DV234511|Branding|3
+    -|Pilihan 1|4
+    #6 20
+    DV234601|DKV Kewirausahaan Kreatif|6
+    DV234609|Manajemen Desain|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 2|4
+    #7 20
+    DV234701|DKV Komprehensif|6
+    DV234702|Kerja Praktek|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pengayaan|3
+    #8 8
+    DV234801|Tugas Akhir|8
+    #P
+    DV234502|Komik dan Novel Grafis|4
+    DV234503|Digital Content Creation|4
+    DV234504|Corporate Branding|4
+    DV234505|Arcade Game|4
+    DV234506|Komputer Grafis Animasi|4
+    DV234507|Fotografi Eksperimen|4
+    DV234508|Desain Kemasan|4
+    DV234602|Buku Visual|4
+    DV234603|Immersive Creative Media|4
+    DV234604|Branding Kawasan|4
+    DV234605|Serious Game|4
+    DV234606|Animasi Eksperimental|4
+    DV234607|Sinematografi|4
+    DV234608|Branding Produk|4
+    DV234703|Kapita Estetika|3`);
+
+  const DESPRO = prodi('despro', 'Desain Produk', 'https://www.its.ac.id/despro/akademik/kurikulum-2/', '', `
+    #1 18
+    DP234101|Kreativitas Produk|3
+    DP234102|Sejarah Desain|3
+    DP234103|Gambar Produk 1|5
+    DP234104|Dasar Desain 1|5
+    DW234101|Design Thinking|2
+    #2 18
+    DP234205|Gambar Teknik|3
+    DP234206|Penulisan Ilmiah|2
+    DP234207|Gambar Produk 2|5
+    DP234208|Dasar Desain 2|5
+    SM234151|Matematika|3
+    #3 20
+    DP234309|Metode Desain|3
+    DP234310|Ergonomi|3
+    DP234311|Semantika Produk|3
+    DP234312|CAD|3
+    DP234313|Prototipe dan Model|3
+    DP234314|Studio Desain Produk 1|5
+    #4 20
+    DP234415|Desain Interaksi|3
+    DP234416|Bahan & Proses|3
+    DP234417|Apresiasi Desain|3
+    DP234418|CAE & Rendering|3
+    DP234419|Rekayasa Sistem Desain|3
+    DP234420|Studio Desain Produk 2|5
+    #5 19
+    DP234521|Desain dan Gaya Hidup|3
+    DP234522|Teknik Presentasi|3
+    DP234523|CAM|4
+    DP234524|Studio Desain Produk 3|6
+    -|Pilihan 1|3
+    #6 19
+    DP234631|Product Planning|2
+    DP234632|Studio Desain Produk 4|7
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 2|3
+    #7 20
+    DP234739|Manajemen Desain|3
+    DP234740|Etika Profesi|2
+    DP234741|Magang|5
+    DP234742|Pra Tugas Akhir|2
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    #8 10
+    DP234843|Seminar|2
+    DP234844|Tugas Akhir|8
+    #P
+    DP234525|Apparel|3
+    DP234526|Furniture|3
+    DP234527|Car Styling|3
+    DP234528|Perhiasan|3
+    DP234529|Toys|3
+    DP234530|Alat Kesehatan|3
+    DP234633|Desain Pengalaman Pengguna|3
+    DP234634|Desain dan Metaverse|3
+    DP234635|Militari Produk|3
+    DP234636|Fotografi Produk|3
+    DP234637|Pemasaran dan Bisnis Desain|3
+    DP234638|Desain dan Etnografi|3`);
+
+  // Handbook menaruh DB234954, DB234955, dan DB234956 sebagai wajib, tetapi silabus 2023-2028 tidak. Di sini jadi pilihan.
+  const MANBIS = prodi('manbis', 'Manajemen Bisnis', 'https://www.its.ac.id/mb/akademik/program-studi/sarjana/', '', `
+    #1 17
+    DB234101|Pengantar Manajemen Bisnis|3
+    DB234102|Akuntansi Finansial|3
+    DB234103|Pemodelan Data|4
+    DB234104|Ekonomi Mikro|3
+    DB234105|Berpikir Desain untuk Inovasi|2
+    SM234152|Matematika|2
+    #2 19
+    DB234201|Ekonomi Makro|3
+    DB234202|Manajemen Pemasaran|3
+    DB234203|Manajemen Operasional|3
+    DB234204|Manajemen Keuangan|3
+    DB234205|Manajemen Sumber Daya Manusia|3
+    DB234206|Penciptaan Usaha Baru|4
+    #3 21
+    DB234301|Sistem Informasi Bisnis|3
+    DB234302|Desain dan Perilaku Organisasi|3
+    DB234303|Aspek Hukum dalam Bisnis|3
+    DB234304|Perilaku Konsumen|3
+    DB234305|Statistika untuk Bisnis|3
+    DB234306|Kewirausahaan Sosial|4
+    DB234307|Etika Bisnis dan Tanggung Jawab Sosial Perusahaan|2
+    #4 20
+    DB234401|Metode Penelitian untuk Bisnis|3
+    DB234402|Pemodelan Kuantitatif untuk Bisnis|3
+    DB234403|Manajemen Proyek|3
+    DB234404|Akuntansi Manajerial|3
+    DB234405|Manajemen Strategis|3
+    DB234406|Kecerdasan Buatan untuk Bisnis|2
+    DB234407|Bisnis Internasional|3
+    #5 21
+    DB234501|Manajemen Investasi dan Portofolio|3
+    DB234502|Komunikasi Bisnis|3
+    DB234503|Valuasi Bisnis dan Teknologi|3
+    DB234504|Manajemen Jasa|3
+    DB234505|Manajemen Risiko dan Tata Kelola|3
+    DB234506|Manajemen Teknologi dan Inovasi|3
+    DB234507|Pemasaran Digital|3
+    #6 18
+    DB234601|Seminar|3
+    DB234602|Konsultasi Bisnis|4
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    #7 22
+    DB234701|Kerja Praktek|3
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pilihan 3|3
+    -|Pilihan 4|3
+    -|Pilihan 5 atau pengayaan|3
+    #8 6
+    DB234801|Tugas Akhir|6
+    #P
+    DB234911|Analitika Bisnis|3
+    DB234912|Manajemen Logistik dan Rantai Pasok|3
+    DB234913|Manajemen Proses Bisnis|3
+    DB234914|Pengambilan Keputusan Multi Kriteria|3
+    DB234915|Penyelesaian Masalah dalam Bisnis dan Manajemen|4
+    DB234916|Simulasi Bisnis|3
+    DB234921|Keuangan Syariah|3
+    DB234922|Keuangan Usaha Baru|3
+    DB234923|Manajemen Keuangan Internasional|3
+    DB234924|Manajemen Keuangan Pribadi|3
+    DB234925|Manajemen Perbankan|3
+    DB234926|Teknologi Finansial|3
+    DB234927|Pembiayaan Proyek|3
+    DB234931|Komunikasi Antar Budaya|3
+    DB234932|Komunikasi Pemasaran Terpadu|3
+    DB234933|Manajemen Merek|3
+    DB234934|Pemasaran Jasa|3
+    DB234935|Pemasaran Strategis|3
+    DB234936|Riset Pemasaran|3
+    DB234937|Manajemen Penjualan|3
+    DB234941|Manajemen Kinerja|3
+    DB234942|Pelatihan dan Pengembangan|3
+    DB234943|Penilaian Kinerja dan Kompensasi|3
+    DB234944|Perencanaan Sumber Daya Manusia Strategis|3
+    DB234951|Isu Kontemporer dalam Bisnis dan Manajemen|4
+    DB234952|Kepemimpinan Wirausaha|3
+    DB234953|Pembangunan Berkelanjutan|3
+    DB234954|Pengembangan Pasar untuk Kewirausahaan|3
+    DB234955|Operasional Kewirausahaan|3
+    DB234956|Keuangan Kewirausahaan|3
+    UG234917|Kuliah Kerja Nyata Tematik|3`);
+
+  const SAINSKOM = prodi('sainskom', 'Sains Komunikasi', hb('6AFBFF6E-AB70-4D17-A58F-A09ACCCDF4A4'), '', `
+    #1 18
+    DB234105|Berpikir Desain untuk Inovasi|2
+    DK234101|Dasar-Dasar Komunikasi|3
+    DK234102|Pengantar Kehumasan dan Protokoler|3
+    DK234103|Pengantar Filsafat Komunikasi|2
+    DK234104|Pengantar Sosiologi dan Antropologi|3
+    DK234105|Teknologi Informasi dan Komunikasi|3
+    SM234152|Matematika|2
+    #2 18
+    DK234206|Komunikasi Interpersonal|3
+    DK234207|Komunikasi Kelompok|3
+    DK234208|Komunikasi Organisasi dan Korporat|3
+    DK234209|Komunikasi Massa|3
+    DK234210|Kehumasan Siber|2
+    DK234211|Statistika Sosial|2
+    DK234212|Literasi Media Digital|2
+    #3 20
+    DK234313|Manajemen Hubungan Masyarakat|3
+    DK234314|Jurnalisme|3
+    DK234315|Teori Komunikasi|3
+    DK234316|Media dan Kajian Budaya|3
+    DK234317|Etika Komunikasi dan Media|3
+    DK234318|Media Siaran|2
+    DK234319|Komunikasi dan Perilaku Konsumen|3
+    #4 20
+    DK234420|Dasar-Dasar Fotografi dan Videografi|3
+    DK234421|Kebijakan dan Regulasi Media|3
+    DK234422|Gender dan Komunikasi|2
+    DK234423|Psikologi Komunikasi|2
+    DK234424|Manajemen Komunikasi Krisis|2
+    DK234425|Komunikasi Politik|3
+    DK234426|Komunikasi Bisnis|3
+    DK234427|Sains Data dalam Studi Komunikasi|2
+    #5 21
+    DK234528|Produksi Siaran|3
+    DK234529|Strategi Komunikasi|3
+    DK234530|Metodologi Penelitian Komunikasi|4
+    DK234531|Komunikasi Publik|3
+    DK234532|Netnografi|2
+    DK234533|Proyek Sains Data|3
+    DK234534|Komunikasi Antarbudaya|3
+    #6 19
+    DK234635|Kewirausahaan Media Komunikasi|3
+    DK234636|Komunikasi Global|3
+    DK234637|Kuliah Praktik Terintegrasi|3
+    DK234638|Digital Marketing and Branding|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #!6 ${TI_WAJIB}
+    #7 8
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234919|Kebudayaan dan Kebangsaan|2
+    #!7 ${TI_WAJIB}
+    #8 6
+    DK234801|Tugas Akhir|6
+    #!8 ${TI_WAJIB}
+    #P
+    DK234639|Desain Komunikasi Visual|2
+    DK234640|Videografi|2
+    DK234641|Fotografi|2
+    DK234642|Penulisan Kreatif|2
+    DK234643|Produksi Media Digital|2
+    DK234744|Produksi Berita Cetak dan Digital|2
+    DK234745|Produksi Berita dan Fitur Radio dan Televisi|2
+    DK234746|Teori Kritis|2
+    DK234747|Analisis Wacana|2
+    DK234848|Postmodernisme dan Isu-Isu Kontemporer|2
+    DK234849|Kajian Dampak Media|2`);
+
+  const STUDPEM = prodi('studpem', 'Studi Pembangunan', 'https://www.its.ac.id/sp/akademik/program-studi-s1/mk-sp/', '', `
+    #1 18
+    DB234105|Berpikir Desain untuk Inovasi|2
+    DS234101|Pengantar Studi Pembangunan|3
+    DS234102|Pengantar Sosiologi dan Antropologi|3
+    DS234103|Dasar-dasar Ilmu Politik|2
+    DS234105|Pengantar Administrasi Publik|2
+    DS234106|Pemikiran Ekonomi|2
+    DS234107|Demografi|2
+    SM234152|Matematika|2
+    #2 18
+    DS234208|Pengantar Ilmu Lingkungan|2
+    DS234209|Ekonomi Mikro|2
+    DS234210|Dasar-dasar Komunikasi|2
+    DS234211|TIK dalam Pembangunan|2
+    DS234212|Sistem Hukum Indonesia|2
+    DS234213|Statistik Deskriptif|2
+    DS234214|Sosiologi Pembangunan|3
+    DS234215|Geografi Pembangunan|3
+    #3 21
+    DS234316|Manusia dan Ruang Hidup|3
+    DS234317|Statistik Sosial|2
+    DS234318|Gender dan Pembangunan|3
+    DS234319|Infrastruktur Pembangunan|3
+    DS234320|Ekonomi Makro|2
+    DS234321|Komunikasi Pembangunan|2
+    DS234322|Kebijakan Publik dan Pembangunan|2
+    DS234323|Etika Pembangunan|2
+    DS234324|Dasar-dasar Manajemen|2
+    #4 21
+    DS234425|Pemetaan Sosial dalam Pembangunan|3
+    DS234426|CSR dan CSV|3
+    DS234427|Pendidikan Masyarakat dalam Pembangunan Berkelanjutan|3
+    DS234428|Manajemen Proyek|3
+    DS234429|Pengembangan Potensi Daerah|3
+    DS234430|Analisis Dampak Lingkungan Sosial|3
+    DS234431|Berpikir Sistem dalam Pengambilan Keputusan|3
+    #5 21
+    DS234532|Metode Penelitian Kualitatif|2
+    DS234533|Metode Penelitian Kuantitatif|2
+    DS234534|Kebijakan Maritim|2
+    DS234535|Masyarakat Berkelanjutan Teori dan Praktek|3
+    DS234536|Manajemen Pariwisata, Budaya dan Peninggalan Sejarah|3
+    DS234537|Ekonomi Publik|2
+    DS234538|Pembangunan dan Advokasi Masyarakat|3
+    DS234539|Pengembangan Teknologi Tepat Guna|2
+    DS234540|Perencanaan Pembangunan|2
+    #6 18
+    DS234641|Kerja Praktek Terintegrasi|3
+    DS234642|Metode Penulisan Ilmiah|2
+    DS234643|Kewirausahaan Sosial|3
+    DS234644|Pelibatan Masyarakat Perspektif Lintas Disiplin|3
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    #!6 ${TI_WAJIB}
+    #7 8
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    #!7 ${TI_WAJIB}
+    #8 6
+    DS234801|Tugas Akhir / Skripsi|6
+    #!8 ${TI_WAJIB}
+    #P
+    DS234645|Manajemen Keuangan Daerah|2
+    DS234746|Kajian Agraria|2
+    DS234748|Sosiologi Ekonomi|2
+    DS234749|Manajemen Sumber Daya Manusia|2
+    DS234750|Manajemen Pariwisata dan Lingkungan|2
+    DS234758|Komunikasi Antar Budaya|3
+    DS234747|Perdagangan dan Keuangan Global|2
+    DS234751|Pariwisata dan Identitas Budaya|2
+    DS234754|Perencanaan Tata Ruang Maritim dan Pengembangan Kelautan|2
+    DS234755|Ekonomi Politik|2
+    DS234759|Isu-isu Keberterimaan Teknologi dan Dimensi Budaya|3
+    DS234752|Pengelolaan Budaya Maritim|2
+    DS234753|Manajemen Inovasi|2
+    DS234756|Isu-isu Kontemporer dalam Keadilan Sosial|2
+    DS234757|Organisasi dan Kepemimpinan|2`);
+
+  /* ---------- FKK ---------- */
+  const MEDIS = '~Handbook juga mencatat versi “di Bidang Medis”, SKS-nya sama.';
+  const DOKTER = prodi('dokter', 'Kedokteran', hb('F47AC10B-58CC-4372-A567-0E02B2C3D479'), 'Kedokteran punya peraturan akademik sendiri. Cek lagi batas hurufnya.', `
+    #1 20
+    KK234101|Biologi Kedokteran|2
+    KK234102|Anatomi Manusia|5
+    KK234103|Histologi|3
+    KK234104|Scientific Enquiry and Evidence-Based Medicine|2
+    KK234105|Etik dan Profesionalisme|2
+    UG23490X|Agama|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    #2 20
+    KK234201|Fisiologi Kedokteran|5
+    KK234202|Biokimia Kedokteran|4
+    KK234203|Keterampilan Klinis A|3
+    KK234301|Mikrobiologi Klinik|2
+    KK234302|Parasitologi Klinik|2
+    UG234911|Pancasila|2
+    UG234913|Kewarganegaraan|2
+    #3 18
+    KK234204|Teknologi Kedokteran|2
+    KK234303|Patologi Anatomi|2
+    KK234304|Patologi Klinik|2
+    KK234305|Farmakologi Klinik dan Terapi|4
+    KK234307|Ilmu Kesehatan Masyarakat dan Kedokteran Pencegahan 1|3
+    KK234308|Keterampilan Klinis B|3
+    KK234310|Kegawatdaruratan Dasar|2
+    #4 19
+    KK234205|Data Sains Kedokteran|2
+    KK234306|Proposal Penelitian|3
+    KK234401|Blok Kardiovaskular|5
+    KK234402|Blok Respirasi|5
+    KK234404|Blok Tumbuh Kembang|4
+    #5 20
+    KK234501|Blok Reproduksi|5
+    KK234502|Blok Urinari|5
+    KK234503|Blok Endokrin|4
+    KK234504|Keterampilan Klinis C|3
+    KK234604|Ilmu Kesehatan Masyarakat dan Kedokteran Pencegahan 2|3
+    #6 21
+    KK234601|Blok Indra|5
+    KK234602|Blok Muskuloskeletal|5
+    KK234603|Blok Neuropsikiatri|5
+    KK234704|Sistem Pelayanan Kesehatan|3
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3|${MEDIS}
+    #7 20
+    KK234701|Blok Infeksi Tropis|5
+    KK234702|Blok Gastro-Intestinal|5
+    KK234703|Blok Hemato-Imunologi|5
+    KK234705|Blok Kegawatdaruratan Lanjut|3
+    UG234915|Kewirausahaan Berbasis Teknologi|2|${MEDIS}
+    #8 15
+    KK234801|Keterampilan Klinis Komprehensif|2
+    KK234802|Forensik dan Hukum Kedokteran|2
+    KK234803|Agama dan Aplikasinya|2
+    KK234804|Penulisan Skripsi dan Publikasi Ilmiah|5
+    -|Pilihan 1|4
+    #P
+    KK234805|Fabrikasi Digital untuk Kedokteran|4
+    KK234806|Nanomedicine|4
+    KK234807|Herbal Medicine|4
+    KK234808|Tuberculosis|4
+    KK234809|Biomolekuler|4`);
+  DOKTER.aturanSendiri = true; // Pertor 26/2024, bukan 33/2025: tanpa tab evaluasi, batas SKS, dan syarat cum laude
+
+  const MEDTECH = prodi('medtech', 'Teknologi Kedokteran', 'https://www.its.ac.id/medtech/akademik/kurikulum-dan-handbook/', '', `
+    #1 18
+    KT234101|Anatomi|3
+    KT234102|Biologi Kedokteran|3
+    KT234103|Pengantar Elektronika Medis|3
+    SF234103|Fisika Mekanika|3
+    SK234102|Kimia|3
+    SM234101|Kalkulus 1|3
+    #2 18
+    KT234201|Pengantar Penulisan Karya Ilmiah|2
+    KT234202|Fisiologi Kedokteran|3
+    KT234203|Elektronika Digital|3
+    KT234204|Algoritma dan Pemrograman Komputer|3
+    KT234205|Pengantar Teknologi Kedokteran|2
+    KT234206|Statistika|2
+    SF234203|Fisika Listrik dan Magnet|3
+    #3 21
+    KT234301|Desain Teknologi Berbantu Komputer untuk Medis|3
+    KT234303|Pengantar Sistem Internet of Things|3
+    KT234304|Pengantar Biomekanik|3
+    KT234305|Telinga dan Pendengaran|3
+    KT234306|Pengolahan Sinyal Biomedik|3
+    KT234307|Manajemen Data|3
+    KT234308|Teknologi Pencitraan Medis|3
+    #4 21
+    KT234401|Teknologi dalam Ilmu Kedokteran Medik|3
+    KT234402|Teknologi pada Bidang Keperawatan|3
+    KT234403|Critical and Design Thinking|3
+    KT234404|Pemrograman Perangkat Bergerak|3
+    KT234405|Sistem Tertanam pada Teknologi Kedokteran|3
+    KT234406|Ilmu Data Medis|3
+    KT234407|Desain Teknologi Difabel dan Alat Bantu|3
+    #5 21
+    KT234501|Teknologi dalam Ilmu Kedokteran Bedah|3
+    KT234502|Komunikasi Data Medis|3
+    KT234503|Interaksi Pasien dengan Teknologi Kedokteran|3
+    KT234505|Pembelajaran Mesin untuk Data Medis|3
+    KT234506|Purwarupa Cepat untuk Alat Kesehatan|3
+    KT234507|Visualisasi Data Medis|3
+    KT234508|Desain Teknologi Kesehatan|3
+    #6 21
+    KT234601|Metode Penelitian Teknologi Kedokteran|2
+    KT234602|Magang|3
+    UG23490X|Agama|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    #7 20
+    KT234701|Sistem Informasi Manajemen Rumah Sakit|3
+    KT234702|Tatalaksana Klinis dan Rintisan Bisnis Digital|3
+    UG234911|Pancasila|2
+    UG234912|Bahasa Indonesia|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    -|Pilihan 4|3
+    -|Pilihan 5|3
+    #8 4
+    KT234801|Tugas Akhir|4
+    #P
+    KT234610|Penggalian Data Medis|3
+    KT234611|Desain Teknologi untuk Pembelajaran|3
+    KT234612|Pemrograman Unmanned Aerial Vehicle (UAV)|3
+    KT234613|Sistem Monitoring Elektronik Kesehatan|3
+    KT234614|Big Data dalam Kesehatan|3
+    KT234615|Animasi Komputer untuk Aplikasi Medis|3
+    KT234616|Pemrograman Web untuk Aplikasi Medis|3
+    KT234617|Komputasi Biomekanika|3
+    KT234620|Teknologi untuk Lansia|3
+    KT234622|Prostesis Auditori|3
+    KT234718|Biomekanika Olahraga|3
+    KT234719|Rehabilitasi Medik|3
+    KT234721|Robotika untuk Kedokteran|3
+    KT234723|Pemodelan Kadaver Buatan|3`);
+
+  /* ---------- FAKULTAS VOKASI ---------- */
+  // Magang dipilih salah satu: 14, 17, atau 20 SKS. Dipakai yang membuat totalnya 144.
+  const MAGANG = '~Ada juga paket magang dengan SKS lain. Ubah kalau punyamu beda.';
+  const LOGISTIK = prodi('logistik', 'Analitika Logistik Terapan', hb('63F4CE53-17D4-4339-A83E-87E4461FEA36'), '', `
+    #1 17
+    UG23490X|Agama|2
+    VA231101|Algoritma dan Pemrograman|3
+    VA231102|Pengantar Analitika Data|3
+    VA231103|Pengantar Sistem Logistik|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    #2 19
+    UG234911|Pancasila|2
+    VA231204|Pemrograman Web|3
+    VA231205|Teknik Pengukuran Kerja|2
+    VA231206|Riset Operasi I|3
+    VA231207|Aljabar Linear|3
+    VA231208|Sistem Produksi|3
+    VW231903|Kimia Terapan|3
+    #3 20
+    UG234913|Kewarganegaraan|2
+    VA231310|Pemrograman Basis Data|3
+    VA231311|Teknik Sampling dan Survey|3
+    VA231312|Riset Operasi II|3
+    VA231313|Teknik Regresi|3
+    VA231314|Sistem Pengadaan dan Persediaan|3
+    VA231315|Sistem Distribusi Logistik|3
+    #4 20
+    UG234912|Bahasa Indonesia|2
+    VA231416|Komputasi Analitika|3
+    VA231417|Manajemen Perawatan dan Analitika Keandalan|3
+    VA231418|Teknik Peramalan|3
+    VA231419|Teknik Rancangan Percobaan|3
+    VA231420|Sistem Pergudangan|3
+    VA231421|Sistem Transportasi Logistik|3
+    #5 20
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VA231522|Eksplorasi dan Visualisasi Data|3
+    VA231523|Teknik Multivariat|3
+    VA231524|Teknik Analitika Preskriptif dan Simulasi|3
+    VA231525|Manajemen Rantai Pasok|3
+    VA231526|Bisnis Logistik Retail|2
+    VA231527|Analisis Biaya Logistik|3
+    #6 16
+    UG234914|Bahasa Inggris|2
+    VA231628|Analitika Data Teks|2
+    VA231629|Pembelajaran Mesin dan Kecerdasan Buatan|3
+    VA231631|Riset dan Analitika Pemasaran|3
+    VA231632|Bisnis Logistik Agro dan Pangan|2
+    VA231633|Manajemen Ekspor dan Impor|2
+    VA231634|Analitika Data Spasial|2
+    #7 15
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    VA231630|Kapita Selekta|2
+    VA231735|Manajemen Mutu dan K3L|3
+    VA231736|Bisnis Logistik Jasa|2
+    VA231737|Proyek Akhir|6
+    #8 17
+    VW231907|Magang|17|${MAGANG}`);
+
+  const STATBIS = prodi('statbis', 'Statistika Bisnis', hb('453C9122-2D78-46AC-9782-81F10687A568'), '', `
+    #1 17
+    UG23490X|Agama|2
+    VS231101|Peluang Terapan|3
+    VS231102|Algoritma dan Pemrograman|3
+    VS231103|Pengantar Ekonomi dan Bisnis|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    #2 19
+    UG234911|Pancasila|2
+    VS231207|Pengantar Statistika Bisnis|3
+    VS231208|Vektor dan Matrik|3
+    VS231209|Pemrograman Web|3
+    VS231210|Industri dan Lembaga Keuangan|2
+    VS231211|Riset Operasi|3
+    VW231903|Kimia Terapan|3
+    #3 19
+    UG234912|Bahasa Indonesia|2
+    VS231314|Rancangan Percobaan|3
+    VS231315|Teknik Pengambilan Sampel|3
+    VS231316|Manajemen Basis Data|3
+    VS231318|Statistika Ofisial|2
+    VS231319|Pengantar Teknik Sistem dan Industri|3
+    VS231424|Manajemen Keuangan|3
+    #4 19
+    UG234913|Kewarganegaraan|2
+    VS231317|Matematika Keuangan|3
+    VS231421|Metode Regresi|3
+    VS231422|Statistika Non Parametrik|2
+    VS231423|Komputasi Statistika|3
+    VS231425|Pengendalian Kualitas Statistik|4
+    VS231426|Teknik Pengukuran Produktivitas|2
+    #5 19
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VS231528|Metode Multivariat|3
+    VS231529|Pemodelan Data Kategori|2
+    VS231530|Eksplorasi dan Visualisasi Data|3
+    VS231531|Metode Peramalan Bisnis|3
+    VS231532|Manajemen Investasi dan Portofolio|2
+    VS231533|Manajemen Rantai Pasok|3
+    #6 18
+    VS231635|Metode Data Tidak Terstruktur|2
+    VS231636|Proyek Analitik|2
+    VS231637|Metode Data Waktu Hidup|2
+    VS231638|Metode Riset Sosial dan Bisnis|4
+    VS231639|Ekonometrika|3
+    VS231640|Manajemen Risiko|2
+    VW231904|Rekayasa Teknologi Cerdas|3
+    #7 17
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    VS231742|Pembelajaran Mesin|3
+    VS231743|Proyek Akhir|6
+    VS231744|Dasar-dasar Appraisal|2
+    VS231745|Manajemen Mutu|2
+    #8 17
+    VW231907|Magang|17|${MAGANG}
+    #P
+    VS231849|Manajemen K3 dan Lingkungan|2
+    VS231850|Kuliah Kerja Nyata Tematik|3
+    VS231851|Kerja Praktek|2`);
+
+  const INFRA = prodi('infra', 'Teknik Infrastruktur Sipil', hb('EB5FA1D7-C62C-43AF-8793-EDF01AFE234A'), '', `
+    #1 19
+    UG234911|Pancasila|2
+    VC231101|Gambar Teknik|2
+    VC231102|Pemetaan|3
+    VC231103|Mekanika Teknik Statis Tertentu|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    VW231903|Kimia Terapan|3
+    #2 17
+    UG23490X|Agama|2
+    VC231204|Mekanika Tanah|3
+    VC231205|Gambar Teknik dengan Komputer|2
+    VC231206|Praktikum Pemetaan|2
+    VC231207|Mekanika Bahan|2
+    VC231208|Teknologi Beton dan Bahan Bangunan|2
+    VC231209|Rekayasa Lalu Lintas dan Perkerasan Jalan|4
+    #3 20
+    UG234913|Kewarganegaraan|2
+    VC231310|Mekanika Teknik Statis Tak Tentu|2
+    VC231311|Desain Elemen Struktur Beton|2
+    VC231312|Desain Elemen Struktur Baja|2
+    VC231313|Dinamika Struktur dan Rekayasa Kegempaan|2
+    VC231314|Analisa Struktur Bangunan Sipil dan BIM 3D|4
+    VC231315|Geometrik Jalan Raya|3
+    VC231316|Rekayasa Pondasi|3
+    #4 21
+    UG234912|Bahasa Indonesia|2
+    VC231417|Rekayasa Struktur Gedung Beton|2
+    VC231418|Rekayasa Struktur Bangunan Baja|2
+    VC231419|Teknologi Pelaksanaan dan Alat Berat Konstruksi|4
+    VC231420|Struktur Komposit|2
+    VC231421|Durabilitas dan Degradasi Material Bangunan|2
+    VC231422|Manajemen Konstruksi dan RAB|4
+    VW231904|Rekayasa Teknologi Cerdas|3
+    #5 20
+    UG234914|Bahasa Inggris|2
+    VC231523|Rekayasa Jembatan|3
+    VC231524|Struktur Beton Pracetak dan Pratekan|4
+    VC231525|Evaluasi dan Rehabilitasi Struktur Bangunan Sipil|4
+    VC231526|SMK3L|3
+    VC231527|Desain Gedung Beton dan Baja|4
+    #6 20
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VC231628|Rekayasa Dermaga|3
+    VC231629|Rekayasa Bangunan Gedung Tinggi|2
+    VC231630|Rekayasa Jembatan Bentang Panjang|2
+    VC231631|Desain Evaluasi dan Rehabilitasi Struktur Bangunan Sipil|3
+    VC231835|Aspek Hukum dalam Industri Konstruksi|2
+    VC231836|Manajemen Pengelolaan Bangunan Sipil|3
+    #7 17
+    VC231733|Penulisan Laporan Teknik|3
+    VW231905|Magang|14|${MAGANG}
+    #8 10
+    VC231632|Proyek DED Jembatan|4
+    VC231834|Proyek Akhir|6`);
+
+  const OTOMASI = prodi('otomasi', 'Teknologi Rekayasa Otomasi', hb('034ABE53-94C4-455F-A23A-0143A9B0F8DC'), '', `
+    #1 18
+    UG23490X|Agama|2
+    VE230101|Probabilitas dan Statistik|2
+    VE230102|Material Listrik dan Elektronika|2
+    VE230103|Rangkaian dan Pengukuran Listrik|6
+    VE230104|Rangkaian Digital|3
+    VW230101|Matematika|3
+    #2 18
+    VE230205|Listrik Magnet|3
+    VE230206|Rangkaian Elektronika|4
+    VE230207|Algoritma dan Pemrograman|2
+    VE230208|Analisis Sinyal dan Sistem|3
+    VW230202|Fisika Terapan|3
+    VW230203|Kimia Terapan|3
+    #3 20
+    UG234911|Pancasila|2
+    UG234913|Kewarganegaraan|2
+    VE230309|Mesin Listrik dan Kontrol Gerak|4
+    VE230310|Mikroprosesor dan Sistem Embedded|5
+    VE230311|Instrumentasi Industri|3
+    VE230312|Proyek 1: Desain Sistem Kontrol|4
+    #4 19
+    VE230413|Metode Numerik|2
+    VE230414|Pengolahan Citra Digital|3
+    VE230415|Sistem Kontrol Proses|3
+    VE230416|DCS dan SCADA|3
+    VE230417|PLC dan Aplikasinya|4
+    VE230418|Proyek 2: Bengkel Otomasi Industri|4
+    #5 18
+    UG234912|Bahasa Indonesia|2
+    VE230519|Optimasi Industri|3
+    VE230520|Teknik Perawatan dan Perbaikan|3
+    VE230521|Sistem Kendaraan Cerdas|3
+    VE230522|Proyek 3: Robotika Industri|4
+    VW230504|Rekayasa Teknologi Cerdas|3
+    #6 19
+    VE230623|Standar, Regulasi dan Keselamatan Kerja|2
+    VE230624|Manajemen Kualitas Terpadu|3
+    VW230605|Proyek Industri: Magang|14|${MAGANG}
+    #7 18
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VE230725|Sistem Kontrol Lanjut|3
+    VE230726|Industrial Internet of Things|4
+    VE230727|Proyek 4: Digitalisasi Industri|4
+    #8 14
+    VE230828|Ergonomi Industri|3
+    VE230829|Manajemen Proyek|3
+    VE230830|Strategi Pemasaran Produk|2
+    VE230831|Proyek Akhir|6
+    #P
+    UG234917|Kuliah Kerja Nyata Tematik|3`);
+
+  const INSTRUMENTASI = prodi('instrumentasi', 'Teknologi Rekayasa Instrumentasi', hb('67CD7E82-4860-4412-ACCF-463239B68EA1'), '', `
+    #1 19
+    UG234911|Pancasila|2
+    VI231101|Pengantar Teknik Instrumentasi|2
+    VI231102|Dasar Sistem Instrumentasi|3
+    VI231103|Rangkaian Listrik|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    VW231903|Kimia Terapan|3
+    #2 19
+    UG23490X|Agama|2
+    VI231204|Teknologi Sensor dan Transmitter|3
+    VI231205|Standard dan Kode|2
+    VI231206|Elektronika Analog|3
+    VI231207|Matematika Terapan|3
+    VI231208|Algoritma dan Pemrograman|3
+    VI231209|Mekanika Fluida Terapan|3
+    #3 19
+    UG234913|Kewarganegaraan|2
+    VI231310|Teknik Pengukuran|3
+    VI231311|Teknik Kalibrasi|3
+    VI231312|Elektronika Digital|3
+    VI231313|Dinamika Sistem|2
+    VI231314|Sistem Pengolahan Sinyal|3
+    VI231315|Termodinamika Terapan|3
+    #4 20
+    UG234912|Bahasa Indonesia|2
+    VI231416|Menggambar Instrumentasi|3
+    VI231417|Teknik Otomasi|3
+    VI231418|Interkoneksi Sistem Instrumentasi|3
+    VI231419|Teknologi Aktuator|3
+    VI231420|Pemrograman Kontroller|3
+    VI231421|Perpindahan Panas|3
+    #5 17
+    UG234914|Bahasa Inggris|2
+    VI231522|Sistem Kontrol Terdistribusi|3
+    VI231523|Reliability, Availability, & Maintainability|3
+    VI231524|Process Safety|3
+    VI231525|Sistem Instrumentasi Industri|3
+    VI231526|Teknologi IoT|3
+    #6 19
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    VI231627|Engineering Commissioning|3
+    VI231628|Predictive Maintenance|3
+    VI231629|Proposal Proyek Akhir|2
+    VI231630|Rotating Equipment|3
+    VI231631|Perancangan Sistem Kontrol dan Proses|3
+    VW231904|Rekayasa Teknologi Cerdas|3
+    #7 17
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VI231732|Troubleshooting|3
+    VI231733|Proyek Akhir|6
+    VI231734|SCADA|3
+    VI231735|Kapita Selekta Industri|2
+    #8 14
+    VW231905|Magang|14|${MAGANG}
+    #P
+    UG234917|Kuliah Kerja Nyata Tematik|3`);
+
+  const KIMIAINDUSTRI = prodi('kimiaindustri', 'Teknologi Rekayasa Kimia Industri', hb('C13BB265-634C-4BE6-BBC6-9BB693B9B0F8'), '', `
+    #1 18
+    UG23490X|Agama|2
+    VK231101|Kimia Analisa|4
+    VK231102|Pengenalan Teknik Kimia Industri|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    VW231903|Kimia Terapan|3
+    #2 18
+    UG234911|Pancasila|2
+    VK231201|Dasar-Dasar Proses|2
+    VK231202|Kimia Organik|4
+    VK231203|Matematika Teknik Kimia 1|2
+    VK231204|Neraca Massa|3
+    VK231205|Mikrobiologi Industri|3
+    VK231206|Program Komputer|2
+    #3 20
+    UG234912|Bahasa Indonesia|2
+    VK231301|Matematika Teknik Kimia 2|3
+    VK231302|Mekanika Fluida dan Partikel|4
+    VK231303|Termodinamika Teknik Kimia|3
+    VK231304|Neraca Energi|3
+    VK231305|Bahan Konstruksi dan Korosi|3
+    VK231306|Keselamatan Kesehatan Kerja dan Lingkungan|2
+    #4 18
+    UG234913|Kewarganegaraan|2
+    VK231401|Perpindahan Panas dan Peralatan|4
+    VK231402|Teknik Reaksi Kimia 1|2
+    VK231403|Statistika Pengendalian Mutu|3
+    VK231404|Teknik Tenaga Listrik|2
+    VK231405|Bioteknologi Industri|3
+    VK231406|Proyek Inovasi 1|2
+    #5 19
+    UG234914|Bahasa Inggris|2
+    VK231501|Proses Pemisahan dan Peralatan|4
+    VK231502|Teknik Reaksi Kimia 2|2
+    VK231503|Bejana dan Alat Penukar Panas|3
+    VK231504|Teknologi Material|3
+    VK231505|Pengolahan Limbah Industri|3
+    VK231506|Proyek Inovasi 2|2
+    #6 19
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    VK231601|Instrumen Pengendalian Proses|4
+    VK231602|Sistem Utilitas Pabrik|3
+    VK231603|Transport Phenomena|2
+    VK231604|Sintesa Proses|3
+    VK231605|Keselamatan Pabrik Kimia|2
+    VK231606|Proyek Inovasi 3|3
+    #7 18
+    VK231701|Teknik Komunikasi Lanjut|2
+    VK231702|Manajemen Operasi|2
+    VW231905|Magang|14|${MAGANG}
+    #8 14
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VK231801|Ekonomi Teknik|2
+    VK231802|Proyek Akhir|6
+    VW231904|Rekayasa Teknologi Cerdas|3`);
+
+  const KONVERSI = prodi('konversi', 'Teknologi Rekayasa Konversi Energi', hb('8BB97C0E-E1DF-488D-8031-85114780514F'), '', `
+    #1 18
+    UG234914|Bahasa Inggris|2
+    VN231101|Menggambar Teknik|3
+    VN231102|Ilmu Bahan|2
+    VN231103|Statika|2
+    VN231104|Pengukuran Teknik|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    #2 18
+    UG234912|Bahasa Indonesia|2
+    VN231205|Menggambar Mesin|3
+    VN231206|Bahan Teknik|2
+    VN231207|Termodinamika|3
+    VN231208|Kinematika dan Dinamika|3
+    VN231209|Mekanika Kekuatan Material|2
+    VW231903|Kimia Terapan|3
+    #3 20
+    VN231310|Computer Aided Drawing|3
+    VN231311|Mekanika Fluida|3
+    VN231312|Perpindahan Panas|3
+    VN231313|Elemen Mesin 1|3
+    VN231314|Mekatronika|3
+    VN231315|Proses Manufaktur|3
+    VN231316|Mesin-mesin Listrik|2
+    #4 20
+    VN231417|Teknik Otomotif 1|3
+    VN231418|Pendingin dan AC|3
+    VN231419|Elemen Mesin 2|3
+    VN231420|Pompa|3
+    VN231421|Sistem Hidrolik|3
+    VN231422|Energi Baru Terbarukan 1|3
+    VN231423|K3L|2
+    #5 20
+    VN231524|Energi Baru Terbarukan 2|3
+    VN231525|Teknik Otomotif 2|3
+    VN231526|Kompresor|3
+    VN231527|Sistem Pneumatik|3
+    VN231528|Teknik & Manajemen Perawatan|3
+    VN231529|Turbin|2
+    VN231530|Green Vehicle|3
+    #6 19
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    VN231631|Manajemen Proyek dan Etika|3
+    VW231905|Magang|14|${MAGANG}
+    #7 17
+    UG234911|Pancasila|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VN231732|Boiler|2
+    VN231733|Metode Komputasi|3
+    VN231734|Sistem Pengendalian Mesin|3
+    VN231736|Penulisan Ilmiah|2
+    #8 12
+    UG23490X|Agama|2
+    VN231735|Piping and Instrumentation Diagram|2
+    VN231837|Proyek Akhir|5
+    VW231904|Rekayasa Teknologi Cerdas|3`);
+
+  const MANUFAKTUR = prodi('manufaktur', 'Teknologi Rekayasa Manufaktur', hb('96694983-0508-46A3-B669-2EEF9AB3F1FC'), '', `
+    #1 18
+    UG23490X|Agama|2
+    VM231101|Menggambar Teknik|3
+    VM231102|Statika|2
+    VM231103|Ilmu Bahan|2
+    VM231104|Proses Manufaktur 1|3
+    VW231901|Matematika|3
+    VW231902|Fisika Terapan|3
+    #2 18
+    UG234914|Bahasa Inggris|2
+    VM231205|Menggambar Mesin dan CAD|3
+    VM231206|Mekanika Kekuatan Material|2
+    VM231207|Bahan Teknik|3
+    VM231208|Termodinamika|2
+    VM231209|Proses Manufaktur 2|3
+    VW231903|Kimia Terapan|3
+    #3 17
+    UG234912|Bahasa Indonesia|2
+    VM231310|Metrologi dan Standarisasi|2
+    VM231311|Mekanika Fluida|2
+    VM231312|Kinematika-Dinamika|3
+    VM231313|Elemen Mesin 1|3
+    VM231314|MK3L|2
+    VM231315|CAD-CAE|3
+    #4 19
+    UG234911|Pancasila|2
+    VM231416|Statistika Industri|2
+    VM231417|Mekatronika|3
+    VM231418|Mekanika Getaran|3
+    VM231419|Elemen Mesin 2|3
+    VM231420|Pemesinan Non Konvensional|3
+    VM231421|Menggambar Mesin dan CAD Lanjut|3
+    #5 20
+    VM231522|Pesawat Pengangkat|2
+    VM231523|Teknologi Pembentukan|3
+    VM231524|Teknologi Pengecoran|3
+    VM231525|Teknologi Pengelasan|3
+    VM231526|Teknik dan Manajemen Perawatan|3
+    VM231527|Perencanaan Produk dan Ekonomika Teknik|3
+    VW231904|Rekayasa Teknologi Cerdas|3
+    #6 20
+    VM231628|Instrumentasi dan Otomasi Manufaktur|3
+    VM231629|Manajemen Operasional, Perencanaan Produksi dan Pengendalian Persediaan|3
+    VW231905|Magang|14|${MAGANG}
+    #7 18
+    VM231730|Sistem Pengendalian|2
+    VM231731|Tool Design|3
+    VM231732|Pneumatik dan Hidrolik|3
+    VM231733|Perlakuan Panas|3
+    VM231734|CNC|3
+    VM231735|Penulisan Ilmiah|2
+    VM231736|Manufaktur Aditif|2
+    #8 14
+    UG234913|Kewarganegaraan|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    VM231837|CAD-CAM|2
+    VM231838|Proyek Akhir|5`);
+
   // Tambah fakultas atau departemen baru di sini. Contohnya ada di README.md.
   const FAKULTAS = [
     { id: 'ftirs', nama: 'Fakultas Teknologi Industri dan Rekayasa Sistem (FT-IRS)', departemen: [MESIN, RKP, KIMIA, PANGAN, FISIKA, INDUSTRI, DTMM] },
     { id: 'ftspk', nama: 'Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK)', departemen: [SIPIL, ARSITEKTUR, LINGKUNGAN, PWK, GEOMATIKA, GEOFISIKA, PERTAMBANGAN] },
     { id: 'fteic', nama: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)', departemen: [ELEKTRO, BIOMEDIK, KOMPUTER, INFORMATIKA, SISFOR, TEKINFO, TELKOM, INOVASI, RPL, RKA] },
-    { id: 'fsad', nama: 'Fakultas Sains dan Analitika Data (FSAD)', departemen: [FISIKAMURNI, MATEMATIKA, STATISTIKA, KIMIAMURNI, BIOLOGI, AKTUARIA, SAIK, SAINSDATA, BIOTEK] }
+    { id: 'fsad', nama: 'Fakultas Sains dan Analitika Data (FSAD)', departemen: [FISIKAMURNI, MATEMATIKA, STATISTIKA, KIMIAMURNI, BIOLOGI, AKTUARIA, SAIK, SAINSDATA, BIOTEK] },
+    { id: 'fdkbd', nama: 'Fakultas Desain Kreatif dan Bisnis Digital (FDKBD)', departemen: [BISDIG, INTERIOR, DKV, DESPRO, MANBIS, SAINSKOM, STUDPEM] },
+    { id: 'fkk', nama: 'Fakultas Kedokteran dan Kesehatan (FKK)', departemen: [DOKTER, MEDTECH] },
+    { id: 'fv', nama: 'Fakultas Vokasi (FV)', departemen: [LOGISTIK, STATBIS, INFRA, OTOMASI, INSTRUMENTASI, KIMIAINDUSTRI, KONVERSI, MANUFAKTUR] }
   ];
 
   // Halaman myITS Handbook tiap prodi, pembanding kode dan SKS (dicocokkan 27 Des 2026).
@@ -2880,13 +4017,19 @@
     telkom: 'D422D24C-0BAE-49C4-96D6-49F37FF29B26',
     rpl: 'B4D44190-92E3-44E9-9E93-E01A10AC6CA7',
     rka: 'C5D44190-92E3-44E9-9E93-E01A10AC6CB8',
-    aktuaria: '8B9A4CAE-9121-4691-B6BF-BFF8D972F3BA'
+    aktuaria: '8B9A4CAE-9121-4691-B6BF-BFF8D972F3BA',
+    interior: '984DE858-3D40-4221-B39C-1B83C602D0C1',
+    dkv: '67260218-7EBC-4934-A2F4-C47F2C4D5CAA',
+    despro: 'DC327AB5-43E4-449F-80FF-1787852B67A8',
+    manbis: 'C3DCA087-789A-4BB5-B885-82C7EFAA31DB',
+    studpem: 'CE51EB09-5D79-4870-BC83-C9E70C27C2A9',
+    medtech: '4412A992-575D-4160-B7BB-2126A6084912'
   };
   FAKULTAS.forEach(f => f.departemen.forEach(d => { if (HANDBOOK[d.id]) d.handbook = 'https://handbook.its.ac.id/prodi/' + HANDBOOK[d.id]; }));
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-27c', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-27d', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
