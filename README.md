@@ -1,6 +1,6 @@
 # Simulasi IPS
 
-Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 50 prodi S1 dan Sarjana Terapan di FT-IRS, FTSPK, FTEIC, FSAD, FDKBD, FKK, dan Vokasi ITS (Kurikulum 2023-2028). Prodi lain bisa disusun sendiri.
+Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 55 prodi S1 dan Sarjana Terapan di FT-IRS, FTSPK, FTEIC, FSAD, FTK, FDKBD, FKK, dan Vokasi ITS (Kurikulum 2023-2028). Prodi lain bisa disusun sendiri.
 
 **Bukan aplikasi resmi ITS.** Hasilnya perkiraan. Nilai yang berlaku tetap yang ada di myITS Academic.
 
@@ -44,10 +44,12 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Batas SKS 18/20/22/24, semester 1 dan 2 maksimal 20 | Terverifikasi | Pasal 51 |
 | Matkul mengulang memakai nilai terakhir | Terverifikasi | Pasal 64 ayat 14 |
 | Matkul tanpa tanda "perlu cek" | Terverifikasi | Kode, nama, dan SKS dari dokumen resmi prodinya. Link ada di aplikasi. |
-| Kode dan SKS 50 prodi | Terverifikasi | Dicocokkan satu per satu dengan myITS Handbook, 27 Desember 2026. Kalau halaman prodi berbeda, dipakai myITS Handbook. |
+| Kode dan SKS 55 prodi | Terverifikasi | Dicocokkan satu per satu dengan myITS Handbook, 27 Desember 2026. Kalau halaman prodi berbeda, dipakai myITS Handbook. |
 | Matkul bertanda "pilih sendiri" | Slot | Tempat matkul pilihan atau agama. Matkulnya tergantung yang diambil. |
 | Teknologi Informasi, Sains Komunikasi, Studi Pembangunan semester 6-8, Bioteknologi semester 6-7 | Catatan | Matkul wajibnya saja. Pilihannya ditambah sendiri. |
 | Teknik Pangan: slot pilihan semester 6-7 | Catatan | Totalnya 12 SKS, pembagian per semesternya dihitung dari syarat lulus 144 SKS |
+| Teknik Lepas Pantai: slot pilihan semester 6-7 | Catatan | Minimal 3 matkul (9 SKS). Pembagian 1 di semester 6 dan 2 di semester 7 cuma perkiraan. |
+| Teknik Sistem Perkapalan: slot pilihan | Catatan | Ikut pohon kurikulum di halaman prodinya. Pengayaannya 3 SKS, jadi totalnya 145. |
 | Manajemen Bisnis: DB234954, DB234955, DB234956 | Catatan | Handbook menulis wajib, silabus 2023-2028 tidak mencantumkannya. Dipakai sebagai pilihan. |
 | Kedokteran | Catatan | Ikut Peraturan Rektor 26/2024, jadi tab evaluasi, batas SKS, dan cum laude disembunyikan. Batas hurufnya belum dicek. |
 | Vokasi: magang | Catatan | Paketnya 14, 17, atau 20 SKS. Dipakai yang membuat total 144 (Statistika Bisnis 145). |
@@ -70,7 +72,7 @@ Nama matkul semester 4 sampai 8 sebagian diterjemahkan dari halaman berbahasa In
 Buka `data/its_database.js`, tulis prodinya, lalu masukkan ke daftar `FAKULTAS`:
 
 ```js
-const KELAUTAN = prodi('kelautan', 'Teknik Kelautan', 'https://alamat-kurikulum-resmi', '', `
+const CONTOH = prodi('contoh', 'Nama Prodi', 'https://alamat-kurikulum-resmi', '', `
   #1 18
   SM234101|Kalkulus 1|3
   KODE002|Nama Matkul|4|Alasan perlu dicek
