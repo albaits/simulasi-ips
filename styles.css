@@ -294,7 +294,7 @@ dialog .dlg-kepala + * { margin-top: 0; }
 .ev-ulang { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; align-items: center; font-size: .9375rem; color: var(--redup); }
 .putusan { padding: 10px 12px; border-left: 4px solid var(--w); background: var(--naik); } .putusan b { display: block; font-size: 1.125rem; }
 .p-ok { --w: var(--aman); } .p-cek { --w: var(--emas); } .p-tdk { --w: var(--salah); }
-.hukum { display: grid; gap: 14px; } .hukum .ket { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 2px; } #hukum { display: grid; gap: 14px; }
+.hukum { display: grid; gap: 12px; } .hukum p { font-size: .9375rem; line-height: 1.4; } #hukum { display: grid; gap: 14px; }
 @media (min-width: 640px) { .lampu { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 960px) {
   #evaluasi { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto 1fr; gap: 12px 48px; }

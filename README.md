@@ -33,6 +33,7 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 - Akhir semester 4: 36 SKS Tahap Persiapan minimal C. Pasal 69 (1) huruf a angka 2.
 - E dan Tunda dihitung 0. Matkul yang diulang memakai nilai terakhir, Pasal 64 (14).
 - Boleh mengulang setelah lulus Tahap Persiapan hanya kalau IP-nya di atas 3,25 dan masih semester 4. Pasal 70 (2) dan (3).
+- Tidak ditemukan di naskah, jadi tidak ditulis di aplikasi: lama status percobaan, pengaruh cuti ke jadwal evaluasi, aturan nilai Tunda.
 - Batas "Mepet" (IPK di bawah 2,25) pilihan aplikasi, bukan aturan.
 
 ## Data yang sudah dan belum pasti
@@ -45,8 +46,6 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Matkul tanpa tanda "perlu cek" | Terverifikasi | Kode, nama, dan SKS dari dokumen resmi prodinya. Link ada di aplikasi. |
 | Kode dan SKS 33 prodi | Terverifikasi | Dicocokkan satu per satu dengan myITS Handbook, 27 Desember 2026. Kalau halaman prodi berbeda, dipakai myITS Handbook. |
 | Matkul bertanda "pilih sendiri" | Slot | Tempat matkul pilihan atau agama. Matkulnya tergantung yang diambil. |
-| Teknik Sistem dan Industri: Pengayaan semester 7 | **Perlu cek** | SKS-nya kosong di halaman resmi, Handbook mencatat TI234736 (4 SKS) |
-| Teknik Informatika: Capstone Project semester 6 | **Perlu cek** | Buku modul 3 SKS, Handbook 4 SKS |
 | Teknologi Informasi semester 6-8, Bioteknologi semester 6-7 | Catatan | Matkul wajibnya saja. Pilihannya ditambah sendiri. |
 | Teknik Pangan: slot pilihan semester 6-7 | Catatan | Totalnya 12 SKS, pembagian per semesternya dihitung dari syarat lulus 144 SKS |
 | Teknik Telekomunikasi: Persamaan Diferensial dan Matematika Diskrit | Catatan | Urutan semesternya ikut Handbook, terbalik dengan halaman prodi |

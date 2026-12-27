@@ -713,7 +713,7 @@ if (typeof document !== 'undefined') (function () {
       y(e.bebasE >= A.sksBebasE ? true : e.bebasE + e.tpKosong >= A.sksBebasE ? null : false, `${angka(e.bebasE)} SKS bebas E, minimal ${A.sksBebasE}${sisa}`) +
       (e.nol.length ? y(false, `E atau Tunda: ${namaMk(e.nol)}. Harus beres sebelum akhir semester 4.`) : '');
     return y(e.lulus ? true : e.kurangC.length || e.sksC + e.tpKosong < A.sksPersiapan ? false : null, `${angka(e.sksC)} dari ${A.sksPersiapan} SKS Tahap Persiapan sudah minimal C${sisa}`) +
-      (e.kurangC.length ? y(false, `Masih di bawah C: ${namaMk(e.kurangC)}`) : '') + (e.ipk === null ? '' : `<li class="info">IPK ${ip2(e.ipk)}. Peraturan tidak menulis batas IPK di tahap ini.</li>`);
+      (e.kurangC.length ? y(false, `Masih di bawah C: ${namaMk(e.kurangC)}`) : '') + (e.ipk === null ? '' : `<li class="info">IPK ${ip2(e.ipk)}</li>`);
   }
   let bukaSem = null, tanya = { id: null, t: 'B', kini: null };
   function tampilEval() {
@@ -753,16 +753,15 @@ if (typeof document !== 'undefined') (function () {
       ${gagal || b.g2 ? `<div class="ev-ulang"><span>Diulang di semester ${b.s2}, dapat</span>${pilihGrade(b, 'eval-g2', 'Belum')}</div>` : ''}</div>`;
   }
   const PUTUSAN = {
-    wajib: ['Wajib diulang', 'ok', 'Tahap Persiapan harus selesai minimal C sebelum akhir semester 4.', 'Pasal 69 (1) huruf a angka 2', true],
-    perlu: ['Perlu diulang', 'ok', 'Syarat lulus sarjana: semua nilai minimal C.', 'Pasal 69 (1) huruf b', true],
-    belum: ['Belum dilarang', 'cek', 'Larangan mengulang berlaku setelah Tahap Persiapan lulus semua. Pastikan ke dosen wali.', 'Pasal 70 (2)', false],
-    tidak: ['Tidak boleh', 'tdk', 'Tahap Persiapanmu sudah lulus dan IP-nya tidak di atas 3,25.', 'Pasal 70 (2) dan (3)', true],
-    boleh: ['Boleh', 'ok', 'IP Tahap Persiapanmu di atas 3,25 dan kamu masih di semester 4.', 'Pasal 70 (3)', true],
-    nanti: ['Tunggu semester 4', 'cek', 'IP-mu sudah di atas 3,25, tapi pasalnya hanya menyebut semester 4.', 'Pasal 70 (3)', false],
-    lewat: ['Tidak boleh', 'tdk', 'Kesempatan ini hanya selama semester 4.', 'Pasal 70 (3)', true],
-    tanya: ['Tanya dosen wali', 'cek', 'Larangan di pasal ini hanya untuk matkul Tahap Persiapan.', 'Pasal 70 (2)', false]
+    wajib: ['Wajib diulang', 'ok', 'Harus minimal C sebelum akhir semester 4.', 'Pasal 69 (1)a.2'],
+    perlu: ['Perlu diulang', 'ok', 'Syarat lulus sarjana: semua nilai minimal C.', 'Pasal 69 (1)b'],
+    belum: ['Belum dilarang', 'cek', 'Larangannya berlaku setelah Tahap Persiapan lulus semua.', 'Pasal 70 (2)'],
+    tidak: ['Tidak boleh', 'tdk', 'Tahap Persiapan sudah lulus dan IP-nya tidak di atas 3,25.', 'Pasal 70 (2) dan (3)'],
+    boleh: ['Boleh', 'ok', 'IP di atas 3,25 dan masih di semester 4.', 'Pasal 70 (3)'],
+    nanti: ['Tunggu semester 4', 'cek', 'IP-mu sudah di atas 3,25.', 'Pasal 70 (3)'],
+    lewat: ['Tidak boleh', 'tdk', 'Hanya bisa selama semester 4.', 'Pasal 70 (3)'],
+    tanya: ['Tanya dosen wali', 'cek', 'Larangannya cuma untuk matkul Tahap Persiapan.', 'Pasal 70 (2)']
   };
-  const lencanaHukum = pasti => `<span class="tanda ${pasti ? 'ok' : 'cek'}">${pasti ? 'Terverifikasi Naskah' : 'Cek Ulang / Ambigu'}</span>`;
   function tampilUlang(B, e4, A) {
     const ada = B.map(x => ({ ...x, x: x.n2 !== null ? x.n2 : x.n })).filter(x => x.x !== null), op = (v, t, c) => `<option value="${v}"${String(v) === String(c) ? ' selected' : ''}>${t}</option>`;
     const judul = '<h3>Boleh mengulang nggak?</h3>';
@@ -774,13 +773,15 @@ if (typeof document !== 'undefined') (function () {
     $('ulangEval').innerHTML = `${judul}<label>Matkul<select data-act="tanya" data-kunci="tanya-id" name="id">${ada.map(a => op(a.b.id, `${esc(a.b.nama)} (${a.b.g2 || a.b.g || a.b.p})`, x.b.id)).join('')}</select></label>
       <div class="dua"><label>Target<select data-act="tanya" data-kunci="tanya-t" name="t">${HURUF.map(h => op(h, h, tanya.t)).join('')}</select></label>
       <label>Kamu di semester<select data-act="tanya" data-kunci="tanya-kini" name="kini">${[1, 2, 3, 4, 5].map(n => op(n, n === 5 ? '5 ke atas' : n, kini)).join('')}</select></label></div>
-      <p class="putusan p-${p[1]}"><b>${p[0]}</b> ${p[2]}</p><p class="ket">${p[3]} ${lencanaHukum(p[4])}</p>
+      <p class="putusan p-${p[1]}"><b>${p[0]}</b> ${p[2]}</p><p class="ket">${p[3]}</p>
       <dl class="fakta"><div><dt>IPK</dt><dd>${ip2(lama)} jadi ${ip2(baru)} (${beda < 0 ? '−' : '+'}${ip2(Math.abs(beda))})</dd></div><div><dt>Memakai jatah</dt><dd>${angka(x.sks)} dari ${j.sks === null ? '18 sampai 24' : j.sks} SKS</dd></div></dl>
       ${beda < 0 ? '<p class="salah">Nilai terakhir yang dipakai, jadi IPK-mu bisa turun.</p>' : ''}`;
   }
   function tampilHukum() {
-    $('hukum').innerHTML = `<ul class="hukum">${DB.HUKUM.map(([t, p, ok]) => `<li><p>${esc(t)}</p><p class="ket">${esc(p)} ${lencanaHukum(ok)}</p></li>`).join('')}</ul>
-      <p class="ket"><a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">Peraturan Rektor ITS 33/2025</a>, <a href="${DB.SUMBER.dosenWali}" target="_blank" rel="noopener">Panduan Dosen Wali</a>. Lampu “Mepet” (IPK di bawah 2,25) buatan aplikasi, bukan aturan.</p>`;
+    $('hukum').innerHTML = `<p><span class="tanda ok">Terverifikasi Naskah</span></p>
+      <ul class="hukum">${DB.HUKUM.map(([j, t, p]) => `<li><b>${esc(j)}</b><p>${esc(t)}</p><small>${esc(p)}</small></li>`).join('')}</ul>
+      <p class="ket">Catatan: E dan Tunda dihitung 0 untuk simulasi aman. Lampu “Mepet” (IPK di bawah 2,25) batas dari aplikasi. IPK pas 2,00, masa percobaan, dan efek cuti tetap konfirmasi ke dosen wali & myITS Academic.</p>
+      <p class="ket"><a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">Peraturan Rektor 33/2025</a>, <a href="${DB.SUMBER.dosenWali}" target="_blank" rel="noopener">Panduan Dosen Wali</a></p>`;
   }
 
   let jedaWarna = 0;
