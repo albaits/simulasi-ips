@@ -9,7 +9,7 @@ Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 
 | Berkas | Isinya |
 |---|---|
 | `index.html` | Kerangka halaman |
-| `styles.css` | Tampilan, tema gelap dan terang, gaya cetak |
+| `styles.css` | Tampilan dan gaya cetak |
 | `app.js` | Hitungan, penyimpanan, dan semua tombol |
 | `data/its_database.js` | Kurikulum, batas nilai, aturan SKS, contoh bobot |
 | `fonts/` | Chakra Petch, Inter, JetBrains Mono (lisensi SIL OFL) |

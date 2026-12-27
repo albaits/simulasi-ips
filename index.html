@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-tema="gelap" data-level="0">
+<html lang="id" data-level="0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,18 +7,13 @@
   <meta name="description" content="Perkirakan IP semester sebelum nilai resmi keluar. Bukan aplikasi resmi ITS.">
   <meta name="theme-color" content="#0b1110">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316201e'/%3E%3Crect x='5' y='17' width='22' height='5' fill='%233c8063'/%3E%3Cpath d='M20 6l5 8H15z' fill='%23c8d2cf'/%3E%3C/svg%3E">
-  <script>
-    // Pasang tema sebelum halaman digambar supaya tidak berkedip.
-    try { document.documentElement.dataset.tema = JSON.parse(localStorage.getItem('simulasi-ips-v1')).tema || 'gelap'; } catch (e) {}
-  </script>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <a class="lewati" href="#daftar">Langsung ke daftar matkul</a>
 
   <div class="kop">
-    <div><h1>Simulasi IPS</h1><p class="ket">Perkiraan IP semester sebelum nilai resmi keluar.</p></div>
-    <button class="tb kecil" data-act="tema" id="tombolTema"></button>
+    <h1>Simulasi IPS</h1><p class="ket">Perkiraan IP semester sebelum nilai resmi keluar.</p>
   </div>
   <header class="bar" id="bar">
     <div class="bar-isi">
@@ -106,7 +101,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">Aplikasi ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
 
-  <script src="data/its_database.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data/its_database.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

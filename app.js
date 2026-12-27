@@ -245,7 +245,7 @@ if (typeof document !== 'undefined') (function () {
   function keadaanAwal() {
     const w = DB.AWAL, dep = DB.FAKULTAS.find(f => f.id === w.fakultas).departemen.find(d => d.id === w.departemen);
     return {
-      v: 1, aturan: 2, tema: 'gelap', bulat: 'mentah', hitungE: true,
+      v: 1, aturan: 2, bulat: 'mentah', hitungE: true,
       ambang: Object.fromEntries(DB.SKALA.map(s => [s.huruf, s.min])),
       asal: { ...w, peminatan: '' },
       matkul: dep.semester[w.semester].matkul.map(matkulBaru),
@@ -297,7 +297,6 @@ if (typeof document !== 'undefined') (function () {
   function rapikan(o) {
     const d = keadaanAwal();
     if (!o || o.v !== 1 || !Array.isArray(o.matkul) || !Array.isArray(o.skenario)) throw new Error('bentuk');
-    d.tema = o.tema === 'terang' ? 'terang' : 'gelap';
     // Sebelum aturan 2, bawaannya dibulatkan. Sekarang batas huruf dipakai apa adanya.
     d.bulat = !(o.bulat in MODE) || (o.aturan !== 2 && o.bulat === 'bulat') ? 'mentah' : o.bulat;
     d.hitungE = o.hitungE !== false;
@@ -470,7 +469,6 @@ if (typeof document !== 'undefined') (function () {
   /* ---------- kop, bar, dan warna suasana ---------- */
   const adaE = R => R.ada.filter(b => b.h.grade.huruf === 'E').length;
   function tampilKop() {
-    $('tombolTema').textContent = S.tema === 'gelap' ? 'Mode Tenang' : 'Mode Doomsday';
     document.querySelectorAll('.tab button').forEach(b => { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('utama').hidden = S.tab !== 'ips'; $('evaluasi').hidden = S.tab !== 'evaluasi';
   }
@@ -488,7 +486,7 @@ if (typeof document !== 'undefined') (function () {
     akar.dataset.level = lvl;
     // Rona 4 (merah) di IPS 2,00 ke bawah, kuning di tengah, 144 (hijau) di 4,00.
     akar.style.setProperty('--rona', Math.round(4 + Math.max(0, (R.ips || 0) - 2) * 70));
-    if (S.tema === 'gelap' && bolehKilat && suasanaLalu && ((rendah && !suasanaLalu.rendah) || e > suasanaLalu.e)) {
+    if (bolehKilat && suasanaLalu && ((rendah && !suasanaLalu.rendah) || e > suasanaLalu.e)) {
       const b = document.body; b.classList.remove('kilat'); void b.offsetWidth; b.classList.add('kilat');
     }
     suasanaLalu = { rendah, e };
@@ -796,8 +794,6 @@ if (typeof document !== 'undefined') (function () {
   // Gambar ulang semuanya, lalu kembalikan fokus ke kotak yang sama.
   function gambar() {
     const f = document.activeElement, kunci = f && f.dataset ? f.dataset.kunci : null;
-    document.documentElement.dataset.tema = S.tema;
-    document.querySelector('meta[name="theme-color"]').content = S.tema === 'gelap' ? '#0b1110' : '#ffffff';
     tampilKop(); tampilKepala(); tampilDaftar(); segarkan(); tampilEval();
     if (kunci) { const e = document.querySelector(`main [data-kunci="${kunci}"]`); if (e) { e.focus({ preventScroll: true }); if (e.select && e.tagName === 'INPUT') e.select(); } }
   }
@@ -1030,9 +1026,8 @@ if (typeof document !== 'undefined') (function () {
     'ubah-eval'(e) { suntingEval = e.closest('[data-ev]').dataset.ev; bukaDialog('dlgEval'); },
     'hapus-eval'() { const dulu = salinan(), k = kunciEval(); S.eval[k] = S.eval[k].filter(b => b.id !== suntingEval); $('dlgEval').close(); gambar(); toast('Matkul dihapus dari tab Evaluasi.', dulu); },
     'reset-eval'() { const dulu = salinan(); delete S.eval[kunciEval()]; gambar(); toast('Tab Evaluasi kembali ke awal.', dulu); },
-    tema() { S.tema = S.tema === 'gelap' ? 'terang' : 'gelap'; gambar(); },
     'kosongkan-nilai'() { const dulu = salinan(); S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; $('dlgMenu').close(); gambar(); toast('Semua nilai dikosongkan.', dulu); },
-    reset() { const dulu = salinan(), p = S.preset, t = S.tema; S = keadaanAwal(); mengatur = null; S.preset = p; S.tema = t; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
+    reset() { const dulu = salinan(), p = S.preset; S = keadaanAwal(); mengatur = null; S.preset = p; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
     'salin-ringkasan'() { $('dlgMenu').close(); salin(ringkasanTeks(), 'Ringkasan disalin.'); },
     cetak() { $('dlgMenu').close(); siapkanCetak(); window.print(); },
     'unduh-cadangan'() { unduh('simulasi-ips-cadangan.json', { jenis: 'cadangan', data: S }); toast('Cadangan diunduh. Isinya termasuk nilaimu, jadi simpan sendiri.'); },
