@@ -144,7 +144,50 @@ const Hitung = (function () {
     return sen.map(x => x / 100);
   }
 
-  return { bersih, jepit, bulatkan, mentahMinimal, keGrade, matkul, butuhBerapa, ip, ipk, batasSks, normalkan };
+  // Level warna dari IPS yang tampil di layar: 5 paling aman, 1 paling rawan. 0 = belum ada nilai.
+  function level(ips, adaE) {
+    if (ips === null) return 0;
+    const v = Math.floor(bersih(ips * 100) + 0.5) / 100;
+    return adaE || v < 2 ? 1 : v < 2.5 ? 2 : v < 3 ? 3 : v < 3.5 ? 4 : 5;
+  }
+
+  /*
+   * Evaluasi Tahap Persiapan di akhir semester 2 atau 4.
+   * baris = [{sks, sem, tp, n, n2, s2}]: tp = matkul Tahap Persiapan, n = indeks nilai atau null,
+   * n2 = indeks hasil mengulang di semester s2. E dan Tunda sama-sama berindeks 0.
+   */
+  const sampai = (baris, sem) => baris.filter(b => b.sem <= sem).map(b => ({ ...b, x: b.n2 !== null && b.s2 <= sem ? b.n2 : b.n }));
+  const jumlah = a => a.reduce((s, b) => s + b.sks, 0);
+  function evaluasi(baris, sem, A) {
+    const semua = sampai(baris, sem), ada = semua.filter(b => b.x !== null), kosong = semua.filter(b => b.x === null);
+    const i = ip(ada.map(b => ({ sks: b.sks, indeks: b.x })));
+    const tp = ada.filter(b => b.tp), tpKosong = jumlah(kosong.filter(b => b.tp));
+    const nol = tp.filter(b => b.x === 0), kurangC = tp.filter(b => b.x < 2);
+    const h = { ipk: i.ip, mutu: i.mutu, sksAda: i.sks, sksKosong: jumlah(kosong), tpKosong, nol, kurangC,
+      bebasE: jumlah(tp) - jumlah(nol), sksC: jumlah(tp) - jumlah(kurangC), ipTp: ip(tp.map(b => ({ sks: b.sks, indeks: b.x }))).ip };
+    if (sem === 2) {
+      h.status = i.ip === null ? 'kosong' : bersih(i.ip) <= A.ipk || h.bebasE + tpKosong < A.sksBebasE ? 'rawan' : i.ip < A.mepet || nol.length ? 'waspada' : 'aman';
+    } else {
+      const habis = ada.some(b => b.sem === 4), utuh = h.sksC + tpKosong + jumlah(kurangC) >= A.sksPersiapan;
+      h.lulus = h.sksC >= A.sksPersiapan && !kurangC.length && !tpKosong;
+      h.status = !tp.length ? 'kosong' : kurangC.length ? (habis ? 'rawan' : 'waspada') : !utuh || (habis && tpKosong) ? 'waspada' : 'aman';
+    }
+    return h;
+  }
+  // Rata-rata indeks matkul kosong yang harus DILEWATI supaya IPK di atas batas.
+  const kejarIpk = (h, batas) => h.sksKosong ? bersih((batas * (h.sksAda + h.sksKosong) - h.mutu) / h.sksKosong) : null;
+  // IPK kalau semua yang kosong, dan ulangan matkul di bawah C, mendapat indeks x.
+  const andai = (baris, sem, x) => ip(sampai(baris, sem).map(b => ({ sks: b.sks, indeks: b.x === null || (sem === 4 && b.tp && b.x < 2) ? x : b.x }))).ip;
+  /* Boleh mengulang? b = matkulnya, e4 = evaluasi semester 4, kini = semester sekarang. */
+  function bolehUlang(b, e4, kini, A) {
+    if (b.x < 2) return b.tp ? 'wajib' : 'perlu';
+    if (!b.tp) return 'tanya';
+    if (!e4.lulus) return 'belum';
+    if (e4.ipTp <= A.ipUlang) return 'tidak';
+    return kini === 4 ? 'boleh' : kini > 4 ? 'lewat' : 'nanti';
+  }
+
+  return { level, evaluasi, kejarIpk, andai, bolehUlang, bersih, jepit, bulatkan, mentahMinimal, keGrade, matkul, butuhBerapa, ip, ipk, batasSks, normalkan };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Hitung;
@@ -211,7 +254,8 @@ if (typeof document !== 'undefined') (function () {
         { id: 'pesimis', nama: 'Pesimis', geser: -10, nilai: {} },
         { id: 'optimis', nama: 'Optimis', geser: 10, nilai: {} }
       ],
-      aktif: 'realistis', cari: {}, ipk: { sks: null, ip: null }, preset: [], buka: null
+      aktif: 'realistis', cari: {}, ipk: { sks: null, ip: null }, preset: [], buka: null,
+      tab: 'ips', eval: {}
     };
   }
 
@@ -232,7 +276,7 @@ if (typeof document !== 'undefined') (function () {
   function rapikanMatkul(m) {
     const h = matkulBaru({ kode: m.kode, nama: m.nama, sks: m.sks, komponen: [] });
     if (idSah(m.id)) h.id = m.id;
-    h.status = ['ok', 'cek', 'manual'].includes(m.status) ? m.status : 'manual';
+    h.status = ['ok', 'cek', 'slot', 'manual'].includes(m.status) ? m.status : 'manual';
     h.catatan = teks(m.catatan, 300);
     h.sumber = m.sumber in SUMBER_BOBOT ? m.sumber : 'manual';
     h.hitung = ['ya', 'tunda', 'tidak'].includes(m.hitung) ? m.hitung : 'ya';
@@ -241,6 +285,13 @@ if (typeof document !== 'undefined') (function () {
     h.ambang = rapikanAmbang(m.ambang, null);
     h.komponen = (Array.isArray(m.komponen) ? m.komponen : []).slice(0, 15).map(rapikanKomponen);
     return h;
+  }
+  // Satu baris tab Evaluasi. tp = Tahap Persiapan, g = grade, p = perkiraan dari tab IPS, g2 = grade hasil mengulang di semester s2.
+  const hurufSah = (h, tunda) => HURUF.includes(h) || (tunda && h === 'T') ? h : null;
+  function rapikanEval(b) {
+    b = b || {}; const sem = Math.round(batasi(b.sem, 1, 4, 1));
+    return { id: idSah(b.id) ? b.id : idBaru(), kode: teks(b.kode, 16), nama: teks(b.nama, 80) || 'Matkul', sks: batasi(b.sks, 0, 12, 2), sem, tp: b.tp === true,
+      g: hurufSah(b.g, true), p: hurufSah(b.p), g2: hurufSah(b.g2), s2: Math.round(batasi(b.s2, sem, 4, Math.min(4, sem + 2))) };
   }
   // Susun ulang data dari luar (localStorage atau berkas) supaya bentuknya pasti benar.
   function rapikan(o) {
@@ -278,6 +329,8 @@ if (typeof document !== 'undefined') (function () {
     if (o.ipk) d.ipk = { sks: typeof o.ipk.sks === 'number' ? batasi(o.ipk.sks, 0, 200, null) : null, ip: typeof o.ipk.ip === 'number' ? batasi(o.ipk.ip, 0, 4, null) : null };
     if (Array.isArray(o.preset)) d.preset = o.preset.slice(0, 20).map(p => ({ id: idBaru(), nama: teks(p.nama, 60) || 'Preset', isi: bacaPaket(p.isi) }));
     d.buka = d.matkul.some(m => m.id === o.buka) ? o.buka : null;
+    d.tab = o.tab === 'evaluasi' ? 'evaluasi' : 'ips';
+    if (o.eval && typeof o.eval === 'object') for (const [k, a] of Object.entries(o.eval).slice(0, 60)) if (/^[\w-]+\/[\w-]+$/.test(k) && Array.isArray(a)) d.eval[k] = a.slice(0, 60).map(rapikanEval);
     return d;
   }
 
@@ -383,12 +436,13 @@ if (typeof document !== 'undefined') (function () {
     }
     return { ubah, tambah };
   }
-  // Matkul tersimpan yang dulu perlu cek ikut dibetulkan setelah datanya pasti. Suntingan pengguna berstatus manual, jadi aman.
+  // Matkul tersimpan ikut dibetulkan setelah datanya diperbarui. Suntingan pengguna berstatus manual, jadi aman.
   function perbaruiSks() {
     const db = matkulProdi(prodiAsal());
     for (const m of S.matkul) {
-      const d = m.status === 'cek' && m.kode && db.find(x => x.kode === m.kode && x.status === 'ok');
-      if (d) Object.assign(m, { sks: d.sks, status: 'ok', catatan: '' });
+      if (m.status === 'manual') continue;
+      const d = db.find(x => x.nama === m.nama) || (m.status === 'cek' && m.kode && db.find(x => x.kode === m.kode));
+      if (d) Object.assign(m, { kode: d.kode, sks: d.sks, status: d.status, catatan: d.catatan });
     }
   }
   // Data lama yang masih memakai contoh bobot dan belum berisi nilai ikut diperbarui.
@@ -413,10 +467,31 @@ if (typeof document !== 'undefined') (function () {
       (!lang && h.mentah !== null ? `<div class="jarum" style="left:${h.mentah}%"></div>` : '') + '</div>';
   }
 
-  function tampilBar(R) {
-    const ket = !R.ikut.length ? 'Belum ada matkul' : R.ips === null ? 'Isi satu nilai untuk mulai' : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}`;
-    $('barIps').innerHTML = `<span class="bar-angka">${ip2(R.ips)}</span><span class="bar-ket"><b>${R.sk === dasar() ? 'Perkiraan IPS' : `IPS ${esc(R.sk.nama.toLowerCase())}`}</b><span>${ket}</span></span>`;
+  /* ---------- kop, bar, dan warna suasana ---------- */
+  const adaE = R => R.ada.filter(b => b.h.grade.huruf === 'E').length;
+  function tampilKop() {
+    $('tombolTema').textContent = S.tema === 'gelap' ? 'Mode Tenang' : 'Mode Doomsday';
+    document.querySelectorAll('.tab button').forEach(b => { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('utama').hidden = S.tab !== 'ips'; $('evaluasi').hidden = S.tab !== 'evaluasi';
   }
+  function tampilBar(R) {
+    const ket = !R.ikut.length ? 'Belum ada matkul' : R.ips === null ? 'Isi satu nilai untuk mulai' : `Bisa ${ip2(R.min)} sampai ${ip2(R.max)}`, a = document.querySelector('.bar-angka');
+    const h = `<b>${R.sk === dasar() ? 'Perkiraan IPS' : `IPS ${esc(R.sk.nama.toLowerCase())}`}</b><span>${ket}</span>`;
+    if (!a) $('barIps').innerHTML = `<span class="bar-angka">${ip2(R.ips)}</span><span class="bar-ket"></span>`;
+    else if (a.textContent !== ip2(R.ips)) a.outerHTML = `<span class="bar-angka">${ip2(R.ips)}</span>`; // elemen baru memutar animasi angka
+    document.querySelector('.bar-ket').innerHTML = h;
+  }
+  // Warna aksen mengikuti level IPS. Kilat sekali saja saat IPS baru jatuh di bawah 2,00 atau ada E baru.
+  let suasanaLalu = null;
+  function tampilSuasana(R, bolehKilat) {
+    const e = adaE(R), rendah = R.ips !== null && Hitung.level(R.ips, false) === 1;
+    document.documentElement.dataset.level = Hitung.level(R.ips, e > 0);
+    if (S.tema === 'gelap' && bolehKilat && suasanaLalu && ((rendah && !suasanaLalu.rendah) || e > suasanaLalu.e)) {
+      const b = document.body; b.classList.remove('kilat'); void b.offsetWidth; b.classList.add('kilat');
+    }
+    suasanaLalu = { rendah, e };
+  }
+  document.addEventListener('animationend', ev => { if (ev.animationName === 'getar') document.body.classList.remove('kilat'); });
 
   /* ---------- langkah 1: jurusan dan semester ---------- */
   const cariProdi = v => { const [f, d] = String(v).split('/'), fak = DB.FAKULTAS.find(x => x.id === f); return fak && fak.departemen.find(x => x.id === d); };
@@ -437,7 +512,7 @@ if (typeof document !== 'undefined') (function () {
         <label>Jurusan<select data-act="pilih-prodi" data-kunci="prodi">${pilihanProdi(`${S.asal.fakultas}/${S.asal.departemen}`, d ? '' : `<option value="" selected>${esc(S.asal.departemen || 'Susunan sendiri')}</option>`)}</select></label>
         ${d ? `<label>Semester<select data-act="pilih-semester" data-kunci="semester">${pilihanSemester(d, S.asal.semester)}</select></label>` : ''}
         ${s && s.peminatan ? `<label class="penuh">Peminatan<select data-act="pilih-peminatan" data-kunci="peminatan">${pilihanPeminatan(s, S.asal.peminatan)}</select></label>` : ''}</div>
-      ${d ? `<p class="status">${cek ? `<span class="tanda cek">${cek} matkul perlu cek</span>` : catatan.length ? '<span class="tanda cek">Perlu cek</span>' : '<span class="tanda ok">Terverifikasi</span>'} <a href="${d.sumber}" target="_blank" rel="noopener">Sumber kurikulum</a></p>` : ''}
+      ${d ? `<p class="status">${cek ? `<span class="tanda cek">${cek} matkul perlu cek</span>` : '<span class="tanda ok">Terverifikasi</span>'} <a href="${d.sumber}" target="_blank" rel="noopener">${d.handbook ? 'Sumber kurikulum' : 'myITS Handbook'}</a>${d.handbook ? ` <a href="${d.handbook}" target="_blank" rel="noopener">myITS Handbook</a>` : ''}</p>` : ''}
       ${catatan.map(c => `<p class="ket">${esc(c)}</p>`).join('')}`;
   }
   function muatSemester(fak, dep, sem, pem) {
@@ -468,7 +543,7 @@ if (typeof document !== 'undefined') (function () {
     const gDasar = ikut && dasar().nilai[m.id] && dasar().nilai[m.id].g;
     const opsi = (v, t) => `<option value="${v}"${v === g ? ' selected' : ''}>${t}</option>`;
     const kosongTeks = gDasar && gDasar !== '-' ? `Ikut ${esc(dasar().nama)} (${gDasar})` : 'Belum tahu';
-    return `${m.status === 'cek' ? `<p class="ket"><span class="tanda cek">Perlu cek</span> ${esc(m.catatan)}</p>` : ''}
+    return `${['cek', 'slot'].includes(m.status) ? `<p class="ket">${m.status === 'cek' ? '<span class="tanda cek">Perlu cek</span> ' : ''}${esc(m.catatan)}</p>` : ''}
       ${ikut ? `<p class="ket">Nilai di sini hanya untuk skenario ${esc(sk.nama)}.</p>` : ''}
       <div class="komp nilai-semua"><div class="k judul-kolom" aria-hidden="true"><span></span><span>Bobot</span><span>Nilai</span></div>${m.komponen.map(k => barisNilai(m, k, sk)).join('')}</div>
       <div class="sumber"><div data-bag="bobot"></div><span data-bag="sumber"></span></div>
@@ -525,7 +600,7 @@ if (typeof document !== 'undefined') (function () {
   const taruh = (el, bag, html) => { const e = el.querySelector(`[data-bag="${bag}"]`); if (e && e.innerHTML !== html) e.innerHTML = html; };
   function segarkanMatkul(m, h) {
     const el = document.querySelector(`[data-mk="${m.id}"]`); if (!el) return;
-    const ket = [`${angka(m.sks)} SKS`, m.hitung === 'tunda' ? 'nilai belum keluar' : m.hitung === 'tidak' ? 'tidak dihitung' : '', m.ulang ? 'mengulang' : '', m.status === 'cek' && S.buka !== m.id ? '<em>perlu cek</em>' : ''].filter(Boolean).join(', ');
+    const ket = [`${angka(m.sks)} SKS`, m.hitung === 'tunda' ? 'nilai belum keluar' : m.hitung === 'tidak' ? 'tidak dihitung' : '', m.ulang ? 'mengulang' : '', m.status === 'cek' && S.buka !== m.id ? '<em>perlu cek</em>' : m.status === 'slot' ? 'pilih sendiri' : ''].filter(Boolean).join(', ');
     taruh(el, 'sub', ket + (!h.pas && !h.langsung ? ` <em class="awas">bobot ${angka(h.total)}%</em>` : ''));
     taruh(el, 'nilai', `${h.langsung || h.akhir === null ? '' : `<span class="angka">${nilaiAkhir(h.akhir)}</span>`}${lencana(h.grade)}`);
     taruh(el, 'mistar', h.langsung || h.mentah === null ? '' : mistar(m, h));
@@ -607,17 +682,120 @@ if (typeof document !== 'undefined') (function () {
       <p class="ket"><a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">Pasal 77 Peraturan Rektor 33/2025</a>. Kolom nilai terendah kurang jelas di pindaiannya.</p>`;
   }
 
-  function segarkan() {
+  /* ---------- tab evaluasi ---------- */
+  const kunciEval = () => prodiAsal() ? `${S.asal.fakultas}/${S.asal.departemen}` : 'custom/custom';
+  // Daftar semester 1-4 prodi ini, disimpan per prodi supaya ganti jurusan tidak menghapus isian.
+  function daftarEval() {
+    const k = kunciEval(), d = prodiAsal();
+    return S.eval[k] || (S.eval[k] = d ? [1, 2, 3, 4].flatMap(n => d.semester[n] ? matkulSemester(d, n, S.asal.peminatan).map(m => rapikanEval({ kode: m.kode, nama: m.nama, sks: m.sks, sem: n, tp: n < 3 })) : []) : []);
+  }
+  // Perkiraan grade di tab IPS ikut masuk ke tab Evaluasi. Grade yang diisi sendiri selalu menang.
+  function sinkronEval() {
+    for (const b of daftarEval()) {
+      const m = S.matkul.find(x => (b.kode && x.kode === b.kode) || x.nama === b.nama); if (!m) continue;
+      const g = m.hitung === 'ya' && hitungMatkul(m, dasar()).grade; b.p = g ? g.huruf : null;
+    }
+  }
+  const indeksEval = h => h === null ? null : h === 'T' ? 0 : indeksDari(h);
+  const barisEval = () => daftarEval().map(b => ({ b, sks: b.sks, sem: b.sem, tp: b.tp, n: indeksEval(b.g || b.p), n2: indeksEval(b.g2), s2: b.s2 }));
+  // Sebagian prodi totalnya di bawah 36 SKS di halaman resminya, jadi syaratnya ikut data prodi itu.
+  function aturanEval() {
+    const d = prodiAsal(), t = d ? [1, 2].reduce((s, n) => s + d.semester[n].matkul.reduce((a, m) => a + m.sks, 0), 0) : 36;
+    return { ...DB.EVALUASI, sksPersiapan: Math.min(DB.EVALUASI.sksPersiapan, t) };
+  }
+  const LAMPU = { kosong: 'Belum ada nilai', aman: 'Aman', waspada: 'Waspada / Mepet', rawan: 'Rawan Tidak Lolos' };
+  const namaMk = a => a.map(x => esc(x.b.nama)).join(', ');
+  function syaratEval(e, sem, A) {
+    const y = (ok, t) => `<li class="${ok === null ? 'nanti' : ok ? 'ya' : 'tdk'}">${t}</li>`, sisa = e.tpKosong ? `, ${angka(e.tpKosong)} SKS belum ada nilainya` : '';
+    if (sem === 2) return y(e.ipk === null ? null : Hitung.bersih(e.ipk) > A.ipk, `IPK ${ip2(e.ipk)}, harus di atas ${angka(A.ipk, 2)}`) +
+      y(e.bebasE >= A.sksBebasE ? true : e.bebasE + e.tpKosong >= A.sksBebasE ? null : false, `${angka(e.bebasE)} SKS bebas E, minimal ${A.sksBebasE}${sisa}`) +
+      (e.nol.length ? y(false, `E atau Tunda: ${namaMk(e.nol)}. Harus beres sebelum akhir semester 4.`) : '');
+    return y(e.lulus ? true : e.kurangC.length || e.sksC + e.tpKosong < A.sksPersiapan ? false : null, `${angka(e.sksC)} dari ${A.sksPersiapan} SKS Tahap Persiapan sudah minimal C${sisa}`) +
+      (e.kurangC.length ? y(false, `Masih di bawah C: ${namaMk(e.kurangC)}`) : '') + (e.ipk === null ? '' : `<li class="info">IPK ${ip2(e.ipk)}. Peraturan tidak menulis batas IPK di tahap ini.</li>`);
+  }
+  let bukaSem = null, tanya = { id: null, t: 'B', kini: null };
+  function tampilEval() {
+    const A = aturanEval(), B = barisEval(), e = { 2: Hitung.evaluasi(B, 2, A), 4: Hitung.evaluasi(B, 4, A) }, semBaru = Math.min(4, S.asal.semester);
+    if (!bukaSem) bukaSem = new Set([semBaru]);
+    const adaPerkiraan = daftarEval().some(b => !b.g && b.p);
+    $('lampu').innerHTML = [2, 4].map(n => `<article class="panel l-${e[n].status}"><h3>Akhir semester ${n}</h3>
+      <p class="lampu-status"><i aria-hidden="true"></i><b>${LAMPU[e[n].status]}${e[n].status === 'aman' && (n === 2 ? e[2].sksKosong : e[4].tpKosong) ? ' sejauh ini' : ''}</b></p>
+      <ul>${syaratEval(e[n], n, A)}</ul></article>`).join('');
+    // Yang harus dikejar
+    const perlu = Hitung.kejarIpk(e[2], A.ipk), cukup = perlu === null ? null : [...DB.SKALA].reverse().find(s => s.indeks > perlu), kurangE = Math.max(0, A.sksBebasE - e[2].bebasE);
+    const li = [];
+    if (e[2].sksKosong) {
+      li.push(perlu < 0 ? 'IPK akhir semester 2 sudah pasti di atas batas.' : cukup ? `Sampai akhir semester 2, IP ${angka(e[2].sksKosong)} SKS sisanya harus di atas <b>${ip2(perlu)}</b>. Cukup kalau semuanya minimal <b>${cukup.huruf}</b>.` : 'Dengan matkul yang tersisa, IPK di atas 2,00 belum terkejar di akhir semester 2. Bicarakan dengan dosen wali.');
+      if (kurangE) li.push(`Butuh <b>${angka(kurangE)} SKS</b> lagi yang bebas E.`);
+    }
+    if (e[4].kurangC.length) li.push(`Ulang sampai minimal <b>C</b>: ${namaMk(e[4].kurangC)}.`);
+    if (e[4].tpKosong) li.push('Matkul semester 1 dan 2 lainnya targetkan minimal <b>C</b>.');
+    const skala2 = ['A', 'B', 'C'];
+    $('kejar').innerHTML = `<h3>Yang harus dikejar</h3>${li.length ? `<ul class="kejar">${li.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Tidak ada. Syarat Tahap Persiapan sudah terisi.</p>'}
+      ${e[4].sksKosong || e[4].kurangC.length ? `<table><thead><tr><th>Kalau sisanya dapat</th><th>IPK sem 2</th><th>IPK sem 4</th></tr></thead><tbody>${skala2.map(h => `<tr><td>${lencana({ huruf: h })}</td><td>${ip2(Hitung.andai(B, 2, indeksDari(h)))}</td><td>${ip2(Hitung.andai(B, 4, indeksDari(h)))}</td></tr>`).join('')}</tbody></table>${e[4].kurangC.length ? '<p class="ket">IPK sem 4 menganggap yang di bawah C diulang dengan nilai yang sama.</p>' : ''}` : ''}`;
+    // Isian
+    const d = prodiAsal();
+    $('ketEval').innerHTML = `${d ? esc(d.nama) : 'Susunan sendiri'}. Ganti jurusan di tab IPS.${adaPerkiraan ? ' Tanda ≈ berarti perkiraan dari tab IPS.' : ''}`;
+    $('semesterEval').innerHTML = [1, 2, 3, 4].map(n => {
+      const a = B.filter(x => x.sem === n), isi = a.filter(x => x.n !== null), r = Hitung.ip(isi.map(x => ({ sks: x.sks, indeks: x.n })));
+      return `<details class="sem" data-sem="${n}"${bukaSem.has(n) ? ' open' : ''}><summary><b>Semester ${n}</b><span>${angka(a.reduce((s, x) => s + x.sks, 0))} SKS</span><span class="sem-ip">${r.ip === null ? 'belum ada nilai' : `IPS ${ip2(r.ip)}`}</span></summary>
+        ${a.map(({ b }) => barisIsiEval(b)).join('') || '<p class="ket">Belum ada matkul.</p>'}</details>`;
+    }).join('');
+    tampilUlang(B, e[4], A);
+  }
+  const pilihGrade = (b, kol, kosong, tunda) => `<select data-act="${kol}" data-kunci="${kol}-${b.id}" class="grade ${b[kol === 'eval-g' ? 'g' : 'g2'] ? 'isi' : ''}" aria-label="${kol === 'eval-g' ? 'Grade' : 'Grade hasil mengulang'} ${esc(b.nama)}"><option value="">${kosong}</option>${[...HURUF, ...(tunda ? ['T'] : [])].map(h => `<option value="${h}"${b[kol === 'eval-g' ? 'g' : 'g2'] === h ? ' selected' : ''}>${h === 'T' ? 'Tunda' : h}</option>`).join('')}</select>`;
+  function barisIsiEval(b) {
+    const h = b.g || b.p, gagal = h && indeksEval(h) < 2;
+    return `<div class="ev" data-ev="${b.id}"><button class="ev-nama" data-act="ubah-eval" aria-label="Ubah ${esc(b.nama)}"><b>${esc(b.nama)}</b><small>${angka(b.sks)} SKS${b.tp ? ', Tahap Persiapan' : ''}</small></button>
+      ${pilihGrade(b, 'eval-g', b.p ? `≈ ${b.p}` : 'Belum', true)}
+      ${gagal || b.g2 ? `<div class="ev-ulang"><span>Diulang di semester ${b.s2}, dapat</span>${pilihGrade(b, 'eval-g2', 'Belum')}</div>` : ''}</div>`;
+  }
+  const PUTUSAN = {
+    wajib: ['Wajib diulang', 'ok', 'Tahap Persiapan harus selesai minimal C sebelum akhir semester 4.', 'Pasal 69 (1) huruf a angka 2', true],
+    perlu: ['Perlu diulang', 'ok', 'Syarat lulus sarjana: semua nilai minimal C.', 'Pasal 69 (1) huruf b', true],
+    belum: ['Belum dilarang', 'cek', 'Larangan mengulang berlaku setelah Tahap Persiapan lulus semua. Pastikan ke dosen wali.', 'Pasal 70 (2)', false],
+    tidak: ['Tidak boleh', 'tdk', 'Tahap Persiapanmu sudah lulus dan IP-nya tidak di atas 3,25.', 'Pasal 70 (2) dan (3)', true],
+    boleh: ['Boleh', 'ok', 'IP Tahap Persiapanmu di atas 3,25 dan kamu masih di semester 4.', 'Pasal 70 (3)', true],
+    nanti: ['Tunggu semester 4', 'cek', 'IP-mu sudah di atas 3,25, tapi pasalnya hanya menyebut semester 4.', 'Pasal 70 (3)', false],
+    lewat: ['Tidak boleh', 'tdk', 'Kesempatan ini hanya selama semester 4.', 'Pasal 70 (3)', true],
+    tanya: ['Tanya dosen wali', 'cek', 'Larangan di pasal ini hanya untuk matkul Tahap Persiapan.', 'Pasal 70 (2)', false]
+  };
+  const lencanaHukum = pasti => `<span class="tanda ${pasti ? 'ok' : 'cek'}">${pasti ? 'Terverifikasi Naskah' : 'Cek Ulang / Ambigu'}</span>`;
+  function tampilUlang(B, e4, A) {
+    const ada = B.map(x => ({ ...x, x: x.n2 !== null ? x.n2 : x.n })).filter(x => x.x !== null), op = (v, t, c) => `<option value="${v}"${String(v) === String(c) ? ' selected' : ''}>${t}</option>`;
+    const judul = '<h3>Boleh mengulang nggak?</h3>';
+    if (!ada.length) { $('ulangEval').innerHTML = judul + '<p class="ket">Isi minimal satu grade dulu.</p>'; return; }
+    const x = ada.find(a => a.b.id === tanya.id) || ada.reduce((a, b) => b.x < a.x ? b : a), semAda = Math.max(...ada.map(a => a.sem)), kini = tanya.kini || Math.min(5, semAda + 1);
+    const p = PUTUSAN[Hitung.bolehUlang(x, e4, kini, A)], ips = kini > 1 ? Hitung.ip(B.filter(b => b.sem === kini - 1 && b.n !== null).map(b => ({ sks: b.sks, indeks: b.n }))).ip : null;
+    const lama = Hitung.ip(ada.map(a => ({ sks: a.sks, indeks: a.x }))).ip, baru = Hitung.ip(ada.map(a => ({ sks: a.sks, indeks: a === x ? indeksDari(tanya.t) : a.x }))).ip;
+    const j = Hitung.batasSks(kini, ips, DB.BATAS_SKS), beda = baru - lama;
+    $('ulangEval').innerHTML = `${judul}<label>Matkul<select data-act="tanya" data-kunci="tanya-id" name="id">${ada.map(a => op(a.b.id, `${esc(a.b.nama)} (${a.b.g2 || a.b.g || a.b.p})`, x.b.id)).join('')}</select></label>
+      <div class="dua"><label>Target<select data-act="tanya" data-kunci="tanya-t" name="t">${HURUF.map(h => op(h, h, tanya.t)).join('')}</select></label>
+      <label>Kamu di semester<select data-act="tanya" data-kunci="tanya-kini" name="kini">${[1, 2, 3, 4, 5].map(n => op(n, n === 5 ? '5 ke atas' : n, kini)).join('')}</select></label></div>
+      <p class="putusan p-${p[1]}"><b>${p[0]}</b> ${p[2]}</p><p class="ket">${p[3]} ${lencanaHukum(p[4])}</p>
+      <dl class="fakta"><div><dt>IPK</dt><dd>${ip2(lama)} jadi ${ip2(baru)} (${beda < 0 ? '−' : '+'}${ip2(Math.abs(beda))})</dd></div><div><dt>Memakai jatah</dt><dd>${angka(x.sks)} dari ${j.sks === null ? '18 sampai 24' : j.sks} SKS</dd></div></dl>
+      ${beda < 0 ? '<p class="salah">Nilai terakhir yang dipakai, jadi IPK-mu bisa turun.</p>' : ''}`;
+  }
+  function tampilHukum() {
+    $('hukum').innerHTML = `<ul class="hukum">${DB.HUKUM.map(([t, p, ok]) => `<li><p>${esc(t)}</p><p class="ket">${esc(p)} ${lencanaHukum(ok)}</p></li>`).join('')}</ul>
+      <p class="ket"><a href="${DB.SUMBER.peraturan}" target="_blank" rel="noopener">Peraturan Rektor ITS 33/2025</a>, <a href="${DB.SUMBER.dosenWali}" target="_blank" rel="noopener">Panduan Dosen Wali</a>. Lampu “Mepet” (IPK di bawah 2,25) buatan aplikasi, bukan aturan.</p>`;
+  }
+
+  let jedaWarna = 0;
+  // Saat mengetik, warna menunggu sebentar supaya "85" tidak dianggap "8" dulu.
+  function segarkan(mengetik) {
     const R = hitungSkenario(skAktif());
     R.baris.forEach(b => segarkanMatkul(b.m, b.h));
-    tampilBar(R); tampilRingkasan(R); simpan();
+    tampilBar(R); tampilRingkasan(R); sinkronEval(); simpan();
+    clearTimeout(jedaWarna);
+    if (mengetik) jedaWarna = setTimeout(() => tampilSuasana(R, true), 450); else tampilSuasana(R, false);
   }
   // Gambar ulang semuanya, lalu kembalikan fokus ke kotak yang sama.
   function gambar() {
     const f = document.activeElement, kunci = f && f.dataset ? f.dataset.kunci : null;
     document.documentElement.dataset.tema = S.tema;
-    document.querySelector('meta[name="theme-color"]').content = S.tema === 'gelap' ? '#1b2127' : '#ffffff';
-    tampilKepala(); tampilDaftar(); segarkan();
+    document.querySelector('meta[name="theme-color"]').content = S.tema === 'gelap' ? '#0b1110' : '#ffffff';
+    tampilKop(); tampilKepala(); tampilDaftar(); segarkan(); tampilEval();
     if (kunci) { const e = document.querySelector(`main [data-kunci="${kunci}"]`); if (e) { e.focus({ preventScroll: true }); if (e.select && e.tagName === 'INPUT') e.select(); } }
   }
 
@@ -654,7 +832,7 @@ if (typeof document !== 'undefined') (function () {
     const lihat = new Set();
     return [...matkulProdi(prodiAsal()), ...semuaMatkulDb].filter(x => x.kode && !/X/.test(x.kode) && !lihat.has(x.nama) && lihat.add(x.nama));
   }
-  let sunting = null, terima = null;
+  let sunting = null, terima = null, suntingEval = null;
   const DIALOG = {
     dlgMenu() {
       const b = (act, j, d) => `<button class="menu" data-act="${act}"${d ? ` data-dialog="${d}"` : ''}>${j}</button>`;
@@ -667,7 +845,6 @@ if (typeof document !== 'undefined') (function () {
         b('cetak', 'Cetak atau simpan PDF') +
         b('unduh-cadangan', 'Unduh cadangan') +
         b('pilih-berkas', 'Buka cadangan atau berkas bobot') +
-        b('tema', S.tema === 'gelap' ? 'Pakai tema terang' : 'Pakai tema gelap') +
         b('kosongkan-nilai', 'Kosongkan semua nilai') +
         b('reset', 'Mulai dari awal');
     },
@@ -698,6 +875,19 @@ if (typeof document !== 'undefined') (function () {
           <p class="ket">Batas bawah tiap huruf. Kosongkan semua untuk ikut aturan umum.</p>${isianAmbang(m && m.ambang, false)}</details>
         <p class="salah" data-galat hidden></p>
         <div class="dlg-aksi"><button type="button" class="tb" data-act="tutup">Batal</button><button class="tb utama">${m ? 'Simpan perubahan' : 'Tambah matkul'}</button></div></form>`;
+    },
+    dlgEval() {
+      const b = daftarEval().find(x => x.id === suntingEval), op = (v, c) => `<option${v === c ? ' selected' : ''}>${v}</option>`, sem = b ? b.sem : 1;
+      $('dlgEval').innerHTML = kepalaDlg('jEval', b ? 'Ubah matkul' : 'Tambah matkul') + `<form data-form="eval">
+        <label>Nama matkul<input name="nama" required maxlength="80" autocomplete="off" value="${b ? esc(b.nama) : ''}"></label>
+        <div class="dua"><label>Kode<input name="kode" maxlength="16" autocomplete="off" placeholder="boleh kosong" value="${b ? esc(b.kode) : ''}"></label>
+        <label>SKS<input name="sks" required inputmode="numeric" autocomplete="off" value="${b ? String(b.sks).replace('.', ',') : ''}"></label></div>
+        <label>Semester<select name="sem">${[1, 2, 3, 4].map(n => op(n, sem)).join('')}</select></label>
+        <label class="centang"><input type="checkbox" name="tp"${!b || b.tp ? ' checked' : ''}> Matkul Tahap Persiapan</label>
+        <div class="dua"><label>Hasil mengulang<select name="g2"><option value="">Belum</option>${HURUF.map(h => op(h, b && b.g2)).join('')}</select></label>
+        <label>Diulang di semester<select name="s2">${[1, 2, 3, 4].map(n => op(n, b ? b.s2 : 3)).join('')}</select></label></div>
+        <p class="salah" data-galat hidden></p>
+        <div class="dlg-aksi">${b ? '<button type="button" class="tb bahaya" data-act="hapus-eval">Hapus</button>' : ''}<button class="tb utama">Simpan</button></div></form>`;
     },
     dlgMuat() {
       $('dlgMuat').innerHTML = kepalaDlg('jMuat', 'Ambil matkul dari semester lain') + `<form data-form="muat">
@@ -757,11 +947,15 @@ if (typeof document !== 'undefined') (function () {
   }
 
   /* ---------- keluaran: teks, berkas, cetak ---------- */
+  function ringkasEval() {
+    const A = aturanEval(), B = barisEval();
+    return [2, 4].map(n => { const e = Hitung.evaluasi(B, n, A); return `Evaluasi akhir semester ${n}: ${LAMPU[e.status]}${e.ipk === null ? '' : ` (IPK ${ip2(e.ipk)}, ${n === 2 ? `${angka(e.bebasE)} SKS bebas E` : `${angka(e.sksC)} dari ${A.sksPersiapan} SKS minimal C`}${e.tpKosong ? `, ${angka(e.tpKosong)} SKS belum ada nilainya` : ''})`}`; });
+  }
   function ringkasanTeks() {
     const R = hitungSkenario(skAktif());
     return [`Simulasi IPS (${R.sk.nama}): ${ip2(R.ips)}`, `Rentang ${ip2(R.min)} sampai ${ip2(R.max)}, ${angka(R.sks)} dari ${angka(R.sksTotal)} SKS dihitung`, '',
       ...R.baris.map(({ m, h }) => `${m.nama} (${angka(m.sks)} SKS): ${m.hitung !== 'ya' ? 'tidak dihitung' : !h.grade ? 'belum ada nilai' : h.langsung ? h.langsung : `${h.grade.huruf}, ${nilaiAkhir(h.akhir)}${h.kosong > 0.005 ? ' (perkiraan)' : ''}`}`),
-      '', 'Perkiraan, bukan nilai resmi ITS.'].join('\n');
+      '', ...ringkasEval(), '', 'Perkiraan, bukan nilai resmi ITS.'].join('\n');
   }
   async function salin(t, pesan) {
     try { await navigator.clipboard.writeText(t); }
@@ -782,6 +976,8 @@ if (typeof document !== 'undefined') (function () {
       <table><thead><tr><th>Kode</th><th>Mata kuliah</th><th>SKS</th><th>Komponen</th><th>Nilai</th><th>Grade</th><th>Mutu</th></tr></thead><tbody>${R.baris.map(({ m, h }) => `<tr><td>${esc(m.kode)}</td><td>${esc(m.nama)}</td><td>${angka(m.sks)}</td>
       <td>${isian(R.sk, m).map(k => `${esc(k.nama)} ${angka(k.bobot)}%: ${k.nilai.map(v => v === null ? '–' : angka(v)).join(' / ')}`).join('<br>')}</td>
       <td>${h.langsung ? '' : h.akhir === null ? '–' : `${nilaiAkhir(h.akhir)}${h.akhir === h.mentah ? '' : `<br><small>mentah ${nilaiAkhir(h.mentah)}</small>`}`}</td><td>${m.hitung !== 'ya' ? 'tidak dihitung' : h.grade ? h.grade.huruf : '–'}</td><td>${m.hitung === 'ya' && h.grade ? angka(m.sks * h.grade.indeks) : '–'}</td></tr>`).join('')}</tbody></table>
+      <h2>Evaluasi Tahap Persiapan</h2><p>${ringkasEval().join('<br>')}</p>
+      <table><thead><tr><th>Sem</th><th>Mata kuliah</th><th>SKS</th><th>Grade</th><th>Mengulang</th></tr></thead><tbody>${daftarEval().filter(b => b.g || b.p).map(b => `<tr><td>${b.sem}</td><td>${esc(b.nama)}</td><td>${angka(b.sks)}</td><td>${b.g === 'T' ? 'Tunda' : b.g || `${b.p} (perkiraan)`}</td><td>${b.g2 ? `${b.g2} (sem ${b.s2})` : '–'}</td></tr>`).join('')}</tbody></table>
       <p>${new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}. Perkiraan, bukan dokumen atau nilai resmi ITS. Bobot yang masih contoh: ${S.matkul.filter(m => m.sumber === 'contoh').map(m => esc(m.nama)).join(', ') || 'tidak ada'}.</p>`;
   }
   window.addEventListener('beforeprint', siapkanCetak);
@@ -826,7 +1022,12 @@ if (typeof document !== 'undefined') (function () {
     'hapus-matkul'(e) { const m = mkDari(e), dulu = salinan(); S.matkul = S.matkul.filter(x => x !== m); S.skenario.forEach(s => delete s.nilai[m.id]); delete S.cari[m.id]; gambar(); toast(`${m.nama} dihapus.`, dulu); },
     buka(e) { bukaDialog(e.dataset.dialog); },
     tutup(e) { e.closest('dialog').close(); },
-    tema() { S.tema = S.tema === 'gelap' ? 'terang' : 'gelap'; $('dlgMenu').close(); gambar(); },
+    tab(e) { S.tab = e.dataset.tab; gambar(); window.scrollTo(0, 0); },
+    'tambah-eval'() { if (daftarEval().length >= 60) return toast('Paling banyak 60 matkul.'); suntingEval = null; bukaDialog('dlgEval'); },
+    'ubah-eval'(e) { suntingEval = e.closest('[data-ev]').dataset.ev; bukaDialog('dlgEval'); },
+    'hapus-eval'() { const dulu = salinan(), k = kunciEval(); S.eval[k] = S.eval[k].filter(b => b.id !== suntingEval); $('dlgEval').close(); gambar(); toast('Matkul dihapus dari tab Evaluasi.', dulu); },
+    'reset-eval'() { const dulu = salinan(); delete S.eval[kunciEval()]; gambar(); toast('Tab Evaluasi kembali ke awal.', dulu); },
+    tema() { S.tema = S.tema === 'gelap' ? 'terang' : 'gelap'; gambar(); },
     'kosongkan-nilai'() { const dulu = salinan(); S.skenario.forEach(s => { s.nilai = {}; }); S.cari = {}; $('dlgMenu').close(); gambar(); toast('Semua nilai dikosongkan.', dulu); },
     reset() { const dulu = salinan(), p = S.preset, t = S.tema; S = keadaanAwal(); mengatur = null; S.preset = p; S.tema = t; $('dlgMenu').close(); isiIpk(); gambar(); toast('Kembali ke awal.', dulu); },
     'salin-ringkasan'() { $('dlgMenu').close(); salin(ringkasanTeks(), 'Ringkasan disalin.'); },
@@ -881,8 +1082,9 @@ if (typeof document !== 'undefined') (function () {
       for (let i = 0; i < k.n; i++) if (a[i] === undefined) a[i] = null;
       a[+e.dataset.i] = ok ? Hitung.jepit(v) : null;
     }
-    segarkan();
+    segarkan(true);
   });
+  document.addEventListener('toggle', ev => { const n = ev.target.dataset && +ev.target.dataset.sem; if (n) bukaSem[ev.target.open ? 'add' : 'delete'](n); }, true);
   document.addEventListener('change', ev => {
     const e = ev.target, m = mkDari(e), isi = e.dataset.isi;
     if (isi === 'nilai' || isi === 'bobot' || isi === 'kira' || isi === 'lulus' || e.id === 'ipkSks' || e.id === 'ipkLama') {
@@ -901,7 +1103,9 @@ if (typeof document !== 'undefined') (function () {
       toast(kls ? 'Bobot dari catatan kelas dipasang.' : 'Contoh bobot dipasang. Sesuaikan dengan RPS.', dulu);
     }
     if (act === 'cara-ambil') { const k = kDari(e, m); k.ambil = e.value; tandaiManual(m); gambar(); const x = document.querySelector(`.k[data-k="${k.id}"] [data-act="cara-ambil"]`); if (x) x.focus(); }
-    if (act === 'grade-langsung') { const w = wadah(skAktif(), m); if (e.value) w.g = e.value; else delete w.g; segarkan(); }
+    if (act === 'grade-langsung') { const w = wadah(skAktif(), m); if (e.value) w.g = e.value; else delete w.g; segarkan(true); }
+    if (act === 'eval-g' || act === 'eval-g2') { const b = daftarEval().find(x => x.id === e.closest('[data-ev]').dataset.ev); b[act === 'eval-g' ? 'g' : 'g2'] = e.value || null; return gambar(); }
+    if (act === 'tanya') { tanya[e.name] = e.name === 'kini' ? +e.value : e.value; return gambar(); }
     if (act === 'cari-target') { const c = S.cari[m.id] || (S.cari[m.id] = { t: 'semua', kira: {} }); c.t = e.value; segarkan(); const s = document.querySelector(`[data-mk="${m.id}"] [data-act="cari-target"]`); if (s) s.focus(); }
     if (act === 'pilih-prodi' && e.value) { const [f, d] = e.value.split('/'); return muatSemester(f, d, S.asal.semester, ''); }
     if (act === 'pilih-semester') return muatSemester(S.asal.fakultas, S.asal.departemen, +e.value, S.asal.peminatan);
@@ -916,6 +1120,15 @@ if (typeof document !== 'undefined') (function () {
   });
 
   const FORM = {
+    eval(f) {
+      const x = f.elements, sks = baca(x.sks.value), nama = teks(x.nama.value), sem = +x.sem.value;
+      if (!nama) return 'Isi nama matkulnya.';
+      if (sks === null || isNaN(sks) || sks < 0 || sks > 12) return 'SKS harus angka 0 sampai 12.';
+      if (x.g2.value && +x.s2.value < sem) return 'Semester mengulang tidak bisa sebelum semester matkulnya.';
+      const a = daftarEval(), i = a.findIndex(b => b.id === suntingEval), b = rapikanEval({ ...a[i], nama, sks, kode: x.kode.value, sem, tp: x.tp.checked, g2: x.g2.value, s2: +x.s2.value });
+      if (i < 0) a.push(b); else a[i] = b;
+      bukaSem.add(sem); toast(i < 0 ? 'Matkul ditambahkan.' : 'Perubahan disimpan.');
+    },
     atur(f) {
       const a = bacaAmbang(f, undefined); if (!a) return 'Batas harus angka 0–100 dan urut turun dari A ke D.';
       S.ambang = a; S.bulat = f.elements.bulat.value; S.hitungE = f.elements.hitungE.checked; toast('Aturan nilai disimpan.');
@@ -982,6 +1195,6 @@ if (typeof document !== 'undefined') (function () {
 
   perbaruiSks();
   const diperbarui = perbaruiBobot();
-  isiIpk(); tampilCumlaude(); gambar(); cekLink();
+  isiIpk(); tampilCumlaude(); tampilHukum(); gambar(); cekLink();
   if (diperbarui) toast(`Bobot ${diperbarui} matkul diperbarui dari catatan kelas.`);
 })();

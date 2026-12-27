@@ -12,7 +12,7 @@ Aplikasi web untuk memperkirakan IP semester sebelum nilai resmi keluar. Berisi 
 | `styles.css` | Tampilan, tema gelap dan terang, gaya cetak |
 | `app.js` | Hitungan, penyimpanan, dan semua tombol |
 | `data/its_database.js` | Kurikulum, batas nilai, aturan SKS, contoh bobot |
-| `fonts/` | Huruf Archivo (lisensi SIL OFL) |
+| `fonts/` | Chakra Petch, Inter, JetBrains Mono (lisensi SIL OFL) |
 
 Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pages > Deploy from a branch > main > / (root)**.
 
@@ -27,6 +27,14 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 - IPS = jumlah (SKS x indeks) / jumlah SKS. Matkul yang belum punya nilai tidak ikut dihitung di angka utama, tetapi ikut di rentang terendah sampai tertinggi.
 - "Butuh berapa?" membulatkan ke atas dua desimal, supaya angka yang tampil pasti cukup.
 
+## Tab Evaluasi sem 2 & 4
+
+- Akhir semester 2: IPK harus di atas 2,00 (ikut Panduan Dosen Wali) dan minimal 18 SKS Tahap Persiapan bebas E. Pasal 69 (1) huruf a angka 1.
+- Akhir semester 4: 36 SKS Tahap Persiapan minimal C. Pasal 69 (1) huruf a angka 2.
+- E dan Tunda dihitung 0. Matkul yang diulang memakai nilai terakhir, Pasal 64 (14).
+- Boleh mengulang setelah lulus Tahap Persiapan hanya kalau IP-nya di atas 3,25 dan masih semester 4. Pasal 70 (2) dan (3).
+- Batas "Mepet" (IPK di bawah 2,25) pilihan aplikasi, bukan aturan.
+
 ## Data yang sudah dan belum pasti
 
 | Data | Status | Keterangan |
@@ -35,19 +43,14 @@ Tidak perlu build. Buka `index.html` langsung, atau pasang lewat **Settings > Pa
 | Batas SKS 18/20/22/24, semester 1 dan 2 maksimal 20 | Terverifikasi | Pasal 51 |
 | Matkul mengulang memakai nilai terakhir | Terverifikasi | Pasal 64 ayat 14 |
 | Matkul tanpa tanda "perlu cek" | Terverifikasi | Kode, nama, dan SKS dari dokumen resmi prodinya. Link ada di aplikasi. |
-| Teknik Pangan semester 6-7, Inovasi Digital semester 6 | **Perlu cek** | Matkul wajib dari myITS Handbook. Letak slot pilihannya dihitung dari syarat lulus 144 SKS. |
-| Bioteknologi semester 6-7 | **Belum lengkap** | Hanya matkul wajib. Pilihannya ditambah sendiri. |
-| Kimia, Sains Analitik dan Instrumentasi Kimia | Catatan | Total di halaman departemennya 145 dan 146 SKS |
-| Teknologi Informasi semester 6-8 | **Belum lengkap** | Hanya matkul yang tampaknya wajib. Pilihannya ditambah sendiri. |
-| Teknik Geofisika | **Perlu cek** | Jumlah semua semester 146 SKS, syarat lulus 144 |
-| Sistem Informasi semester 1 dan 3 | **Perlu cek** | SKS Matematika tidak tertulis, total semester 3 beda dengan rinciannya |
-| Teknik Sistem dan Industri semester 7 | **Perlu cek** | Halaman resminya punya baris dobel dan kosong |
-| Teknik Komputer | Catatan | Jumlah semua semester di halaman resmi 142 SKS |
-| Teknik Elektro peminatan Telekomunikasi | Catatan | Rincian semester 6 dan 7 berjumlah 21 dan 19, halaman resmi menulis 20 dan 20 |
-| Nama matkul Teknik Lingkungan, sebagian Teknik Informatika | Terjemahan | Sumbernya berbahasa Inggris |
+| Kode dan SKS 33 prodi | Terverifikasi | Dicocokkan satu per satu dengan myITS Handbook, 27 Desember 2026. Kalau halaman prodi berbeda, dipakai myITS Handbook. |
+| Matkul bertanda "pilih sendiri" | Slot | Tempat matkul pilihan atau agama. Matkulnya tergantung yang diambil. |
+| Teknik Sistem dan Industri: Pengayaan semester 7 | **Perlu cek** | SKS-nya kosong di halaman resmi, Handbook mencatat TI234736 (4 SKS) |
+| Teknik Informatika: Capstone Project semester 6 | **Perlu cek** | Buku modul 3 SKS, Handbook 4 SKS |
+| Teknologi Informasi semester 6-8, Bioteknologi semester 6-7 | Catatan | Matkul wajibnya saja. Pilihannya ditambah sendiri. |
+| Teknik Pangan: slot pilihan semester 6-7 | Catatan | Totalnya 12 SKS, pembagian per semesternya dihitung dari syarat lulus 144 SKS |
+| Teknik Telekomunikasi: Persamaan Diferensial dan Matematika Diskrit | Catatan | Urutan semesternya ikut Handbook, terbalik dengan halaman prodi |
 | SKS semua matkul DTMM | Terverifikasi | Mengikuti halaman berbahasa Inggris. Fisika Mekanika 4, Kimia 1 4, Pemrograman Komputer 3. |
-| DTMM: jumlah SKS semester 7 | Catatan | Rinciannya 19 SKS, halaman Inggris menulis total 20. Kewirausahaan dipakai 2 SKS sesuai barisnya. |
-| Agama, Pilihan 1, 2, 3 | **Perlu cek** | Kode atau nama tergantung yang diambil |
 | Pembulatan nilai seperti 85,5 | **Tidak diatur** | Peraturan tidak menjelaskan. Tanya dosennya. |
 | Nilai E di IPS | **Ambigu** | Pasal 68 ayat 5 menyebut "yang lulus". Bawaan aplikasi: E dihitung 0. |
 | Ambang predikat cum laude | **Verifikasi naskah asli** | Angka IPK dan IPKP sama di tiga salinan. Kolom nilai terendah tidak konsisten. |
