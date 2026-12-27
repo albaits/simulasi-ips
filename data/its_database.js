@@ -3982,12 +3982,440 @@
     VM231837|CAD-CAM|2
     VM231838|Proyek Akhir|5`);
 
+  // Fakultas Teknologi Kelautan. Susunan slot pilihan ikut halaman prodi, kecuali Teknik Lepas Pantai (lihat README).
+  const KELAUTAN = prodi('kelautan', 'Teknik Kelautan', 'https://www.its.ac.id/tkelautan/en/bachelor-degree/', '', `
+    #1 18
+    MO234101|Pengantar Teknologi Kelautan|2
+    MO234102|Statistik|2
+    MO234103|Biologi Kelautan|2
+    MO234104|Ilmu Bahan dan Teknologi Mekanik|3
+    SF234103|Fisika Mekanika|3
+    SK234102|Kimia|3
+    SM234101|Kalkulus 1|3
+    #2 18
+    MO234201|Mekanika Fluida|3
+    MO234202|Analisis Struktur 1|3
+    MO234203|Oseanografi 1|3
+    MO234204|Teori Bangunan Apung|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SM234201|Kalkulus 2|3
+    #3 21
+    MO234301|Matematika Rekayasa|3
+    MO234302|Fisika Gelombang Laut|3
+    MO234303|Oseanografi 2|3
+    MO234304|Mekanika Tanah dan Pondasi|4
+    MO234305|Struktur Pelindung Pantai|3
+    MO234306|Analisis Struktur 2|3
+    MO234307|Perancangan Dasar Bangunan Apung|2
+    #4 20
+    MO234401|Dinamika Struktur|3
+    MO234402|Hidrodinamika Bangunan Laut|3
+    MO234403|Teknologi Migas dan Sumber Daya Kelautan|3
+    MO234404|Teknik dan Manajemen Pelabuhan|3
+    MO234405|Konstruksi Bangunan Laut|3
+    MO234406|Analisis Risiko dan Keandalan|2
+    MO234407|Perancangan Bangunan Laut Terpancang|3
+    #5 21
+    MO234501|Ekonomi Teknik dan Manajemen Proyek|3
+    MO234502|Teknologi Produksi dan Perawatan Bangunan Laut|3
+    MO234503|Pengelolaan Wilayah Pesisir dan Pulau-pulau Kecil Terpadu|3
+    MO234504|Sistem Konversi Energi Laut|3
+    MO234505|Teknologi dan Inspeksi Las|3
+    MO234506|Perancangan Pipa Laut|3
+    MO234507|Perancangan Bangunan Laut Terapung|3
+    #6 21
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    MO234601|Metodologi Penelitian|3
+    MO234602|Sistem Operasi dan K3 Kelautan|3
+    MO234603|Perencanaan Sistem Infrastruktur Kelautan|3
+    MO234604|Riset Operasi dan Optimasi|3
+    -|Pilihan 1|3
+    #7 20
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    MO234701|Kerja Praktek|2
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    -|Pengayaan|3
+    #8 5
+    MO234801|Tugas Akhir|5
+    #P
+    MO234711|Pemodelan Fisik dan Eksperimen|3
+    MO234712|Sistem Tambat Bangunan Apung|3
+    MO234713|Tahanan dan Sistem Penggerak|3
+    MO234714|Pemodelan Dinamika Fluida|3
+    MO234721|Korosi Bangunan Laut|3
+    MO234722|Perancangan Berbasis Resiko|3
+    MO234723|Teknologi dan Manajemen Galangan|3
+    MO234724|Rekayasa dan Pekerjaan Bawah Air|3
+    MO234725|Manajemen Industri Kelautan|3
+    MO234726|Teknologi Instrumentasi Kelautan|3
+    MO234727|Perencanaan Bisnis dan Teknopreneurship Lanjut|3
+    MO234731|Teknologi dan Struktur Beton|3
+    MO234732|Perancangan Struktur Baja|3
+    MO234733|Teori Pelat dan Cangkang|3
+    MO234734|Rekayasa Struktur Laut Dalam|3
+    MO234735|Kelelahan dan Mekanika Kepecahan|3
+    MO234741|Penginderaan Jauh dan Sistem Informasi Geografi|3
+    MO234742|Mekanika Transportasi Sedimen|3
+    MO234743|Lapis Batas Turbulen dan Pemodelan|3
+    MO234744|Pengerukan dan Reklamasi|3
+    MO234745|Mekanika Saluran Terbuka dan Muara|3
+    MO234751|Teknologi Ocean Outfall|3
+    MO234752|Pencemaran Laut|3
+    MO234753|Manajemen Bencana|3
+    MO234754|Geologi dan Geofisika Laut|3
+    MO234755|Standar dan Inspeksi Kelautan|3
+    MO234756|Survey dan Analisa Hidro-oseanografi|3
+    MO234757|Geofisika Pantai|3`);
+
+  const LEPASPANTAI = prodi('lepaspantai', 'Teknik Lepas Pantai', 'https://its.ac.id/tkelautan/wp-content/uploads/sites/40/2018/08/Kurikulum-2023_Prodi-S1-TLP.pdf', '', `
+    #1 18
+    MP234101|Pengantar Teknologi Kelautan|2
+    MP234102|Oseanografi|3
+    MP234103|Mekanika Teknik 1|3
+    SF234102|Fisika Mekanika|4
+    SK234102|Kimia|3
+    SM234101|Kalkulus 1|3
+    #2 18
+    MP234204|Teori Bangunan Lepas Pantai 1|2
+    MP234205|Ilmu Bahan Teknik|2
+    MP234206|Mekanika Fluida|3
+    MP234207|Pengantar Rekayasa Bawah Laut|2
+    MP234208|Mekanika Teknik 2|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SM234201|Kalkulus 2|3
+    #3 21
+    MP234310|Statistika|3
+    MP234311|Hidrodinamika Lepas Pantai 1|3
+    MP234312|Teori Bangunan Lepas Pantai 2|3
+    MP234313|Teknologi Pengelasan dan Inspeksi Bangunan Lepas Pantai|4
+    MP234314|Teknologi Reservoir|3
+    MP234315|Geoteknik Lepas Pantai 1|3
+    MP234316|Riset Operasi dan Optimasi|2
+    #4 20
+    MP234417|Korosi Bangunan Laut|2
+    MP234418|Geoteknik Lepas Pantai 2|3
+    MP234419|Desain Pipa Bawah Laut 1|3
+    MP234420|Dinamika Struktur|3
+    MP234421|Metode Numerik|3
+    MP234422|Hidrodinamika Lepas Pantai 2|3
+    MP234423|Perancangan Dasar Bangunan LP Terapung|3
+    #5 21
+    MP234524|Ekonomi Teknik dan Manajemen Proyek|2
+    MP234525|Desain dan Konstruksi Bangunan LP Terpancang|3
+    MP234526|Metode Elemen Hingga|3
+    MP234527|Kekuatan Bangunan LP|3
+    MP234528|Keandalan dan Integritas Struktur Lepas Pantai|2
+    MP234529|Metode Penelitian dan Penulisan Ilmiah|2
+    MP234530|Desain dan Konstruksi Bangunan LP Terapung|3
+    MP234531|Sistem Operasi Lepas Pantai|3
+    #6 21
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    MP234632|Kelelahan dan Kepecahan Struktur Lepas Pantai|3
+    MP234633|Proyek Desain Struktur Terpancang LP|3
+    MP234634|Desain dan Dinamika Sistem Tambat|3
+    -|Pilihan 1|3
+    #7 20
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    MP234735|Kerja Praktek|2
+    MP234736|Proyek Desain Struktur Terapung LP|3
+    MP234737|Pengayaan|3
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    #8 5
+    MP234838|Tugas Akhir|5
+    #P
+    MP234639|Teknologi Pembongkaran BLP dan Restorasi Lingkungan|3
+    MP234640|Desain Berbasis Peluang dan Resiko|3
+    MP234641|Desain Struktur Lepas Pantai Terpancang Minimum|3
+    MP234642|Teori Plat dan Cangkang|3
+    MP234643|Hidrodinamika Eksperimen|3
+    MP234644|Rekayasa Struktur Laut Dalam|3
+    MP234645|Tahanan dan Sistem Penggerak|3
+    MP234646|Sains Data dan Analisis Data Besar|3
+    MP234647|Sistem Kendali Jarak Jauh dan Autonomous Lepas Pantai|3
+    MP234648|Penginderaan Jauh, Optik dan Akustik Bawah Air|3
+    MP234749|Geologi Laut|3
+    MP234750|Desain Pipa Bawah Laut 2|3
+    MP234751|Manajemen Bencana Kelautan|3
+    MP234752|Teknologi Inspeksi Bawah Laut|3
+    MP234753|Korosi dan Teknologi Perlindungan Lanjut|3
+    MP234754|Teknologi Produksi BLP|3`);
+
+  const PERKAPALAN = prodi('perkapalan', 'Teknik Perkapalan', 'https://www.its.ac.id/tkapal/wp-content/uploads/sites/38/2018/03/00.-Dokumen-Kurikulum-PSSTP-ITS_20230522-Hasil-setelah-Review-9-Mei.pdf', '', `
+    #1 18
+    MN234101|Statika dan Dinamika|3
+    MN234102|Ilmu Material|3
+    MN234103|Gambar Teknik|3
+    MN234104|Pengantar Teknologi Kelautan|2
+    SF234102|Fisika Mekanika|4
+    SM234101|Kalkulus 1|3
+    #2 18
+    MN234201|Fisika Fluida|3
+    MN234202|Teori Bangunan Kapal 1|3
+    MN234203|Mekanika Teknik 1|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234102|Kimia|3
+    SM234201|Kalkulus 2|3
+    #3 21
+    MN234301|Kalkulus 3|3
+    MN234302|Statistika dan Probabilitas|2
+    MN234303|Teori Bangunan Kapal 2|4
+    MN234304|Teori Desain Kapal|4
+    MN234305|Mekanika Teknik 2|2
+    MN234306|Struktur dan Kekuatan Kapal 1|4
+    MN234307|Hambatan Kapal|2
+    #4 20
+    MN234401|Pemrograman Komputer|2
+    MN234402|Teknik Sistem dan Digital Dasar|2
+    MN234403|Struktur dan Kekuatan Kapal 2|3
+    MN234404|Propulsi Kapal|2
+    MN234405|Teknologi dan Inspeksi Pengelasan|4
+    MN234406|Sistem dan Permesinan Kapal|4
+    MN234407|Desain Kapal|3
+    #5 20
+    MN234501|Desain Konstruksi Kapal|3
+    MN234502|Peraturan Statutori|3
+    MN234503|Dinamika Kapal|4
+    MN234504|Metode Elemen Hingga|3
+    MN234505|Teknologi dan Manajemen Produksi Kapal|4
+    MN234506|Hidrodinamika|3
+    #6 21
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    MN234601|Teknologi Digital Kapal|3
+    MN234602|Inspeksi dan Reparasi Kapal|4
+    MN234603|Perencanaan Produksi Kapal|4
+    MN234604|Riset Operasi dan Optimisasi Kapal|2
+    #7 20
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    MN234701|Metodologi Penelitian|2
+    MN234702|Kerja Praktek|2
+    -|Pilihan 1|3
+    -|Pilihan 2|3
+    -|Pengayaan|3
+    #8 6
+    MN234801|Tugas Akhir|6
+    #P
+    MN234901|Desain dan Produksi Kapal Dibantu Komputer|3
+    MN234902|Desain Kapal Khusus|3
+    MN234903|Desain Interior Kapal|3
+    MN234904|Manajemen Keuangan|3
+    MN234905|Getaran Kapal|3
+    MN234906|Aplikasi Elemen Hingga|3
+    MN234907|Kelelahan dan Kepecahan|3
+    MN234908|Pengujian Non Destruktif|3
+    MN234909|Pengantar Dinamika Fluida Komputasi|3
+    MN234910|Dinamika Fluida Eksperimental|3
+    MN234911|Kapal Cepat|3
+    MN234912|Manajemen Resiko|3
+    MN234913|Manajemen Mutu|3
+    MN234914|Kapal Non Ferro|3
+    MN234915|Korosi|3
+    MN234916|Kapal Tanpa Awak|3
+    MN234917|Sistem Penggerak Alternatif|3
+    MN234918|Rancang Bangun Model Kapal|3`);
+
+  const SISKAL = prodi('siskal', 'Teknik Sistem Perkapalan', 'https://www.its.ac.id/siskal/study-program/bachelor-degree/', '', `
+    #1 18
+    ME234101|Menggambar Teknik dan CAD|2
+    ME234102|Ilmu Bahan|3
+    ME234103|Analisa Numerik|2
+    ME234111|Pengantar Teknologi Kelautan|2
+    SF234103|Fisika Mekanika|3
+    SK234102|Kimia|3
+    SM234101|Kalkulus 1|3
+    #2 18
+    ME234201|Mekanika Teknik|3
+    ME234202|Teori Bangunan Kapal|3
+    ME234203|Fisika Fluida|3
+    ME234204|Termodinamika|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SM234201|Kalkulus 2|3
+    #3 20
+    ME234301|Elektronika Kapal|3
+    ME234302|Statistika|3
+    ME234303|Matematika Maritim|3
+    ME234304|Konstruksi Kapal|2
+    ME234305|Mesin Fluida|3
+    ME234306|Tahanan dan Propulsi Kapal|4
+    ME234307|Desain I: Rencana Garis|2
+    #4 21
+    ME234401|Perpindahan Panas|3
+    ME234402|Marine Diesel|4
+    ME234403|Sistem Transmisi dan Getaran Permesinan|3
+    ME234404|Permesinan Bantu|3
+    ME234405|Rekayasa Keandalan dan Ketersediaan Sistem|3
+    ME234406|Keselamatan Kapal|3
+    ME234407|Desain II: Propeller dan Sistem Perporosan|2
+    #5 19
+    ME234501|Boiler, Turbin Uap dan Turbin Gas|3
+    ME234502|Listrik Perkapalan|4
+    ME234503|Pengaturan Udara dan Sistem Refrigerasi|3
+    ME234504|Sistem Perpipaan Kapal|3
+    ME234505|Inspeksi Las|2
+    ME234506|Desain III: Rencana Umum, Fire & Safety Plan|2
+    -|Pilihan 1|2
+    #6 19
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    ME234601|Sistem Pengendalian|3
+    ME234602|Bisnis Maritim|2
+    -|Pilihan 2|2
+    -|Pilihan 3|2
+    -|Pengayaan|3
+    #7 18
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    ME234701|Desain IV: Sistem Permesinan dan Kelistrikan Kapal|4
+    ME234702|Survei dan Reparasi Kapal|4
+    ME234703|Metodologi Penelitian|2
+    #8 12
+    ME234801|Manajemen Perawatan|3
+    ME234802|Tugas Akhir|5
+    ME234803|Kerja Praktek|2
+    -|Pilihan 4|2
+    #P
+    ME234901|Kinerja Kapal dan Efisiensi Energi|2
+    ME234902|Pemantauan dan Perawatan Berbasis Kondisi|2
+    ME234903|Hukum Maritim|2
+    ME234904|Teknologi LNG|2
+    ME234905|Peraturan Statutory dan Class|2
+    ME234906|Kinerja Mesin dan Pemantauan Emisi|2
+    ME234907|Sistem Instrumentasi dan Monitoring Kelautan|2
+    ME234908|Manajemen Integritas Rekayasa Perpipaan|2
+    ME234909|Teknologi Kapal Perikanan|2
+    ME234910|Riset Operasi dan Pengambilan Keputusan|2
+    ME234911|Permesinan Bongkar Muat|2
+    ME234912|Teknologi Pembakaran Motor Diesel|2
+    ME234913|Sistem Permesinan Bangunan Lepas Pantai|2
+    ME234914|Keandalan Manusia|2
+    ME234915|Sistem Konversi Energi Laut|2
+    ME234916|Sistem Propulsi Kapal Hibrid|2
+    ME234917|Propulsi dan Manuver Kapal|2
+    ME234918|Dinamika Sistem Maritim|2
+    ME234919|Analisa Sistem Kelistrikan Kapal|2
+    ME234920|Perawatan Berbasis Keandalan|2
+    ME234921|Elektronika Daya|2
+    ME234922|Komputasi Cerdas|2
+    ME234923|Analisis Elemen Hingga|2
+    ME234924|Analisis Kerusakan dan Pemecahan Masalah|2
+    ME234925|Manajemen Risiko dan Keselamatan|2
+    ME234926|Masa Depan dan Perubahan dalam Legislasi Internasional|2
+    ME234927|Kesehatan dan Keselamatan Kerja|2
+    ME234928|Teknologi Bahan Bakar|2
+    ME234929|Teknologi Bebas Emisi|2
+    ME234930|Sistem Komunikasi dan Navigasi Kelautan|2
+    ME234931|Teknologi Kontainer Pendingin|2
+    ME234932|Manajemen Operasional Pelabuhan|2
+    ME234933|Komputasi Dinamika Fluida Kelautan|2
+    ME234934|Pengolahan CNC dan Produksi Bidang Kelautan|2
+    ME234935|Pencemaran Laut|2
+    ME234936|Teknologi Kapal Submersible|2
+    ME234937|Desain Kelistrikan Energi Laut|2
+    ME234938|Inspeksi Berbasis Risiko|2
+    ME234939|Realitas Augmentasi dan Realitas Virtual Bidang Kelautan|2
+    ME234941|Otomasi Kapal|2
+    ME234942|CAD/CAM dan Pemodelan 3D|2
+    ME234943|Sistem Penggerak Kapal Alternatif|2
+    ME234944|Manajemen Lalu Lintas Laut|2
+    ME234945|IoT dalam Operasional dan Perawatan Kapal|2
+    ME234946|Survei Kargo Laut|2
+    ME234947|Sistem Pemanen Energi 4.0 Bidang Kelautan|2
+    ME234948|Kegiatan Pasca Operasi Hulu Migas|2
+    ME234991|Pengenalan Keselamatan Kapal|3`);
+
+  const TRANSLA = prodi('transla', 'Teknik Transportasi Laut', 'https://www.its.ac.id/seatrans/en/current-students/curriculum/', '', `
+    #1 18
+    MS234101|Ilmu Material Dasar|3
+    MS234102|Menggambar Teknik|3
+    MS234103|Pengantar Teknologi Kelautan|2
+    MS234503|Statistik dan Probabilitas|3
+    SF234102|Fisika Mekanika|4
+    SM234101|Kalkulus 1|3
+    #2 18
+    MS234104|Pengantar Teori Ekonomi|3
+    MS234201|Teori Bangunan Kapal|3
+    MS234203|Matematika Rekayasa|3
+    SF234203|Fisika Listrik dan Magnet|3
+    SK234102|Kimia|3
+    SM234201|Kalkulus 2|3
+    #3 20
+    MS234202|Pengantar Ilmu Lingkungan|3
+    MS234303|Teori Desain Kapal|3
+    MS234304|Ekonomi Transportasi Laut|3
+    MS234305|Riset Operasi|3
+    MS234306|Hambatan dan Propulsi|3
+    MS234307|Desain Konstruksi Kapal|3
+    MS234407|Aljabar Linier|2
+    #4 20
+    MS234301|Rencana Garis Kapal|2
+    MS234302|Analisis Sistem|3
+    MS234403|Analisis Jaringan Transportasi Laut|3
+    MS234404|Perencanaan Pelabuhan|3
+    MS234405|Bisnis Pelayaran|3
+    MS234406|Logistik Maritim|3
+    MS234506|Metode Pengambilan Keputusan|3
+    #5 21
+    MS234401|Desain Kapal|4
+    MS234402|Pemodelan Transportasi Laut|3
+    MS234502|Manajemen Pelabuhan|3
+    MS234505|Telematika Transportasi Laut|3
+    MS234507|Pemrograman Komputer|2
+    MS234508|Analisis dan Visualisasi Data|3
+    MS234601|Manajemen Risiko|3
+    #6 20
+    UG23490X|Agama|2
+    UG234911|Pancasila|2
+    UG234914|Bahasa Inggris|2
+    UG234915|Kewirausahaan Berbasis Teknologi|2
+    MS234504|Pembiayaan dan Asuransi Kapal|3
+    MS234602|Manajemen Strategis|3
+    -|Pilihan 1|3
+    -|Pengayaan|3
+    #7 21
+    UG234912|Bahasa Indonesia|2
+    UG234913|Kewarganegaraan|2
+    UG234916|Aplikasi Teknologi dan Transformasi Digital|3
+    MS234501|Perencanaan Transportasi Laut|4
+    MS234701|Metodologi Penelitian|2
+    MS234702|Kerja Praktek|2
+    -|Pilihan 2|3
+    -|Pilihan 3|3
+    #8 6
+    MS234801|Tugas Akhir|6
+    #P
+    MS234703|Sistem dan Peralatan Kapal|3
+    MS234704|Produksi dan Reparasi Kapal|3
+    MS234705|Manajemen Proyek|3
+    MS234706|Manajemen Rantai Pasok|3
+    MS234707|Perencanaan Pelabuhan Lanjut|3
+    MS234708|Kebijakan Publik Maritim|3`);
+
   // Tambah fakultas atau departemen baru di sini. Contohnya ada di README.md.
   const FAKULTAS = [
     { id: 'ftirs', nama: 'Fakultas Teknologi Industri dan Rekayasa Sistem (FT-IRS)', departemen: [MESIN, RKP, KIMIA, PANGAN, FISIKA, INDUSTRI, DTMM] },
     { id: 'ftspk', nama: 'Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK)', departemen: [SIPIL, ARSITEKTUR, LINGKUNGAN, PWK, GEOMATIKA, GEOFISIKA, PERTAMBANGAN] },
     { id: 'fteic', nama: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)', departemen: [ELEKTRO, BIOMEDIK, KOMPUTER, INFORMATIKA, SISFOR, TEKINFO, TELKOM, INOVASI, RPL, RKA] },
     { id: 'fsad', nama: 'Fakultas Sains dan Analitika Data (FSAD)', departemen: [FISIKAMURNI, MATEMATIKA, STATISTIKA, KIMIAMURNI, BIOLOGI, AKTUARIA, SAIK, SAINSDATA, BIOTEK] },
+    { id: 'ftk', nama: 'Fakultas Teknologi Kelautan (FTK)', departemen: [PERKAPALAN, SISKAL, KELAUTAN, LEPASPANTAI, TRANSLA] },
     { id: 'fdkbd', nama: 'Fakultas Desain Kreatif dan Bisnis Digital (FDKBD)', departemen: [BISDIG, INTERIOR, DKV, DESPRO, MANBIS, SAINSKOM, STUDPEM] },
     { id: 'fkk', nama: 'Fakultas Kedokteran dan Kesehatan (FKK)', departemen: [DOKTER, MEDTECH] },
     { id: 'fv', nama: 'Fakultas Vokasi (FV)', departemen: [LOGISTIK, STATBIS, INFRA, OTOMASI, INSTRUMENTASI, KIMIAINDUSTRI, KONVERSI, MANUFAKTUR] }
@@ -4018,6 +4446,11 @@
     rpl: 'B4D44190-92E3-44E9-9E93-E01A10AC6CA7',
     rka: 'C5D44190-92E3-44E9-9E93-E01A10AC6CB8',
     aktuaria: '8B9A4CAE-9121-4691-B6BF-BFF8D972F3BA',
+    kelautan: 'ED5493E9-FF31-405C-8959-402589A8DB4A',
+    lepaspantai: '70143FF2-864B-4824-83FB-17025EBAC44A',
+    perkapalan: '93CE9DA7-77D1-4C17-91AB-0200D403E91A',
+    siskal: '5BBCB13F-FB50-4D23-91FF-BB7239107643',
+    transla: 'FE4620A8-32DF-4999-A12E-58ACDFF39344',
     interior: '984DE858-3D40-4221-B39C-1B83C602D0C1',
     dkv: '67260218-7EBC-4934-A2F4-C47F2C4D5CAA',
     despro: 'DC327AB5-43E4-449F-80FF-1787852B67A8',
@@ -4029,7 +4462,7 @@
 
   const AWAL = { fakultas: 'ftirs', departemen: 'dtmm', semester: 1 };
 
-  const DB = { AWAL, versi: '2026-12-27d', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
+  const DB = { AWAL, versi: '2026-12-27e', SUMBER, SKALA, BATAS_SKS, EVALUASI, HUKUM, PREDIKAT, CONTOH_BOBOT, FAKULTAS };
   global.ITS_DB = DB;
   if (typeof module !== 'undefined' && module.exports) module.exports = DB;
 })(typeof window !== 'undefined' ? window : globalThis);
